@@ -1,0 +1,2 @@
+GPU_AVAILABLE=true
+TIMEOUT_CMD=timeout

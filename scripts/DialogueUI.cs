@@ -1,0 +1,199 @@
+using Godot;
+using System.Collections.Generic;
+
+/// Manages the dialogue box: portrait, speaker name, typewriter text, and choice buttons.
+public partial class DialogueUI : Node
+{
+    private Panel _dialogueBox = null!;
+    private Panel _portraitBox = null!;
+    private Label _portraitLabel = null!;
+    private Label _speakerLabel = null!;
+    private RichTextLabel _dialogueText = null!;
+    private Label _advanceLabel = null!;
+    private Panel _choicePanel = null!;
+    private VBoxContainer _choiceList = null!;
+
+    private string _fullText = "";
+    private float _typeTimer;
+    private int _visibleChars;
+    private bool _textComplete;
+    private bool _waitingForChoice;
+
+    private const float TypeSpeed = 0.025f;
+
+    private static readonly Dictionary<string, (Color bg, Color fg, string symbol)> Portraits = new()
+    {
+        ["narrator"] = (new Color(0.05f, 0.03f, 0.12f), new Color(0.7f, 0.6f, 0.8f), "◆"),
+        ["mira"]     = (new Color(0.55f, 0.32f, 0.06f), new Color(1f, 0.9f, 0.6f), "M"),
+        ["verity"]   = (new Color(0.28f, 0.10f, 0.42f), new Color(0.85f, 0.65f, 1f), "V"),
+        ["torin"]    = (new Color(0.22f, 0.26f, 0.32f), new Color(0.75f, 0.80f, 0.88f), "T"),
+        ["krill"]    = (new Color(0.08f, 0.12f, 0.30f), new Color(0.6f, 0.70f, 1f), "K"),
+        ["crane"]    = (new Color(0.35f, 0.03f, 0.03f), new Color(1f, 0.55f, 0.50f), "C"),
+    };
+
+    public override void _Ready()
+    {
+        _dialogueBox  = GetNode<Panel>("DialogueBox");
+        _portraitBox  = GetNode<Panel>("DialogueBox/PortraitBox");
+        _portraitLabel= GetNode<Label>("DialogueBox/PortraitBox/PortraitLabel");
+        _speakerLabel = GetNode<Label>("DialogueBox/TextBox/SpeakerLabel");
+        _dialogueText = GetNode<RichTextLabel>("DialogueBox/TextBox/DialogueText");
+        _advanceLabel = GetNode<Label>("DialogueBox/TextBox/AdvanceLabel");
+        _choicePanel  = GetNode<Panel>("ChoicePanel");
+        _choiceList   = GetNode<VBoxContainer>("ChoicePanel/ChoiceList");
+
+        _choicePanel.Visible = false;
+        _advanceLabel.Visible = false;
+
+        DialogueEngine.Instance.NodeChanged += OnNodeChanged;
+        DialogueEngine.Instance.ChoicesAvailable += OnChoicesAvailable;
+        DialogueEngine.Instance.DialogueEnded += OnDialogueEnded;
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_textComplete || _fullText.Length == 0) return;
+
+        _typeTimer += (float)delta;
+        while (_typeTimer >= TypeSpeed && _visibleChars < _fullText.Length)
+        {
+            _typeTimer -= TypeSpeed;
+            _visibleChars++;
+            _dialogueText.VisibleCharacters = _visibleChars;
+        }
+        if (_visibleChars >= _fullText.Length)
+        {
+            _textComplete = true;
+            if (!_waitingForChoice)
+                _advanceLabel.Visible = true;
+        }
+    }
+
+    public override void _Input(InputEvent @event)
+    {
+        if (@event.IsActionPressed("ui_advance"))
+        {
+            if (!_textComplete)
+            {
+                // Skip typewriter
+                _visibleChars = _fullText.Length;
+                _dialogueText.VisibleCharacters = -1;
+                _textComplete = true;
+                if (!_waitingForChoice)
+                    _advanceLabel.Visible = true;
+            }
+            else if (!_waitingForChoice)
+            {
+                DialogueEngine.Instance.Advance();
+            }
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    private void OnNodeChanged(string nodeId, string speaker, string text, string portrait)
+    {
+        _waitingForChoice = false;
+        _choicePanel.Visible = false;
+        ClearChoices();
+
+        _speakerLabel.Text = speaker;
+        _fullText = text.Replace("\\n", "\n");
+        _visibleChars = 0;
+        _typeTimer = 0;
+        _textComplete = false;
+        _advanceLabel.Visible = false;
+        _dialogueText.Text = _fullText;
+        _dialogueText.VisibleCharacters = 0;
+
+        if (Portraits.TryGetValue(portrait.ToLower(), out var p))
+        {
+            var style = new StyleBoxFlat();
+            style.BgColor = p.bg;
+            style.BorderColor = new Color(p.fg, 0.4f);
+            style.BorderWidthLeft = style.BorderWidthRight = style.BorderWidthTop = style.BorderWidthBottom = 2;
+            _portraitBox.AddThemeStyleboxOverride("panel", style);
+            _portraitLabel.Text = p.symbol;
+            _portraitLabel.AddThemeColorOverride("font_color", p.fg);
+        }
+    }
+
+    private void OnChoicesAvailable(string[] texts)
+    {
+        _waitingForChoice = true;
+        _advanceLabel.Visible = false;
+
+        // Wait for typewriter to finish, then show choices
+        if (_textComplete)
+            ShowChoices(texts);
+        else
+            CallDeferred(MethodName.DeferredShowChoices, texts);
+    }
+
+    private void DeferredShowChoices(string[] texts)
+    {
+        // Instant-complete text then show choices
+        _visibleChars = _fullText.Length;
+        _dialogueText.VisibleCharacters = -1;
+        _textComplete = true;
+        ShowChoices(texts);
+    }
+
+    private void ShowChoices(string[] texts)
+    {
+        _choicePanel.Visible = true;
+        ClearChoices();
+        for (int i = 0; i < texts.Length; i++)
+        {
+            int idx = i;
+            var btn = new Button();
+            btn.Text = $"{(char)('A' + i)}. {texts[i]}";
+            btn.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            btn.CustomMinimumSize = new Vector2(600, 50);
+            btn.Pressed += () => OnChoicePressed(idx);
+            ApplyChoiceStyle(btn);
+            _choiceList.AddChild(btn);
+        }
+    }
+
+    private void OnChoicePressed(int index)
+    {
+        _choicePanel.Visible = false;
+        ClearChoices();
+        _waitingForChoice = false;
+        DialogueEngine.Instance.SelectChoice(index);
+    }
+
+    private void OnDialogueEnded()
+    {
+        _advanceLabel.Text = "▶ JOURNAL [J] to review your notes";
+        _advanceLabel.Visible = true;
+    }
+
+    private void ClearChoices()
+    {
+        foreach (Node child in _choiceList.GetChildren())
+            child.QueueFree();
+    }
+
+    private static void ApplyChoiceStyle(Button btn)
+    {
+        var normal = new StyleBoxFlat();
+        normal.BgColor = new Color(0.08f, 0.06f, 0.15f, 0.92f);
+        normal.BorderColor = new Color(0.4f, 0.3f, 0.6f);
+        normal.BorderWidthLeft = normal.BorderWidthRight = normal.BorderWidthTop = normal.BorderWidthBottom = 2;
+        normal.ContentMarginLeft = normal.ContentMarginRight = 16;
+        normal.ContentMarginTop = normal.ContentMarginBottom = 8;
+        btn.AddThemeStyleboxOverride("normal", normal);
+
+        var hover = new StyleBoxFlat();
+        hover.BgColor = new Color(0.20f, 0.15f, 0.35f, 0.95f);
+        hover.BorderColor = new Color(0.6f, 0.5f, 0.9f);
+        hover.BorderWidthLeft = hover.BorderWidthRight = hover.BorderWidthTop = hover.BorderWidthBottom = 2;
+        hover.ContentMarginLeft = hover.ContentMarginRight = 16;
+        hover.ContentMarginTop = hover.ContentMarginBottom = 8;
+        btn.AddThemeStyleboxOverride("hover", hover);
+
+        btn.AddThemeColorOverride("font_color", new Color(0.9f, 0.85f, 1f));
+        btn.AddThemeColorOverride("font_hover_color", new Color(1f, 0.95f, 1f));
+    }
+}

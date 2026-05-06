@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -o pipefail
+export DOTNET_ROOT=/snap/dotnet-sdk/256
+NVIDIA_ICD=/usr/share/vulkan/icd.d/nvidia_icd.json
+NOISE="leaked RID|Leaked instance|ObjectDB instances"
+cmd=()
+if [[ "$(uname -s)" != "Darwin" && -z "${DISPLAY:-}" && -z "${WAYLAND_DISPLAY:-}" ]]; then
+    cmd+=(xvfb-run -a -s '-screen 0 1920x1080x24')
+fi
+if [[ -f "$NVIDIA_ICD" ]]; then
+    cmd+=(env "VK_ICD_FILENAMES=$NVIDIA_ICD" godot --path .)
+else
+    cmd+=(godot --path .)
+fi
+"${cmd[@]}" "$@" 2>&1 | { grep -v "$NOISE" || true; }
