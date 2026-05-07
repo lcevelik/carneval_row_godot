@@ -17,7 +17,10 @@ public partial class SceneDirector : Node2D
     private Label           _locationLabel = null!;
     private ColorRect       _fadeOverlay   = null!;
     private MiniMapUI       _miniMap       = null!;
+    private Button          _newGameBtn    = null!;
+    private Label           _saveIndicator = null!;
     private bool            _fading;
+    private bool            _newGameConfirm;
 
     private RoomScene.RoomId _currentRoom = RoomScene.RoomId.Apartment;
 
@@ -239,6 +242,24 @@ public partial class SceneDirector : Node2D
         GetNode<Button>("GameUI/JournalBtn").Pressed += OnJournalToggle;
         GetNode<Button>("JournalLayer/JournalPanel/JournalClose").Pressed += OnJournalClose;
 
+        // Save indicator — bottom-left corner, briefly shown after each save
+        _saveIndicator = new Label();
+        _saveIndicator.Text = "✓ saved";
+        _saveIndicator.Position = new Vector2(16, 690);
+        _saveIndicator.AddThemeColorOverride("font_color", new Color(0.55f, 0.80f, 0.55f, 0f));
+        _saveIndicator.AddThemeFontSizeOverride("font_size", 13);
+        GetNode<Node>("GameUI").AddChild(_saveIndicator);
+
+        // "New Game" button — bottom-left of journal panel, two-click confirm
+        _newGameBtn = new Button();
+        _newGameBtn.Name = "NewGameBtn";
+        _newGameBtn.Text = "NEW GAME";
+        _newGameBtn.Position = new Vector2(20, 670);
+        _newGameBtn.Size = new Vector2(160, 36);
+        ApplyDangerButtonStyle(_newGameBtn);
+        _newGameBtn.Pressed += OnNewGame;
+        GetNode<Node>("JournalLayer/JournalPanel").AddChild(_newGameBtn);
+
         DialogueEngine.Instance.DialogueEnded        += OnDialogueEnded;
         DialogueEngine.Instance.SceneChangeRequested += OnSceneChangeRequested;
 
@@ -447,11 +468,22 @@ public partial class SceneDirector : Node2D
                 Px:   _player.GlobalPosition.X,
                 Py:   _player.GlobalPosition.Y);
             File.WriteAllText(path, JsonSerializer.Serialize(data));
+            FlashSaveIndicator();
         }
         catch (Exception ex)
         {
             GD.PushWarning($"SaveGame failed: {ex.Message}");
         }
+    }
+
+    private void FlashSaveIndicator()
+    {
+        if (_saveIndicator == null || !IsInsideTree()) return;
+        // Kill any running tween on this node, then fade in → hold → fade out
+        var tw = CreateTween();
+        tw.TweenProperty(_saveIndicator, "theme_override_colors/font_color:a", 1f, 0.15f);
+        tw.TweenInterval(1.4f);
+        tw.TweenProperty(_saveIndicator, "theme_override_colors/font_color:a", 0f, 0.60f);
     }
 
     private bool LoadGame()
@@ -498,5 +530,47 @@ public partial class SceneDirector : Node2D
     {
         _journalLayer.Visible = false;
         _player.DialogueLocked = false;
+        // Reset two-click confirm state when journal is closed
+        _newGameConfirm = false;
+        _newGameBtn.Text = "NEW GAME";
+    }
+
+    private void OnNewGame()
+    {
+        if (!_newGameConfirm)
+        {
+            _newGameConfirm = true;
+            _newGameBtn.Text = "CONFIRM? (click again)";
+            return;
+        }
+        // Second click confirmed
+        _newGameConfirm = false;
+        _journalLayer.Visible = false;
+        _player.DialogueLocked = false;
+        DeleteSave();
+        GameState.Instance.Reset();
+        FadeToRoom(RoomScene.RoomId.Apartment);
+    }
+
+    private static void ApplyDangerButtonStyle(Button btn)
+    {
+        var normal = new StyleBoxFlat();
+        normal.BgColor    = new Color(0.16f, 0.04f, 0.04f, 0.90f);
+        normal.BorderColor = new Color(0.45f, 0.15f, 0.15f);
+        normal.BorderWidthLeft = normal.BorderWidthRight = normal.BorderWidthTop = normal.BorderWidthBottom = 1;
+        normal.ContentMarginLeft = normal.ContentMarginRight = 12;
+        normal.ContentMarginTop  = normal.ContentMarginBottom = 6;
+        btn.AddThemeStyleboxOverride("normal", normal);
+
+        var hover = new StyleBoxFlat();
+        hover.BgColor    = new Color(0.32f, 0.06f, 0.06f, 0.95f);
+        hover.BorderColor = new Color(0.70f, 0.22f, 0.22f);
+        hover.BorderWidthLeft = hover.BorderWidthRight = hover.BorderWidthTop = hover.BorderWidthBottom = 1;
+        hover.ContentMarginLeft = hover.ContentMarginRight = 12;
+        hover.ContentMarginTop  = hover.ContentMarginBottom = 6;
+        btn.AddThemeStyleboxOverride("hover", hover);
+
+        btn.AddThemeColorOverride("font_color",       new Color(0.90f, 0.55f, 0.55f));
+        btn.AddThemeColorOverride("font_hover_color", new Color(1.00f, 0.70f, 0.70f));
     }
 }
