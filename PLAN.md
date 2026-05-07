@@ -193,6 +193,21 @@ New node chains: `inspector_opening`, `smuggler_opening`, etc.
 
 ---
 
+## Post-session polish (2026-05-07) ✓ DONE
+- [x] Room enemy clearing: CombatManager emits RoomCleared → SceneDirector sets room defeat flags
+- [x] Pause menu (Esc): CanvasLayer 180, ProcessMode=Always, dim overlay, RESUME + SAVE&QUIT buttons
+- [x] Combat feedback: floating damage numbers, white hit-flash rect, tween death fade, HP shown in bar
+- [x] Enemy health bar: 6px, color-shifts red→orange→yellow, HP/Max numbers inside
+- [x] Attack prompt on player: ⚔ [Q/Space] shows when enemy within 90px
+- [x] Room clearing grants faction rep via FlagMap (community/constabulary adjustments per room)
+- [x] Moonshadow alliance: defeat dock ravens + contact her → moonshadow_allied (+30 Ravens rep)
+- [x] Inspector investigation convergence: Bottom's intel → Philo connects to Underneath threat
+- [x] Post-combat NPC dialogue: Torin (Row+Docks), Verity (BlackRow) react to cleared rooms
+- [x] Archetype navigation fix: Inspector/Smuggler/Faerie/Soldier set act1_complete + visited_Apartment
+- [x] Inspector path objectives: explicit "go to Tetterby Hotel" guidance at path endings
+- [x] Controls hint in StatsHUD: "E Talk · Q Atk · I Items · Esc Pause"
+- [x] Game ending fix: game_complete now reloads scene → main menu (not fade to apartment)
+
 ## Possible Future Items
 - [ ] Gemini image generation — gen_assets.py ready; retry when quota resets
 - [x] Sound effects for combat hits, item use, level up ✓ DONE
