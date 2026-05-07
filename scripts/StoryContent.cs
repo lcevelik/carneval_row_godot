@@ -828,7 +828,19 @@ public static class StoryContent
             Id = "underneath_enter",
             Speaker = "Narrator",
             Portrait = "narrator",
+            RequireFlag = "has_map",
+            FallbackId = "underneath_enter_general",
             Text = "The Underneath. You descend through the coal cellar in Blackthorn Alley, through layers of foundation and filled-in basements, into something that feels older than the city above it. The tunnels are bricked, careful, precisely built — not a mining dig but an act of architecture. Your father made something beautiful down here.",
+            AutoNext = "underneath_atmosphere",
+            SetFlags = new[] { "at_underneath", "obj:Find Crane at the junction" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "underneath_enter_general",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "The Underneath. You descend through the coal cellar in Blackthorn Alley, through layers of foundation and filled-in basements, into something that feels older than the city above it. The tunnels are bricked, careful, precisely built — not a mining dig but an act of sustained intention. Someone built this for people the city chose to forget.",
             AutoNext = "underneath_atmosphere",
             SetFlags = new[] { "at_underneath", "obj:Find Crane at the junction" }
         });
