@@ -270,22 +270,25 @@ public partial class SceneDirector : Node2D
         },
         [RoomScene.RoomId.TetterbyHotel] = new[]
         {
+            // Require own arrival flag (at_tetterby) so you can always leave once you arrive
             new ExitDef(new Vector2(1 * 32f, 7 * 32f), RoomScene.RoomId.CarnivalRow,
                         "← Carnival Row", "at_tetterby"),
             new ExitDef(new Vector2(28 * 32f, 7 * 32f), RoomScene.RoomId.FinistereCrossing,
-                        "→ Finistere", "at_finistere"),
+                        "→ Finistere", "at_tetterby"),
         },
         [RoomScene.RoomId.FinistereCrossing] = new[]
         {
+            // Require own arrival flag so you can leave in either direction once you arrive
             new ExitDef(new Vector2(1 * 32f, 7 * 32f), RoomScene.RoomId.TetterbyHotel,
-                        "← Tetterby Hotel", "at_tetterby"),
+                        "← Tetterby Hotel", "at_finistere"),
             new ExitDef(new Vector2(28 * 32f, 7 * 32f), RoomScene.RoomId.Precinct6,
-                        "→ Precinct 6", "at_precinct6"),
+                        "→ Precinct 6", "at_finistere"),
         },
         [RoomScene.RoomId.Precinct6] = new[]
         {
+            // Inspector starts here — at_precinct6 is set by ArrivalFlag before exits are placed
             new ExitDef(new Vector2(1 * 32f, 6 * 32f), RoomScene.RoomId.FinistereCrossing,
-                        "← Finistere", "at_finistere"),
+                        "← Finistere", "at_precinct6"),
         },
     };
 
@@ -874,7 +877,8 @@ public partial class SceneDirector : Node2D
         float               Py,
         SaveStats?          Stats      = null,
         SaveInventoryItem[]? Inventory = null,
-        int[]?              FactionRep = null);
+        int[]?              FactionRep = null,
+        string?             Objective  = null);
 
     private record SaveJournal(string Title, string Body);
 
@@ -895,6 +899,7 @@ public partial class SceneDirector : Node2D
                     .Select(i => new SaveInventoryItem(i.Name, i.Description, i.EffectType, i.EffectValue, i.TempSkill))
                     .ToArray(),
                 FactionRep: FactionSystem.Instance?.Snapshot(),
+                Objective:  GameState.Instance.CurrentObjective,
                 Stats: new SaveStats(
                     st.Race, st.Archetype,
                     st.MightMax, st.MightCurrent,
@@ -958,6 +963,9 @@ public partial class SceneDirector : Node2D
 
             if (data.FactionRep != null)
                 FactionSystem.Instance?.Restore(data.FactionRep);
+
+            if (!string.IsNullOrEmpty(data.Objective))
+                GameState.Instance.CurrentObjective = data.Objective;
 
             LoadRoom((RoomScene.RoomId)data.Room);
             _player.GlobalPosition = new Vector2(data.Px, data.Py);

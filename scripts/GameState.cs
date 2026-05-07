@@ -11,7 +11,8 @@ public partial class GameState : Node
     private HashSet<string> _flags = new();
     private List<(string Title, string Body)> _journal = new();
 
-    public string CurrentLocation { get; set; } = "mira_apartment";
+    public string CurrentLocation  { get; set; } = "mira_apartment";
+    public string CurrentObjective { get; set; } = "";
     public PlayerStats Stats { get; set; } = new();
     public List<CypherItem> Inventory { get; set; } = new();
 
@@ -24,6 +25,12 @@ public partial class GameState : Node
 
     public void SetFlag(string flag)
     {
+        // "obj:<text>" flags update the current objective display without being stored as story flags.
+        if (flag.StartsWith("obj:"))
+        {
+            CurrentObjective = flag.Substring(4);
+            return;
+        }
         if (_flags.Add(flag))
             EmitSignal(SignalName.FlagSet, flag);
     }
@@ -45,7 +52,8 @@ public partial class GameState : Node
     {
         _flags.Clear();
         _journal.Clear();
-        CurrentLocation = "mira_apartment";
+        CurrentLocation  = "mira_apartment";
+        CurrentObjective = "";
         Stats = new();
         Inventory.Clear();
     }

@@ -18,7 +18,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "narrator",
             Text = "The Burgue. Three years since the guns fell silent. Your father's study. The locked drawer, now open. A journal bound in faerie-silk. A map folded sixteen times. Tonight, everything changes.\n\n— Walk to the constable at the door. —",
-            SetFlags = new[] { "game_started" }
+            SetFlags = new[] { "game_started", "obj:Speak with Constable Krill at the door" }
             // No AutoNext — EndDialogue fires, player can walk
         });
 
@@ -207,7 +207,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "narrator",
             Text = "Carnival Row by evening. The gas lamps throw amber halos through coal smoke and faerie dust. Humans and Pix and Trow press together at market stalls selling remedies, charms, black-market papers, and steaming food that smells of somewhere else. The Row is alive in a way the rest of the city isn't — desperate, brilliant, unextinguished.\n\n— Find Torin near the corner of Row and Wick. —",
-            SetFlags = new[] { "at_carnival_row" }
+            SetFlags = new[] { "at_carnival_row", "obj:Find Torin in the market" }
         });
 
         Add(d, new DialogueNode
@@ -419,7 +419,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "narrator",
             Text = "Dawn. The Docklands smell of salt and machine oil and something rotting that nobody ever traces to its source. The Crumble River is pewter under low cloud. Cranes stand like iron herons along the wharf. The workers come in all shapes and kinds here — this is one of the few places in the city where a Trow can find honest labour.\n\n— Find Torin among the dock workers. —",
-            SetFlags = new[] { "at_docklands" }
+            SetFlags = new[] { "at_docklands", "obj:Find Torin among the dock workers" }
         });
 
         Add(d, new DialogueNode
@@ -631,7 +631,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "narrator",
             Text = "The Black Row. Not Carnival Row — that's the market strip, the tourist edge. The Black Row is three streets deeper, where the buildings list like tired men, where seven families share what was built for one, where children with wings too weak to carry them play in the mud between tenements. The city the official maps don't show.\n\n— Find Verity. —",
-            SetFlags = new[] { "at_black_row" }
+            SetFlags = new[] { "at_black_row", "obj:Find Verity in Black Row" }
         });
 
         Add(d, new DialogueNode
@@ -830,7 +830,7 @@ public static class StoryContent
             Portrait = "narrator",
             Text = "The Underneath. You descend through the coal cellar in Blackthorn Alley, through layers of foundation and filled-in basements, into something that feels older than the city above it. The tunnels are bricked, careful, precisely built — not a mining dig but an act of architecture. Your father made something beautiful down here.",
             AutoNext = "underneath_atmosphere",
-            SetFlags = new[] { "at_underneath" }
+            SetFlags = new[] { "at_underneath", "obj:Find Crane at the junction" }
         });
 
         Add(d, new DialogueNode
@@ -1082,7 +1082,8 @@ public static class StoryContent
             Id = "apothecary_arrive",
             Speaker = "Narrator",
             Portrait = "narrator",
-            Text = "The door is heavy with hanging dried herbs. Bundles of feverfew, moonbloom, and things you have no name for crowd the shelves — fae remedies older than The Burgue itself. A soft green light pools around a brazier in the back where a woman in patched robes tends something that smells of pine and copper. — Find Aofie Tsigani. —"
+            Text = "The door is heavy with hanging dried herbs. Bundles of feverfew, moonbloom, and things you have no name for crowd the shelves — fae remedies older than The Burgue itself. A soft green light pools around a brazier in the back where a woman in patched robes tends something that smells of pine and copper. — Find Aofie Tsigani. —",
+            SetFlags = new[] { "obj:Speak with Aofie Tsigani" }
         });
 
         Add(d, new DialogueNode
@@ -1090,7 +1091,8 @@ public static class StoryContent
             Id = "tetterby_arrive",
             Speaker = "Narrator",
             Portrait = "narrator",
-            Text = "The Tetterby Hotel carries its former elegance like an old wound — crimson curtains now faded to the colour of dried blood, chandeliers missing half their candles, a stage where something once played to packed houses. Tonight it plays to stragglers, exiles, and those with nowhere else to be beautiful. — Find Tourmaline near the stage. —"
+            Text = "The Tetterby Hotel carries its former elegance like an old wound — crimson curtains now faded to the colour of dried blood, chandeliers missing half their candles, a stage where something once played to packed houses. Tonight it plays to stragglers, exiles, and those with nowhere else to be beautiful. — Find Tourmaline near the stage. —",
+            SetFlags = new[] { "obj:Find Tourmaline near the stage • speak with Mabel" }
         });
 
         Add(d, new DialogueNode
@@ -1098,7 +1100,8 @@ public static class StoryContent
             Id = "finistere_arrive",
             Speaker = "Narrator",
             Portrait = "narrator",
-            Text = "Finistere Crossing — where The Burgue's human merchant class promenades under gas-lamp light, pretending the world beyond their marble pillars does not exist. The fountain still runs. The carriages still gleam. The fae are still invisible, except when convenient. — Someone is watching the crossing too carefully. —"
+            Text = "Finistere Crossing — where The Burgue's human merchant class promenades under gas-lamp light, pretending the world beyond their marble pillars does not exist. The fountain still runs. The carriages still gleam. The fae are still invisible, except when convenient. — Someone is watching the crossing too carefully. —",
+            SetFlags = new[] { "obj:Speak with Philo Philostrate • head to Precinct 6 or Tetterby Hotel" }
         });
 
         Add(d, new DialogueNode
@@ -1106,7 +1109,8 @@ public static class StoryContent
             Id = "precinct6_arrive",
             Speaker = "Narrator",
             Portrait = "narrator",
-            Text = "Precinct Six smells of stale tobacco, old fear, and the particular despair of paperwork. Iron bars divide the booking area from the offices. Constables move with the weary efficiency of people who have long since stopped asking which side of the bars is freer. — Officer Bottom is at his desk. —"
+            Text = "Precinct Six smells of stale tobacco, old fear, and the particular despair of paperwork. Iron bars divide the booking area from the offices. Constables move with the weary efficiency of people who have long since stopped asking which side of the bars is freer. — Officer Bottom is at his desk. —",
+            SetFlags = new[] { "obj:Speak with Officer Bottom • exit ← to Finistere Crossing" }
         });
 
         // ── Aofie Tsigani — Haruspex & Apothecary ────────────
@@ -1393,7 +1397,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "narrator",
             Text = "You are an Inspector in The Burgue Constabulary. Your methods are your own. Your loyalties are still being decided. The Carnival Row file says: fae-on-fae, territorial, closed. You know that is a lie. Someone made sure it was closed quickly.\n\n— Begin at Precinct Six. Find Officer Bottom. —",
-            SetFlags = new[] { "at_precinct6", "visited_Precinct6" }
+            SetFlags = new[] { "at_precinct6", "visited_Precinct6", "obj:Speak with Officer Bottom • exit ← to Finistere Crossing" }
         });
 
         // ── Smuggler Opening ───────────────────────────────────
@@ -1413,7 +1417,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "narrator",
             Text = "You run the Row's underground passages. You move people who the Burgue wants to forget. The pay is terrible and the risks are exceptional. You do it anyway. Tonight, someone wants you to stop.\n\n— Begin at the Docklands. Find the missing refugees. —",
-            SetFlags = new[] { "at_docklands", "visited_Docklands" }
+            SetFlags = new[] { "at_docklands", "visited_Docklands", "obj:Search the docks — find the missing refugees" }
         });
 
         // ── Faerie / Pix Opening ───────────────────────────────
@@ -1433,7 +1437,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "narrator",
             Text = "You have survived two years in The Burgue by being careful, useful, and invisible. Tonight, someone killed a Pix in your building and the constabulary closed it as internal. They did not bother to ask you anything. That was their mistake.\n\n— Begin at Black Row. Find out who killed Orin. —",
-            SetFlags = new[] { "at_black_row", "visited_BlackRow" }
+            SetFlags = new[] { "at_black_row", "visited_BlackRow", "obj:Find Verity — ask about Orin's death" }
         });
 
         // ── Soldier Opening ────────────────────────────────────
@@ -1453,7 +1457,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "narrator",
             Text = "You know what war looks like. You know what it looks like when something is preparing to become one. The pattern in the Row murders is not criminal. It is tactical. Someone is mapping lines of fire.\n\n— Begin at Carnival Row. Find Torin. He was there. —",
-            SetFlags = new[] { "at_carnival_row", "visited_CarnivalRow" }
+            SetFlags = new[] { "at_carnival_row", "visited_CarnivalRow", "obj:Find Torin in the market — he was there" }
         });
 
         return d;

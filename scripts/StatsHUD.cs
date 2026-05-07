@@ -19,6 +19,7 @@ public partial class StatsHUD : Node2D
     private Label _speedLbl     = null!;
     private Label _intellectLbl = null!;
     private Label _identityLbl  = null!;
+    private Label _objectiveLbl = null!;
 
     // Cached for _Draw
     private float _mightPct;
@@ -39,6 +40,14 @@ public partial class StatsHUD : Node2D
         _identityLbl.AddThemeFontSizeOverride("font_size", 10);
         _identityLbl.Position = new Vector2(BarX, StartY + RowGap * 3 + 2f);
         AddChild(_identityLbl);
+
+        _objectiveLbl = new Label();
+        _objectiveLbl.AddThemeColorOverride("font_color", new Color(0.95f, 0.82f, 0.35f));
+        _objectiveLbl.AddThemeFontSizeOverride("font_size", 10);
+        _objectiveLbl.Position = new Vector2(BarX, StartY + RowGap * 4 + 18f);
+        _objectiveLbl.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _objectiveLbl.CustomMinimumSize = new Godot.Vector2(BarW + 50f, 0f);
+        AddChild(_objectiveLbl);
     }
 
     private Label MakeLabel(Vector2 pos, Color color)
@@ -66,6 +75,10 @@ public partial class StatsHUD : Node2D
 
         _identityLbl.Text = $"Lv.{s.Level}  {s.Race} {s.Archetype}";
 
+        var obj = GameState.Instance.CurrentObjective;
+        _objectiveLbl.Text    = string.IsNullOrEmpty(obj) ? "" : $"▶ {obj}";
+        _objectiveLbl.Visible = !string.IsNullOrEmpty(obj);
+
         if (FactionSystem.Instance != null)
         {
             _constRep     = FactionSystem.Instance.GetReputation(FactionSystem.Faction.Constabulary);
@@ -78,9 +91,10 @@ public partial class StatsHUD : Node2D
 
     public override void _Draw()
     {
-        // Panel background — slightly taller to include faction row
+        // Panel background — tall enough for stats + identity + faction + objective
         float panelW = BarX + BarW + 50f;
-        float panelH = StartY + RowGap * 3 + 36f;
+        bool  hasObj = !string.IsNullOrEmpty(GameState.Instance.CurrentObjective);
+        float panelH = StartY + RowGap * 3 + (hasObj ? 56f : 36f);
         DrawRect(new Rect2(6f, 6f, panelW, panelH), _bgCol);
         DrawRect(new Rect2(6f, 6f, panelW, panelH), _borderCol, false, 1f);
 
