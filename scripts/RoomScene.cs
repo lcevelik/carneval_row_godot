@@ -164,6 +164,8 @@ public partial class RoomScene : Node2D
     private Color _floorColor;
     private Color _wallColor;
     private Color _accentColor;
+    private float _animTime;
+    private bool _hasAnimatedTiles;
 
     public void LoadRoom(RoomId id)
     {
@@ -176,8 +178,20 @@ public partial class RoomScene : Node2D
         foreach (var row in _grid) if (row.Length > maxWidth) maxWidth = row.Length;
         RoomWidthPx = maxWidth * TileSize;
 
+        _hasAnimatedTiles = false;
+        foreach (var r in _grid)
+            foreach (var c in r)
+                if (c == 'H' || c == 'O' || c == '~') { _hasAnimatedTiles = true; break; }
+
         foreach (Node c in GetChildren()) c.QueueFree();
         BuildCollision();
+        QueueRedraw();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!_hasAnimatedTiles || !IsInsideTree()) return;
+        _animTime += (float)delta;
         QueueRedraw();
     }
 
@@ -212,13 +226,15 @@ public partial class RoomScene : Node2D
                 break;
 
             case '~':
-                float wave = Mathf.Sin((row + col) * 0.9f) * 0.05f;
-                DrawRect(rect, new Color(0.10f, 0.18f + wave, 0.34f));
-                // ripple lines
-                DrawLine(new Vector2(pos.X + 4, cy - 4), new Vector2(pos.X + 22, cy - 4),
-                         new Color(0.25f, 0.45f, 0.65f, 0.5f), 1f);
-                DrawLine(new Vector2(pos.X + 8, cy + 4), new Vector2(pos.X + 26, cy + 4),
-                         new Color(0.25f, 0.45f, 0.65f, 0.5f), 1f);
+                DrawRect(rect, new Color(0.10f, 0.18f, 0.34f));
+                float wPhase  = _animTime * 1.4f + col * 0.45f + row * 0.3f;
+                float wOff1   = Mathf.Sin(wPhase) * 2.2f;
+                float wOff2   = Mathf.Sin(wPhase + 1.9f) * 2.0f;
+                float wAlpha  = Mathf.Sin(_animTime * 2.0f + col * 0.8f) * 0.12f + 0.48f;
+                DrawLine(new Vector2(pos.X + 4,  cy - 4 + wOff1), new Vector2(pos.X + 22, cy - 4 + wOff1),
+                         new Color(0.30f, 0.50f, 0.68f, wAlpha), 1f);
+                DrawLine(new Vector2(pos.X + 8,  cy + 4 + wOff2), new Vector2(pos.X + 26, cy + 4 + wOff2),
+                         new Color(0.25f, 0.44f, 0.62f, wAlpha * 0.75f), 1f);
                 break;
 
             case 'q': // dock edge — shallow water visual, not blocking
@@ -320,38 +336,45 @@ public partial class RoomScene : Node2D
             // ── New decorative & structural tiles ──────────
             case 'H': // Hearth / fireplace
                 DrawRect(rect, _wallColor);
-                // Stone surround
                 DrawRect(new Rect2(pos.X + 2, pos.Y + 2, TileSize - 4, TileSize - 4),
                          new Color(0.30f, 0.24f, 0.18f));
-                // Fire box
                 DrawRect(new Rect2(pos.X + 7, pos.Y + 10, TileSize - 14, TileSize - 14),
                          new Color(0.10f, 0.06f, 0.04f));
-                // Flames
-                DrawCircle(new Vector2(cx - 4, pos.Y + 20), 5f, new Color(0.95f, 0.55f, 0.05f, 0.85f));
-                DrawCircle(new Vector2(cx + 4, pos.Y + 22), 4f, new Color(0.95f, 0.30f, 0.05f, 0.85f));
-                DrawCircle(new Vector2(cx,     pos.Y + 18), 4f, new Color(1.0f,  0.80f, 0.10f, 0.9f));
-                // Warm glow on floor below
-                DrawCircle(new Vector2(cx, pos.Y + TileSize + 8), 18f,
-                           new Color(0.85f, 0.45f, 0.05f, 0.08f));
+                {   // animated flames
+                    float hf1 = Mathf.Sin(_animTime * 7.3f) * 0.5f + 0.5f;
+                    float hf2 = Mathf.Sin(_animTime * 9.1f + 1.6f) * 0.5f + 0.5f;
+                    float hf3 = Mathf.Sin(_animTime * 6.7f + 3.1f) * 0.5f + 0.5f;
+                    DrawCircle(new Vector2(cx - 4, pos.Y + 20 - hf1 * 3f),
+                               4f + hf2 * 2f, new Color(0.95f, 0.52f + hf1 * 0.22f, 0.05f, 0.72f + hf3 * 0.2f));
+                    DrawCircle(new Vector2(cx + 4, pos.Y + 22 - hf2 * 2.5f),
+                               3f + hf1 * 2f, new Color(0.95f, 0.28f + hf2 * 0.28f, 0.05f, 0.72f + hf1 * 0.2f));
+                    DrawCircle(new Vector2(cx, pos.Y + 18 - hf3 * 4f),
+                               3f + hf3 * 2.5f, new Color(1.0f, 0.78f + hf2 * 0.14f, 0.10f + hf1 * 0.2f, 0.82f + hf2 * 0.12f));
+                    DrawCircle(new Vector2(cx, pos.Y + TileSize + 8),
+                               15f + hf1 * 5f, new Color(0.85f, 0.45f, 0.05f, 0.05f + hf2 * 0.04f));
+                }
                 break;
 
             case 'O': // Brazier / standing lamp
                 DrawRect(rect, _floorColor);
-                // Tripod legs
                 DrawLine(new Vector2(cx, pos.Y + 14), new Vector2(pos.X + 6, pos.Y + TileSize - 2),
                          new Color(0.28f, 0.22f, 0.14f), 1.5f);
                 DrawLine(new Vector2(cx, pos.Y + 14), new Vector2(pos.X + TileSize - 6, pos.Y + TileSize - 2),
                          new Color(0.28f, 0.22f, 0.14f), 1.5f);
                 DrawLine(new Vector2(cx, pos.Y + 14), new Vector2(cx, pos.Y + TileSize - 2),
                          new Color(0.28f, 0.22f, 0.14f), 1.5f);
-                // Bowl
                 DrawRect(new Rect2(pos.X + 8, pos.Y + 8, TileSize - 16, 8),
                          new Color(0.32f, 0.26f, 0.18f));
-                // Flame
-                DrawCircle(new Vector2(cx, pos.Y + 8), 6f, new Color(0.95f, 0.62f, 0.08f, 0.9f));
-                DrawCircle(new Vector2(cx, pos.Y + 6), 4f, new Color(1.0f, 0.88f, 0.30f, 0.85f));
-                // Glow
-                DrawCircle(new Vector2(cx, pos.Y + 8), 16f, new Color(0.90f, 0.55f, 0.05f, 0.12f));
+                {   // animated flame — offset each brazier by col so they flicker independently
+                    float of1 = Mathf.Sin(_animTime * 8.2f + col * 1.3f) * 0.5f + 0.5f;
+                    float of2 = Mathf.Sin(_animTime * 10.5f + col * 2.1f + 2.0f) * 0.5f + 0.5f;
+                    DrawCircle(new Vector2(cx + of1 * 2f - 1f, pos.Y + 8 - of2 * 2f),
+                               5f + of1 * 1.5f, new Color(0.95f, 0.60f + of2 * 0.22f, 0.08f, 0.82f + of1 * 0.12f));
+                    DrawCircle(new Vector2(cx, pos.Y + 6 - of2 * 3f),
+                               3f + of2 * 1.5f, new Color(1.0f, 0.86f + of1 * 0.10f, 0.28f, 0.78f + of2 * 0.15f));
+                    DrawCircle(new Vector2(cx, pos.Y + 8),
+                               14f + of1 * 4f, new Color(0.90f, 0.55f, 0.05f, 0.08f + of2 * 0.05f));
+                }
                 break;
 
             case 'M': // Map board / notice board
