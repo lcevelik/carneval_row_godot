@@ -91,10 +91,10 @@ public partial class StatsHUD : Node2D
 
     public override void _Draw()
     {
-        // Panel background — tall enough for stats + identity + faction + objective
+        // Panel background — tall enough for stats + identity + faction + objective + hints
         float panelW = BarX + BarW + 50f;
         bool  hasObj = !string.IsNullOrEmpty(GameState.Instance.CurrentObjective);
-        float panelH = StartY + RowGap * 3 + (hasObj ? 56f : 36f);
+        float panelH = StartY + RowGap * 3 + (hasObj ? 56f : 36f) + 14f;
         DrawRect(new Rect2(6f, 6f, panelW, panelH), _bgCol);
         DrawRect(new Rect2(6f, 6f, panelW, panelH), _borderCol, false, 1f);
 
@@ -107,6 +107,13 @@ public partial class StatsHUD : Node2D
         DrawFactionDot(BarX,        fy, "C", _constRep,     FactionSystem.Faction.Constabulary);
         DrawFactionDot(BarX + 58f,  fy, "R", _ravensRep,    FactionSystem.Faction.BlackRavens);
         DrawFactionDot(BarX + 116f, fy, "F", _communityRep, FactionSystem.Faction.Community);
+
+        // Controls hint — dim, at bottom of panel
+        float hy = StartY + RowGap * 3 + (hasObj ? 70f : 50f);
+        DrawString(ThemeDB.FallbackFont, new Vector2(BarX, hy),
+                   "E Talk  Q Atk  I Items  Esc Pause",
+                   HorizontalAlignment.Left, panelW - BarX - 4f,
+                   8, new Color(0.45f, 0.38f, 0.22f, 0.75f));
     }
 
     private void DrawFactionDot(float x, float y, string label, int rep, FactionSystem.Faction faction)

@@ -72,7 +72,7 @@ public partial class SceneDirector : Node2D
         },
         [RoomScene.RoomId.CarnivalRow] = new NpcDef[]
         {
-            new("Torin", "market_torin",
+            new("Torin", "market_torin_check",
                 CharacterSprite.Race.Trow, CharacterSprite.Dir.Down,
                 new Color(0.55f, 0.60f, 0.65f), new Color(0.35f, 0.38f, 0.42f),
                 new Color(0.28f, 0.30f, 0.32f), new Color(0.18f, 0.20f, 0.22f),
@@ -95,7 +95,7 @@ public partial class SceneDirector : Node2D
         },
         [RoomScene.RoomId.Docklands] = new NpcDef[]
         {
-            new("Torin", "dock_torin_check",
+            new("Torin", "dock_torin_post_check",
                 CharacterSprite.Race.Trow, CharacterSprite.Dir.Right,
                 new Color(0.55f, 0.60f, 0.65f), new Color(0.35f, 0.38f, 0.42f),
                 new Color(0.25f, 0.28f, 0.30f), new Color(0.15f, 0.17f, 0.19f),
@@ -113,7 +113,7 @@ public partial class SceneDirector : Node2D
         },
         [RoomScene.RoomId.BlackRow] = new NpcDef[]
         {
-            new("Verity", "verity_blackrow",
+            new("Verity", "verity_blackrow_check",
                 CharacterSprite.Race.Pix, CharacterSprite.Dir.Down,
                 new Color(0.72f, 0.58f, 0.82f), new Color(0.42f, 0.20f, 0.60f),
                 new Color(0.50f, 0.20f, 0.72f), new Color(0.30f, 0.10f, 0.45f),
@@ -880,12 +880,13 @@ public partial class SceneDirector : Node2D
     {
         _player.DialogueLocked = false;
 
-        // Credits finished → wipe save, reset all state, restart from beginning
+        // Credits finished → wipe save, reset all state, return to main menu
         if (GameState.Instance.HasFlag("game_complete"))
         {
             DeleteSave();
             GameState.Instance.Reset();
-            CallDeferred(MethodName.DeferredFadeToRoom, (int)RoomScene.RoomId.Apartment);
+            GetTree().Paused = false;
+            GetTree().CallDeferred("reload_current_scene");
             return;
         }
 

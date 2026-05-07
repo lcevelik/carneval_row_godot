@@ -1681,6 +1681,71 @@ public static class StoryContent
             SetFlags = new[] { "torin_helped", "obj:Speak with Torin — share what you know about the pattern" }
         });
 
+        // ── Post-combat NPC reactions ─────────────────────────
+
+        // Torin on CarnivalRow — after thugs are cleared
+        Add(d, new DialogueNode
+        {
+            Id = "market_torin_check",
+            RequireFlag = "market_thugs_defeated",
+            FallbackId = "market_torin",
+            Speaker = "Torin",
+            Portrait = "torin",
+            Text = "Torin watches you approach. The tension in his shoulders is different now — less the wariness of someone waiting to be harassed, more the quiet of someone who has just seen a threat removed. \"Those men won't be back,\" he says simply. \"Word travels fast on the Row.\"",
+            AutoNext = "market_torin_post_clear_2"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "market_torin_post_clear_2",
+            Speaker = "Torin",
+            Portrait = "torin",
+            Text = "\"The Row breathes easier tonight. People noticed who made that happen.\" He inclines his head — a small, deliberate gesture. On the Row, gratitude is serious currency. He means it as such.",
+            SetFlags = new[] { "torin_post_combat_talked" }
+        });
+
+        // Torin on Docklands — after ravens are cleared
+        Add(d, new DialogueNode
+        {
+            Id = "dock_torin_post_check",
+            RequireFlag = "dock_ravens_defeated",
+            FallbackId = "dock_torin_check",
+            Speaker = "Torin",
+            Portrait = "torin",
+            Text = "Torin is stacking crates when you approach. He straightens, and you see the taut line of his jaw relax slightly. \"Ravens won't bother the dock runs tonight.\" A long pause. \"Some of the families got through while the confusion lasted. I did not look too closely at the cargo manifests.\"",
+            AutoNext = "dock_torin_post_clear_2"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "dock_torin_post_clear_2",
+            Speaker = "Torin",
+            Portrait = "torin",
+            Text = "He meets your eyes. \"There are things a dock worker sees and things a dock worker does not see. I have practiced the second skill longer than the first. It has its uses.\"",
+            SetFlags = new[] { "dock_torin_post_combat_talked" }
+        });
+
+        // Verity — after Marrok cleared from BlackRow
+        Add(d, new DialogueNode
+        {
+            Id = "verity_blackrow_check",
+            RequireFlag = "marrok_blackrow_defeated",
+            FallbackId = "verity_blackrow",
+            Speaker = "Verity",
+            Portrait = "verity",
+            Text = "Verity stands near the building's entrance, her wings half-furled the way they do when she's been anxious and is only now letting herself relax. \"The children came back out,\" she says quietly. \"Three families who'd been hiding since the Marrok appeared. They came out when they heard it was gone.\"",
+            AutoNext = "verity_blackrow_post_clear_2"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "verity_blackrow_post_clear_2",
+            Speaker = "Verity",
+            Portrait = "verity",
+            Text = "\"There is a phrase in Tirnanoc — roughly, 'the door that opens again.' For a space that was closed to return to use.\" She looks at you steadily. \"You made that possible. I won't forget.\"",
+            SetFlags = new[] { "verity_post_combat_talked", "obj:Continue deeper into The Burgue" }
+        });
+
         return d;
     }
 
