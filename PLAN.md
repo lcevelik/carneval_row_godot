@@ -199,7 +199,14 @@ New node chains: `inspector_opening`, `smuggler_opening`, etc.
   - AudioManager.PlaySfx(SfxType): Hit, PlayerHit, LevelUp, ItemUse
   - Pre-baked AudioStreamWav data synthesized in _Ready() (no files)
   - Wired: CombatManager (attack/hit/level-up), ItemSystem (use)
-- [ ] Inventory visual (drawn item icons using _Draw)
+- [x] Inventory visual (drawn item icons using _Draw) ✓ DONE
+  - Panel: 420px wide, dynamic height, gold double-border + header
+  - Per-item 52×52 icon cell: Restorative Draught (red potion bottle with liquid fill + cork),
+    Pix Dust (iridescent orb with 8 sparkle rays + floating motes),
+    Haruspex Charm (medallion with arcane eye: iris/pupil/runes),
+    Coal Smoke Bomb (iron sphere with fuse, ember tip, smoke wisps)
+  - Effect tag row (red/green/blue/gold per stat type)
+  - Hover highlight + "← USE" hint; click-to-use added alongside keyboard 1/2/3
 - [x] More enemy types from PDF: Vampire, Werewolf/Marrok, Dream Sallow ✓ DONE
   - Vampire (ashen, fast, leeches 2hp/hit, 35XP) — spawns in Underneath
   - Marrok (Trow-frame, high HP, periodic charge burst, 50XP) — spawns in BlackRow
