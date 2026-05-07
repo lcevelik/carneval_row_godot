@@ -31,6 +31,8 @@ public partial class SceneDirector : Node2D
     private bool            _fading;
     private bool            _newGameConfirm;
     private bool            _screenshotTaken;
+    private bool            _isPaused;
+    private CanvasLayer?    _pauseLayer;
 
     // Outdoor rooms that get rain
     private static readonly HashSet<RoomScene.RoomId> OutdoorRooms = new()
@@ -333,6 +335,16 @@ public partial class SceneDirector : Node2D
         [RoomScene.RoomId.Precinct6]         = "Constabulary — Precinct Six",
     };
 
+    // ── Room-clear flags (set when all enemies in a room are defeated) ──
+    private static readonly Dictionary<RoomScene.RoomId, string> RoomClearFlags = new()
+    {
+        [RoomScene.RoomId.CarnivalRow]       = "market_thugs_defeated",
+        [RoomScene.RoomId.Docklands]         = "dock_ravens_defeated",
+        [RoomScene.RoomId.Underneath]        = "vampire_beneath_defeated",
+        [RoomScene.RoomId.BlackRow]          = "marrok_blackrow_defeated",
+        [RoomScene.RoomId.FinistereCrossing] = "dreamsallow_finistere_defeated",
+    };
+
     // ── Lifecycle ─────────────────────────────────────────────
     public override void _Ready()
     {
@@ -440,6 +452,16 @@ public partial class SceneDirector : Node2D
         var achSystem = new AchievementSystem();
         achSystem.Name = "AchievementSystem";
         AddChild(achSystem);
+
+        // Subscribe to room-cleared signal (CombatManager is an autoload, ready before _Ready runs)
+        if (CombatManager.Instance != null)
+            CombatManager.Instance.RoomCleared += OnRoomCleared;
+
+        // Allow this node to handle input (Esc pause) while SceneTree is paused
+        ProcessMode = ProcessModeEnum.Always;
+
+        // Build pause menu overlay
+        BuildPauseMenu();
 
         // Start behind a black overlay; show main menu on top of it
         _fadeOverlay.Modulate = new Color(1f, 1f, 1f, 1f);
@@ -570,6 +592,15 @@ public partial class SceneDirector : Node2D
 
     public override void _Input(InputEvent @event)
     {
+        // Escape: toggle pause (not during main menu / char create)
+        if (@event is InputEventKey ek && ek.Pressed && !ek.Echo && ek.Keycode == Key.Escape
+            && _statsHudLayer?.Visible == true)
+        {
+            TogglePause();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (@event is InputEventKey key && key.Pressed && !key.Echo
             && key.Keycode == Key.I && _statsHudLayer?.Visible == true)
         {
@@ -1046,6 +1077,133 @@ public partial class SceneDirector : Node2D
         DeleteSave();
         GameState.Instance.Reset();
         FadeToRoom(RoomScene.RoomId.Apartment);
+    }
+
+    // ── Room clearing ─────────────────────────────────────────
+
+    private void OnRoomCleared()
+    {
+        if (RoomClearFlags.TryGetValue(_currentRoom, out var flag))
+            GameState.Instance.SetFlag(flag);
+        CombatManager.Instance?.ShowItemUsePopup("Area cleared!");
+        SaveGame();
+    }
+
+    // ── Pause menu ────────────────────────────────────────────
+
+    private void BuildPauseMenu()
+    {
+        _pauseLayer = new CanvasLayer { Layer = 180 };
+        _pauseLayer.Name = "PauseLayer";
+        _pauseLayer.Visible = false;
+        AddChild(_pauseLayer);
+
+        // Full-screen dim
+        var dim = new ColorRect();
+        dim.Color = new Color(0f, 0f, 0f, 0.68f);
+        dim.AnchorRight = 1f; dim.AnchorBottom = 1f;
+        dim.ProcessMode = ProcessModeEnum.Always;
+        dim.MouseFilter = Control.MouseFilterEnum.Ignore;
+        _pauseLayer.AddChild(dim);
+
+        // Panel
+        const float PW = 300f, PH = 220f;
+        var panel = new Panel();
+        panel.Size = new Vector2(PW, PH);
+        panel.AnchorLeft = 0.5f; panel.AnchorRight  = 0.5f;
+        panel.AnchorTop  = 0.5f; panel.AnchorBottom = 0.5f;
+        panel.Position   = new Vector2(-PW * 0.5f, -PH * 0.5f);
+        panel.ProcessMode = ProcessModeEnum.Always;
+        var style = new StyleBoxFlat
+        {
+            BgColor          = new Color(0.03f, 0.02f, 0.01f, 0.97f),
+            BorderColor      = new Color(0.58f, 0.44f, 0.18f),
+            BorderWidthTop   = 2, BorderWidthBottom = 2,
+            BorderWidthLeft  = 2, BorderWidthRight  = 2,
+            CornerRadiusTopLeft = 4, CornerRadiusTopRight    = 4,
+            CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4,
+        };
+        panel.AddThemeStyleboxOverride("panel", style);
+        _pauseLayer.AddChild(panel);
+
+        // Title
+        var title = new Label { Text = "— PAUSED —" };
+        title.AddThemeFontSizeOverride("font_size", 20);
+        title.AddThemeColorOverride("font_color", new Color(0.90f, 0.78f, 0.34f));
+        title.HorizontalAlignment = HorizontalAlignment.Center;
+        title.Position = new Vector2(0f, 24f);
+        title.Size = new Vector2(PW, 28f);
+        title.ProcessMode = ProcessModeEnum.Always;
+        panel.AddChild(title);
+
+        // Sub-text
+        var sub = new Label { Text = "Press Esc to resume" };
+        sub.AddThemeFontSizeOverride("font_size", 11);
+        sub.AddThemeColorOverride("font_color", new Color(0.55f, 0.48f, 0.28f));
+        sub.HorizontalAlignment = HorizontalAlignment.Center;
+        sub.Position = new Vector2(0f, 56f);
+        sub.Size = new Vector2(PW, 18f);
+        sub.ProcessMode = ProcessModeEnum.Always;
+        panel.AddChild(sub);
+
+        AddPauseButton(panel, "RESUME",        new Vector2(70f, 90f),  OnPauseResume);
+        AddPauseButton(panel, "SAVE & QUIT TO MENU", new Vector2(70f, 148f), OnPauseMainMenu);
+    }
+
+    private void AddPauseButton(Panel parent, string text, Vector2 pos, Action handler)
+    {
+        var btn = new Button { Text = text };
+        btn.Position = new Vector2(pos.X, pos.Y);
+        btn.Size = new Vector2(160f, 42f);
+        btn.ProcessMode = ProcessModeEnum.Always;
+
+        var normal = new StyleBoxFlat();
+        normal.BgColor    = new Color(0.10f, 0.07f, 0.02f, 0.90f);
+        normal.BorderColor = new Color(0.50f, 0.38f, 0.14f);
+        normal.BorderWidthLeft = normal.BorderWidthRight = normal.BorderWidthTop = normal.BorderWidthBottom = 1;
+        normal.ContentMarginLeft = normal.ContentMarginRight = 10;
+        normal.ContentMarginTop  = normal.ContentMarginBottom = 8;
+        var hover = new StyleBoxFlat();
+        hover.BgColor    = new Color(0.20f, 0.14f, 0.04f, 0.95f);
+        hover.BorderColor = new Color(0.80f, 0.62f, 0.22f);
+        hover.BorderWidthLeft = hover.BorderWidthRight = hover.BorderWidthTop = hover.BorderWidthBottom = 1;
+        hover.ContentMarginLeft = hover.ContentMarginRight = 10;
+        hover.ContentMarginTop  = hover.ContentMarginBottom = 8;
+
+        btn.AddThemeStyleboxOverride("normal", normal);
+        btn.AddThemeStyleboxOverride("hover",  hover);
+        btn.AddThemeColorOverride("font_color",       new Color(0.90f, 0.80f, 0.45f));
+        btn.AddThemeColorOverride("font_hover_color", new Color(1.00f, 0.92f, 0.58f));
+        btn.AddThemeFontSizeOverride("font_size", 13);
+
+        btn.Pressed += handler;
+        parent.AddChild(btn);
+    }
+
+    private void TogglePause()
+    {
+        if (DialogueEngine.Instance.IsActive) return;
+        if (_journalLayer.Visible) return;
+        if (_fading) return;
+
+        _isPaused = !_isPaused;
+        if (_pauseLayer != null) _pauseLayer.Visible = _isPaused;
+        GetTree().Paused = _isPaused;
+    }
+
+    private void OnPauseResume()
+    {
+        _isPaused = false;
+        if (_pauseLayer != null) _pauseLayer.Visible = false;
+        GetTree().Paused = false;
+    }
+
+    private void OnPauseMainMenu()
+    {
+        GetTree().Paused = false;
+        SaveGame();
+        // Reload the scene to return cleanly to main menu
+        GetTree().CallDeferred("reload_current_scene");
     }
 
     private static void ApplyDangerButtonStyle(Button btn)

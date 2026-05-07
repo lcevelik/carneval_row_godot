@@ -58,7 +58,7 @@ public partial class RoomBackground3D : Node
         var cam = new Camera3D
         {
             Projection      = Camera3D.ProjectionType.Orthogonal,
-            Size            = rows * T * 1.15f,
+            Size            = rows * T,          // exact fit: height = rows, width = cols (via VP ratio)
             Near            = 0.1f,
             Far             = 60f,
             Position        = new Vector3(cx, CAM_H, cz + camShift),

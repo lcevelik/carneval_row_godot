@@ -9,6 +9,7 @@ public partial class CombatManager : Node
     // ── Events for other systems ──────────────────────────────
     [Signal] public delegate void PlayerDiedEventHandler();
     [Signal] public delegate void LevelUpEventHandler(int newLevel);
+    [Signal] public delegate void RoomClearedEventHandler();
 
     private PlayerCharacter? _player;
     private Node?            _enemyContainer;
@@ -162,7 +163,17 @@ public partial class CombatManager : Node
     public void OnEnemyDied(int xpGained)
     {
         ShowPopup($"+{xpGained} XP", 1.2f);
+
+        // Check if the room is now clear of all enemies
+        if (_enemyContainer == null || !IsInstanceValid(_enemyContainer)) return;
+        bool anyAlive = false;
+        foreach (var child in _enemyContainer.GetChildren())
+            if (child is EnemyCharacter) { anyAlive = true; break; }
+        if (!anyAlive)
+            CallDeferred(MethodName.EmitRoomCleared);
     }
+
+    private void EmitRoomCleared() => EmitSignal(SignalName.RoomCleared);
 
     // ── Death & respawn ───────────────────────────────────────
 
