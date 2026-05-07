@@ -50,6 +50,9 @@ public partial class EnemyCharacter : CharacterBody2D
     private CharacterSprite _sprite = null!;
     private PlayerCharacter? _player;
 
+    private struct FloatText { public Vector2 Pos; public float Life; public string Text; }
+    private readonly System.Collections.Generic.List<FloatText> _floatTexts = new();
+
     // ── Colors per type ───────────────────────────────────────
     private static readonly (Color skin, Color hair, Color cloth, Color legs)[] TypeColors =
     {
@@ -161,6 +164,16 @@ public partial class EnemyCharacter : CharacterBody2D
         _hitFlashTimer  -= dt;
         _chargeTimer    -= dt;
 
+        // Tick floating damage numbers
+        for (int i = _floatTexts.Count - 1; i >= 0; i--)
+        {
+            var ft = _floatTexts[i];
+            ft.Life -= dt;
+            ft.Pos  = new Vector2(ft.Pos.X, ft.Pos.Y - 28f * dt);
+            _floatTexts[i] = ft;
+            if (ft.Life <= 0f) _floatTexts.RemoveAt(i);
+        }
+
         UpdateSprite();
         ApplyFlash();
 
@@ -253,8 +266,12 @@ public partial class EnemyCharacter : CharacterBody2D
     {
         if (_state == State.Dead) return;
         _hp -= amount;
-        _hitFlashTimer = 0.18f;
+        _hitFlashTimer = 0.22f;
         _flashWhite    = true;
+
+        // Floating damage number above the hit point
+        float xJitter = (float)(GD.Randf() * 14f - 7f);
+        _floatTexts.Add(new FloatText { Pos = new Vector2(xJitter, -42f), Life = 0.75f, Text = $"-{amount}" });
 
         if (_hp <= 0)
         {
@@ -283,7 +300,11 @@ public partial class EnemyCharacter : CharacterBody2D
             gs.KillCount++;
             if (gs.KillCount >= 10) gs.SetFlag("kills_10");
 
-            QueueFree();
+            // Death: fade + slight scale-up, then free
+            var tw = CreateTween();
+            tw.TweenProperty(this, "modulate:a", 0f, 0.38f);
+            tw.Parallel().TweenProperty(this, "scale", new Vector2(1.25f, 1.25f), 0.25f);
+            tw.TweenCallback(Callable.From(QueueFree));
         }
     }
 
@@ -304,52 +325,84 @@ public partial class EnemyCharacter : CharacterBody2D
 
     private void ApplyFlash()
     {
-        if (_hitFlashTimer > 0f)
-            Modulate = new Color(1f, 1f, 1f, 1f); // white flash handled by modulate
-        else
-        {
-            _flashWhite = false;
-            Modulate = new Color(1f, 1f, 1f, 1f);
-        }
+        // Only reset alpha here; the white overlay is drawn in _Draw() for clarity
+        if (_hitFlashTimer <= 0f) _flashWhite = false;
     }
 
     public override void _Draw()
     {
         if (_state == State.Dead) return;
 
-        // Health bar above sprite — wider for Marrok
+        // ── Health bar ────────────────────────────────────────
         float pct = (float)_hp / _hpMax;
-        float bw  = Type == EnemyType.Marrok ? 40f : 28f;
-        float bh  = 4f;
+        float bw  = Type == EnemyType.Marrok ? 44f : 32f;
+        float bh  = 6f;
         float bx  = -bw * 0.5f;
-        float by  = -38f;
+        float by  = -40f;
 
+        // Colour shifts red→orange→yellow as HP drops
         Color barFill = Type switch
         {
             EnemyType.Vampire     => new Color(0.60f, 0.08f, 0.12f),
             EnemyType.Marrok      => new Color(0.70f, 0.40f, 0.10f),
             EnemyType.DreamSallow => new Color(0.40f, 0.30f, 0.80f),
-            _                     => new Color(0.85f, 0.18f, 0.10f),
+            _ => pct > 0.5f
+                ? new Color(0.85f, 0.18f, 0.10f)
+                : pct > 0.25f
+                    ? new Color(0.90f, 0.55f, 0.08f)
+                    : new Color(1.00f, 0.90f, 0.10f),
         };
 
-        DrawRect(new Rect2(bx, by, bw, bh), new Color(0.12f, 0.06f, 0.04f));
-        DrawRect(new Rect2(bx, by, bw * pct, bh), barFill);
-        DrawRect(new Rect2(bx, by, bw, bh), new Color(0.35f, 0.14f, 0.08f), false, 1f);
+        DrawRect(new Rect2(bx - 1, by - 1, bw + 2, bh + 2), new Color(0.06f, 0.03f, 0.02f));  // shadow
+        DrawRect(new Rect2(bx, by, bw, bh),          new Color(0.18f, 0.06f, 0.04f));           // empty bg
+        DrawRect(new Rect2(bx, by, bw * pct, bh),    barFill);                                   // filled
+        DrawRect(new Rect2(bx, by, bw, bh),           new Color(0.50f, 0.22f, 0.10f), false, 1f); // border
 
-        // DreamSallow: spectral aura ring
-        if (Type == EnemyType.DreamSallow)
+        // HP number inside bar
+        DrawString(ThemeDB.FallbackFont,
+                   new Vector2(bx + 2f, by + bh - 1f),
+                   $"{_hp}/{_hpMax}",
+                   HorizontalAlignment.Left, bw, 6,
+                   new Color(1f, 1f, 1f, 0.85f));
+
+        // ── Hit flash overlay ─────────────────────────────────
+        if (_hitFlashTimer > 0f)
         {
-            DrawArc(Vector2.Zero, 18f, 0f, Mathf.Tau, 32,
-                    new Color(0.40f, 0.30f, 0.90f, 0.30f), 2f);
+            float a = (_hitFlashTimer / 0.22f) * 0.70f;
+            DrawRect(new Rect2(-14f, -34f, 28f, 36f), new Color(1f, 1f, 1f, a));
         }
 
-        // Alert indicator when chasing
+        // ── Floating damage numbers ───────────────────────────
+        foreach (var ft in _floatTexts)
+        {
+            float a = Mathf.Clamp(ft.Life / 0.75f, 0f, 1f);
+            DrawString(ThemeDB.FallbackFont, ft.Pos,
+                       ft.Text,
+                       HorizontalAlignment.Center, -1, 12,
+                       new Color(1f, 0.88f, 0.18f, a));
+            // Thin dark outline for readability
+            DrawString(ThemeDB.FallbackFont, ft.Pos + new Vector2(1f, 1f),
+                       ft.Text,
+                       HorizontalAlignment.Center, -1, 12,
+                       new Color(0.1f, 0.05f, 0f, a * 0.7f));
+        }
+
+        // ── DreamSallow spectral aura ─────────────────────────
+        if (Type == EnemyType.DreamSallow)
+        {
+            float pulse = Mathf.Sin((float)Time.GetTicksMsec() * 0.004f) * 0.15f + 0.25f;
+            DrawArc(Vector2.Zero, 18f, 0f, Mathf.Tau, 32,
+                    new Color(0.40f, 0.30f, 0.90f, pulse), 2.5f);
+        }
+
+        // ── Alert dot when chasing / attacking ───────────────
         if (_state == State.Chase || _state == State.Attack)
         {
             Color alertCol = Type == EnemyType.DreamSallow
                 ? new Color(0.50f, 0.30f, 0.95f, 0.90f)
                 : new Color(0.95f, 0.18f, 0.10f, 0.90f);
-            DrawCircle(new Vector2(0f, -46f), 5f, alertCol);
+            DrawCircle(new Vector2(0f, -50f), 5f, alertCol);
+            DrawCircle(new Vector2(0f, -50f), 5f, new Color(0.05f, 0.02f, 0f), false, 1f);
         }
     }
 
