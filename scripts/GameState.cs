@@ -36,6 +36,7 @@ public partial class GameState : Node
     }
 
     public IReadOnlyList<(string Title, string Body)> GetJournal() => _journal;
+    public IEnumerable<string> GetAllFlags() => _flags;
 
     public void Reset()
     {

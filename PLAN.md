@@ -44,6 +44,7 @@ Main (Node2D) [SceneDirector]
 - [x] NPC wandering — ambient NPCs drift in 80px radius around spawn; timer-based dir changes, face direction of travel, pause during dialogue
 - [x] Story flow wired — EntryDialogue added for all 5 rooms; auto-entry narrations play on first visit; game_complete → reset + restart from Apartment
 - [x] Animated tiles — H (hearth) and O (brazier) flames flicker per-brazier using independent sin phases; ~ (water) ripple lines shift and pulse; only active in rooms with animated tiles
+- [x] Save/load system — auto-save to user://save.json (System.Text.Json) after each room fade and dialogue end; auto-load on startup; save deleted on game_complete + reset
 - [x] Exit zone objects — ExitZone.cs: animated archway portal, Area2D detect, flag-gated per room
 - [x] Fade transition between rooms — black ColorRect on CanvasLayer 99, 0.25s out / 0.4s in via Tween
 - [x] Player walk animation direction sprites — front/back/side profiles per race, arm swing, leg alternation

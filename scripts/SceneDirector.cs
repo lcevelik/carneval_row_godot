@@ -1,6 +1,9 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
 
 /// Root script. Manages rooms, NPC placement, dialogue lock/unlock, journal, exit zones, fade.
 public partial class SceneDirector : Node2D
@@ -239,11 +242,15 @@ public partial class SceneDirector : Node2D
         DialogueEngine.Instance.DialogueEnded        += OnDialogueEnded;
         DialogueEngine.Instance.SceneChangeRequested += OnSceneChangeRequested;
 
-        // Fade in from black on game start
+        // Fade in from black — try loading a saved game first
         _fadeOverlay.Modulate = new Color(1f, 1f, 1f, 1f);
-        LoadRoom(RoomScene.RoomId.Apartment);
+        bool hasExistingSave = LoadGame();
+        if (!hasExistingSave)
+            LoadRoom(RoomScene.RoomId.Apartment);
         var t = CreateTween();
         t.TweenProperty(_fadeOverlay, "modulate:a", 0f, 0.5f);
+        if (!hasExistingSave)
+            t.TweenCallback(Callable.From(SaveGame)); // create initial save for new game
     }
 
     public override void _Input(InputEvent @event)
@@ -313,6 +320,7 @@ public partial class SceneDirector : Node2D
             _fading = false;
             if (!DialogueEngine.Instance.IsActive)
                 _player.DialogueLocked = false;
+            SaveGame(); // persist room location after fade-in
         }));
     }
 
@@ -389,9 +397,10 @@ public partial class SceneDirector : Node2D
     {
         _player.DialogueLocked = false;
 
-        // Credits finished → reset all state and restart from the beginning
+        // Credits finished → wipe save, reset all state, restart from beginning
         if (GameState.Instance.HasFlag("game_complete"))
         {
+            DeleteSave();
             GameState.Instance.Reset();
             CallDeferred(MethodName.DeferredFadeToRoom, (int)RoomScene.RoomId.Apartment);
             return;
@@ -399,6 +408,7 @@ public partial class SceneDirector : Node2D
 
         PlaceNpcs(_currentRoom);
         PlaceExits(_currentRoom); // re-check flag-gated exits after dialogue
+        SaveGame();               // persist flag changes from dialogue
     }
 
     private void OnSceneChangeRequested(string locationKey)
@@ -411,6 +421,70 @@ public partial class SceneDirector : Node2D
     }
 
     private void DeferredFadeToRoom(int roomId) => FadeToRoom((RoomScene.RoomId)roomId);
+
+    // ── Persistence ───────────────────────────────────────────
+    private const string SaveFile = "user://save.json";
+
+    private record SaveData(
+        string[]     Flags,
+        SaveJournal[] Journal,
+        int          Room,
+        float        Px,
+        float        Py);
+
+    private record SaveJournal(string Title, string Body);
+
+    private void SaveGame()
+    {
+        try
+        {
+            var path = ProjectSettings.GlobalizePath(SaveFile);
+            var data = new SaveData(
+                Flags:   GameState.Instance.GetAllFlags().ToArray(),
+                Journal: GameState.Instance.GetJournal()
+                             .Select(e => new SaveJournal(e.Title, e.Body)).ToArray(),
+                Room: (int)_currentRoom,
+                Px:   _player.GlobalPosition.X,
+                Py:   _player.GlobalPosition.Y);
+            File.WriteAllText(path, JsonSerializer.Serialize(data));
+        }
+        catch (Exception ex)
+        {
+            GD.PushWarning($"SaveGame failed: {ex.Message}");
+        }
+    }
+
+    private bool LoadGame()
+    {
+        try
+        {
+            var path = ProjectSettings.GlobalizePath(SaveFile);
+            if (!File.Exists(path)) return false;
+
+            var data = JsonSerializer.Deserialize<SaveData>(File.ReadAllText(path));
+            if (data == null) return false;
+
+            foreach (var f in data.Flags)
+                GameState.Instance.SetFlag(f);
+            foreach (var e in data.Journal)
+                GameState.Instance.AddJournalEntry(e.Title, e.Body);
+
+            LoadRoom((RoomScene.RoomId)data.Room);
+            _player.GlobalPosition = new Vector2(data.Px, data.Py);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            GD.PushWarning($"LoadGame failed: {ex.Message}");
+            return false;
+        }
+    }
+
+    private void DeleteSave()
+    {
+        try { File.Delete(ProjectSettings.GlobalizePath(SaveFile)); }
+        catch { }
+    }
 
     // ── Journal ───────────────────────────────────────────────
     private void OnJournalToggle()
