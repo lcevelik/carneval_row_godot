@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Linq;
 
 /// Autoload singleton — stores all persistent story state: flags, journal entries, current location.
 public partial class GameState : Node
@@ -11,6 +12,8 @@ public partial class GameState : Node
     private List<(string Title, string Body)> _journal = new();
 
     public string CurrentLocation { get; set; } = "mira_apartment";
+    public PlayerStats Stats { get; set; } = new();
+    public List<CypherItem> Inventory { get; set; } = new();
 
     public static GameState Instance { get; private set; } = null!;
 
@@ -43,5 +46,14 @@ public partial class GameState : Node
         _flags.Clear();
         _journal.Clear();
         CurrentLocation = "mira_apartment";
+        Stats = new();
+        Inventory.Clear();
+    }
+
+    public bool TryAddItem(CypherItem item)
+    {
+        if (Inventory.Count >= InventoryUI.MaxItems) return false;
+        Inventory.Add(CypherItem.Clone(item));
+        return true;
     }
 }

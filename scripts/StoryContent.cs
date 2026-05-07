@@ -206,8 +206,7 @@ public static class StoryContent
             Id = "market_arrive",
             Speaker = "Narrator",
             Portrait = "narrator",
-            Text = "Carnival Row by evening. The gas lamps throw amber halos through coal smoke and faerie dust. Humans and Pix and Trow press together at market stalls selling remedies, charms, black-market papers, and steaming food that smells of somewhere else. The Row is alive in a way the rest of the city isn't — desperate, brilliant, unextinguished.",
-            AutoNext = "market_torin",
+            Text = "Carnival Row by evening. The gas lamps throw amber halos through coal smoke and faerie dust. Humans and Pix and Trow press together at market stalls selling remedies, charms, black-market papers, and steaming food that smells of somewhere else. The Row is alive in a way the rest of the city isn't — desperate, brilliant, unextinguished.\n\n— Find Torin near the corner of Row and Wick. —",
             SetFlags = new[] { "at_carnival_row" }
         });
 
@@ -419,8 +418,7 @@ public static class StoryContent
             Id = "dock_arrive",
             Speaker = "Narrator",
             Portrait = "narrator",
-            Text = "Dawn. The Docklands smell of salt and machine oil and something rotting that nobody ever traces to its source. The Crumble River is pewter under low cloud. Cranes stand like iron herons along the wharf. The workers come in all shapes and kinds here — this is one of the few places in the city where a Trow can find honest labour.",
-            AutoNext = "dock_torin_check",
+            Text = "Dawn. The Docklands smell of salt and machine oil and something rotting that nobody ever traces to its source. The Crumble River is pewter under low cloud. Cranes stand like iron herons along the wharf. The workers come in all shapes and kinds here — this is one of the few places in the city where a Trow can find honest labour.\n\n— Find Torin among the dock workers. —",
             SetFlags = new[] { "at_docklands" }
         });
 
@@ -632,8 +630,7 @@ public static class StoryContent
             Id = "blackrow_arrive",
             Speaker = "Narrator",
             Portrait = "narrator",
-            Text = "The Black Row. Not Carnival Row — that's the market strip, the tourist edge. The Black Row is three streets deeper, where the buildings list like tired men, where seven families share what was built for one, where children with wings too weak to carry them play in the mud between tenements. The city the official maps don't show.",
-            AutoNext = "verity_blackrow",
+            Text = "The Black Row. Not Carnival Row — that's the market strip, the tourist edge. The Black Row is three streets deeper, where the buildings list like tired men, where seven families share what was built for one, where children with wings too weak to carry them play in the mud between tenements. The city the official maps don't show.\n\n— Find Verity. —",
             SetFlags = new[] { "at_black_row" }
         });
 
@@ -852,8 +849,7 @@ public static class StoryContent
             Portrait = "narrator",
             RequireFlag = "torin_helped",
             FallbackId = "underneath_alone",
-            Text = "Torin walks ahead of you, his bulk somehow fitting the tunnels perfectly — like he was built for this space. \"My people used to live underground, in the northern mountains. Before the expansion. Before the wars.\" He runs a hand along the wall. \"Your father used Trow construction methods here. He must have had help.\"",
-            AutoNext = "underneath_junction"
+            Text = "Torin walks ahead of you, his bulk somehow fitting the tunnels perfectly — like he was built for this space. \"My people used to live underground, in the northern mountains. Before the expansion. Before the wars.\" He runs a hand along the wall. \"Your father used Trow construction methods here. He must have had help.\"\n\n— Follow the tunnels to the central junction. —"
         });
 
         Add(d, new DialogueNode
@@ -862,8 +858,7 @@ public static class StoryContent
             Speaker = "Mira",
             Portrait = "mira",
             RequireNotFlag = "torin_helped",
-            Text = "You move through the tunnels using the map. Your father's handwriting guides you: 'Step up here — uneven stone.' 'Lamp check: should burn blue if the air is good.' 'Mind your head at the crow junction.' You feel, impossibly, like he's with you.",
-            AutoNext = "underneath_junction"
+            Text = "You move through the tunnels using the map. Your father's handwriting guides you: 'Step up here — uneven stone.' 'Lamp check: should burn blue if the air is good.' 'Mind your head at the crow junction.' You feel, impossibly, like he's with you.\n\n— Follow the tunnels to the central junction. —"
         });
 
         Add(d, new DialogueNode
@@ -1078,6 +1073,387 @@ public static class StoryContent
             Portrait = "narrator",
             Text = "CARNIVAL ROW: THE CARTOGRAPHER'S DAUGHTER\n\nFor all who find their way through the dark.\n\n─────────────────────────────\n\nPress SPACE to return to the beginning.",
             SetFlags = new[] { "game_complete" }
+        });
+
+        // ── New room arrival narrations ────────────────────────
+
+        Add(d, new DialogueNode
+        {
+            Id = "apothecary_arrive",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "The door is heavy with hanging dried herbs. Bundles of feverfew, moonbloom, and things you have no name for crowd the shelves — fae remedies older than The Burgue itself. A soft green light pools around a brazier in the back where a woman in patched robes tends something that smells of pine and copper. — Find Aofie Tsigani. —"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tetterby_arrive",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "The Tetterby Hotel carries its former elegance like an old wound — crimson curtains now faded to the colour of dried blood, chandeliers missing half their candles, a stage where something once played to packed houses. Tonight it plays to stragglers, exiles, and those with nowhere else to be beautiful. — Find Tourmaline near the stage. —"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "finistere_arrive",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "Finistere Crossing — where The Burgue's human merchant class promenades under gas-lamp light, pretending the world beyond their marble pillars does not exist. The fountain still runs. The carriages still gleam. The fae are still invisible, except when convenient. — Someone is watching the crossing too carefully. —"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "precinct6_arrive",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "Precinct Six smells of stale tobacco, old fear, and the particular despair of paperwork. Iron bars divide the booking area from the offices. Constables move with the weary efficiency of people who have long since stopped asking which side of the bars is freer. — Officer Bottom is at his desk. —"
+        });
+
+        // ── Aofie Tsigani — Haruspex & Apothecary ────────────
+
+        Add(d, new DialogueNode
+        {
+            Id = "aofie_intro",
+            Speaker = "Aofie Tsigani",
+            Portrait = "narrator",
+            Text = "\"I see it in your hands. You have been holding something that is not yours to carry alone.\" She does not look up from the copper bowl she stirs. \"Most people come to me for physick. Some come for other things. What do you need, traveller?\"",
+            Choices = new List<DialogueChoice>
+            {
+                new DialogueChoice { Text = "I need medicine. Something for wounds.",         NextId = "aofie_medicine" },
+                new DialogueChoice { Text = "Read the auspices — tell me what you see.",      NextId = "aofie_reading" },
+                new DialogueChoice { Text = "I'm looking for information about the murders.", NextId = "aofie_murders" },
+                new DialogueChoice { Text = "Just browsing.",                                 NextId = "aofie_browse" },
+            }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "aofie_medicine",
+            Speaker = "Aofie Tsigani",
+            Portrait = "narrator",
+            Text = "\"Then you are fortunate. I have a restorative prepared — moonbloom and iron-root, good for what steel leaves behind. Take it. If you find more trouble than it can mend, come back.\" She presses a small vial into your hands.",
+            SetFlags = new[] { "aofie_gave_medicine" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "aofie_reading",
+            Speaker = "Aofie Tsigani",
+            Portrait = "narrator",
+            Text = "She tilts the bowl and studies the patterns the herbs leave against copper. A long silence. \"The city is a wound,\" she says finally. \"You are not its cause. But you could be — if you choose wrong at the moment that matters. Someone close to you is keeping a secret that will cost you everything. I cannot tell you who. The smoke does not name names.\""
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "aofie_murders",
+            Speaker = "Aofie Tsigani",
+            Portrait = "narrator",
+            Text = "Her hands still. \"The killings. Yes.\" She turns to face you properly. \"There is a pattern in them — not random violence but ritual. Old Pact war magic, adapted. Someone is trying to open a door that was closed for very good reason. I have seen what comes through such doors.\" She meets your eyes. \"Be careful who you trust with this knowledge. Some of them already know.\""
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "aofie_browse",
+            Speaker = "Aofie Tsigani",
+            Portrait = "narrator",
+            Text = "\"Then browse. But if anything calls to you from the shelves — listen. Things here have their own opinions about who should carry them.\" She turns back to her work. The shop breathes around you, patient and old."
+        });
+
+        // ── Tourmaline Larou — Poet & Safe House ─────────────
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_intro",
+            Speaker = "Tourmaline Larou",
+            Portrait = "narrator",
+            Text = "She is sitting on the edge of the stage, feet dangling, scribbling in a notebook. Pix iridescence catches what little light there is. She looks up without surprise. \"You have that look,\" she says, \"of someone who needs somewhere to be that isn't anywhere official.\"",
+            Choices = new List<DialogueChoice>
+            {
+                new DialogueChoice { Text = "I need somewhere safe to meet people.",   NextId = "tourmaline_safehouse" },
+                new DialogueChoice { Text = "I heard you know things. About the Row.", NextId = "tourmaline_intel" },
+                new DialogueChoice { Text = "What are you writing?",                   NextId = "tourmaline_poetry" },
+            }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_safehouse",
+            Speaker = "Tourmaline Larou",
+            Portrait = "narrator",
+            Text = "\"The Tetterby has a back room that doesn't appear on the constabulary's map. I maintain that oversight deliberately.\" She pauses. \"I can make it available. For the right cause. Tell me something about your cause that would make it worth the risk.\"",
+            SetFlags = new[] { "tetterby_safehouse_known" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_intel",
+            Speaker = "Tourmaline Larou",
+            Portrait = "narrator",
+            Text = "\"The Row is three things at once: a market, a prison, and a pressure cooker. What people say to poets they won't say to journalists or constables.\" She closes her notebook. \"I know where the tension is highest. I know which pubs are fronts. And I know Officer Bottom takes bribes on alternating Tuesdays. That last one is free. Use it wisely.\""
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_poetry",
+            Speaker = "Tourmaline Larou",
+            Portrait = "narrator",
+            Text = "She holds up the notebook. The page is covered in what looks like weather patterns, not words. \"Elegy for a city that doesn't know it's dying,\" she says. \"I've been working on it since the war ended. I keep hoping I'll be wrong enough to stop.\" A beat. \"Are you staying for the set? The band is terrible but honest. That counts for something.\""
+        });
+
+        // ── Mabel Sulleypond — Faun Spy ──────────────────────
+
+        Add(d, new DialogueNode
+        {
+            Id = "mabel_intro",
+            Speaker = "Mabel Sulleypond",
+            Portrait = "narrator",
+            Text = "She is nursing a drink and watching the room with the calm attention of someone cataloguing exits. She glances at you. \"Sit down before someone notices you hovering. In this city, the thing that looks most innocent is the one counting the doors.\"",
+            Choices = new List<DialogueChoice>
+            {
+                new DialogueChoice { Text = "What do you know about the Black Ravens?",            NextId = "mabel_ravens" },
+                new DialogueChoice { Text = "I need help finding someone in the fae community.",   NextId = "mabel_network" },
+                new DialogueChoice { Text = "Who are you, exactly?",                               NextId = "mabel_identity" },
+            }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "mabel_ravens",
+            Speaker = "Mabel Sulleypond",
+            Portrait = "narrator",
+            Text = "\"Moonshadow runs them. Smarter than she looks, which is saying something because she looks very smart indeed.\" Mabel sips her drink. \"The Ravens protect fae who fall through the constabulary's gaps — which is most fae, most of the time. Whether that makes them heroic or simply necessary depends entirely on where you sit at dinner.\""
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "mabel_network",
+            Speaker = "Mabel Sulleypond",
+            Portrait = "narrator",
+            Text = "\"Tell me the name and I'll tell you if they're findable.\" She waits. The calculation behind her eyes is precise and unhurried. \"My network reaches into places the constabulary doesn't look. Which is most places, if we are being honest about the constabulary.\""
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "mabel_identity",
+            Speaker = "Mabel Sulleypond",
+            Portrait = "narrator",
+            Text = "\"I am a nanny, officially. I look after children.\" A small smile. \"And I keep track of who in this city is using those children as leverage, which side they're playing, and what they're afraid of. Information is the only currency that holds its value when everything else collapses.\" She tilts her head. \"Now. Why are you asking?\""
+        });
+
+        // ── Philo Philostrate — Inspector ─────────────────────
+
+        Add(d, new DialogueNode
+        {
+            Id = "philo_intro",
+            Speaker = "Philo Philostrate",
+            Portrait = "narrator",
+            Text = "He is standing at the fountain's edge, staring at the water as if it owes him something. He does not look like a constable — too tired, too careful. When he notices you, he makes the assessment quickly and files it. \"You're not from the Crossing. What brings you up here?\"",
+            Choices = new List<DialogueChoice>
+            {
+                new DialogueChoice { Text = "I am investigating the killings. So are you, I think.",    NextId = "philo_murders" },
+                new DialogueChoice { Text = "I heard you are someone who can be trusted.",              NextId = "philo_trust" },
+                new DialogueChoice { Text = "Just passing through.",                                    NextId = "philo_passing" },
+            }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "philo_murders",
+            Speaker = "Philo Philostrate",
+            Portrait = "narrator",
+            Text = "He turns from the fountain. Something behind his expression shifts. \"Who told you I was working the killings?\" A pause. \"Don't answer. You found me by looking — that means you're either clever or desperate. Both groups are occasionally useful.\" He reaches into his coat. \"There's a pattern to the bodies. Someone is trying hard to make it look like fae ritual. I think they're wrong about what fae ritual looks like.\""
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "philo_trust",
+            Speaker = "Philo Philostrate",
+            Portrait = "narrator",
+            Text = "Something complicated crosses his face. \"People trust me for different reasons, and I have let most of those reasons down at least once.\" He looks back at the fountain. \"What I can offer is honesty about what I know and what I don't. That's rarer than you'd think in uniform. Ask your question.\""
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "philo_passing",
+            Speaker = "Philo Philostrate",
+            Portrait = "narrator",
+            Text = "He studies you a moment. \"Then keep passing. And if anything you happen to see while passing seems worth reporting — you didn't see me here, and I wasn't listening.\" He turns back to the fountain. The unspoken offer hangs in the air."
+        });
+
+        // ── Officer Bottom — Corrupt Constable ────────────────
+
+        Add(d, new DialogueNode
+        {
+            Id = "bottom_intro",
+            Speaker = "Officer Bottom",
+            Portrait = "narrator",
+            Text = "He is the kind of man who has made an art of looking busy while doing nothing. He clocks you from across the booking desk and produces a practiced expression of bureaucratic welcome. \"Official business? Come to the desk. Unofficial?\" He drops his voice. \"That costs more.\"",
+            Choices = new List<DialogueChoice>
+            {
+                new DialogueChoice { Text = "Official. I need access to arrest records.",             NextId = "bottom_official" },
+                new DialogueChoice { Text = "Unofficial. I need a prisoner released.",               NextId = "bottom_unofficial" },
+                new DialogueChoice { Text = "I am here about the murders on the Row.",               NextId = "bottom_murders" },
+                new DialogueChoice { Text = "I know you take bribes on Tuesdays. Today is Tuesday.", NextId = "bottom_bribe" },
+            }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "bottom_official",
+            Speaker = "Officer Bottom",
+            Portrait = "narrator",
+            Text = "\"Records.\" He finds the word deeply unpleasant. \"Subject to the Records Act, section nine, subsection four. Authorisation required. Three to five working days.\" He produces a form from somewhere and slides it across. The form has forty-seven fields. Some of them appear to be in Latin."
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "bottom_unofficial",
+            Speaker = "Officer Bottom",
+            Portrait = "narrator",
+            Text = "He names a price that is either a bribe or the lunch menu at the most expensive establishment in Finistere — it is not immediately clear which. \"Paid in advance. I don't do refunds. And if anyone asks, we never spoke, which should be easy because we're not speaking now.\""
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "bottom_murders",
+            Speaker = "Officer Bottom",
+            Portrait = "narrator",
+            Text = "His expression shifts. For the first time, something real moves across it — not fear, but the careful rehearsed absence of fear. \"Murders on the Row. Investigated. Closed. Fae-on-fae, territorial. Nothing for Precinct Six to pursue.\" A beat. \"That is the official position. Which I hold. Officially.\""
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "bottom_bribe",
+            Speaker = "Officer Bottom",
+            Portrait = "narrator",
+            Text = "He looks at you for a long time. Then he slides a key across the desk. \"Evidence room is downstairs. You have ten minutes. You were never here. I was in the privy. Nobody's business what I do in the privy.\" He picks up a newspaper with exaggerated unconcern.",
+            SetFlags = new[] { "bottom_bribed" }
+        });
+
+        // ── Moonshadow Foxglove — Black Ravens ───────────────
+
+        Add(d, new DialogueNode
+        {
+            Id = "moonshadow_intro",
+            Speaker = "Moonshadow Foxglove",
+            Portrait = "narrator",
+            Text = "She is leaning against the far wall in the way that only people who have made a study of walls can manage — every exit visible, every approach covered. Her wings are folded tight. When you approach, she does not move. \"I know why you're here,\" she says. \"I know most things that happen in Precinct Six before they happen. The question is whether you are here to cause problems or solve them.\"",
+            Choices = new List<DialogueChoice>
+            {
+                new DialogueChoice { Text = "Solve them. I want to work with the Ravens.",         NextId = "moonshadow_alliance" },
+                new DialogueChoice { Text = "I have information you need about the killings.",    NextId = "moonshadow_intel" },
+                new DialogueChoice { Text = "I am looking for someone the constabulary arrested.", NextId = "moonshadow_prisoner" },
+            }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "moonshadow_alliance",
+            Speaker = "Moonshadow Foxglove",
+            Portrait = "narrator",
+            Text = "\"Working with the Ravens means accepting that our first loyalty is to our people. Not to the law. Not to the Burgue. Not to anyone's idea of how things should go.\" She watches you. \"If you can live with that — come back when you've done something that proves it. Words are cheap in this city. Deeds less so.\"",
+            SetFlags = new[] { "moonshadow_contacted" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "moonshadow_intel",
+            Speaker = "Moonshadow Foxglove",
+            Portrait = "narrator",
+            Text = "She is very still. \"Tell me.\" It is not a request. You sense that whatever you say will be evaluated with a precision that would embarrass most inspectors. She has survived in a city that does not want her to survive by being exactly this careful."
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "moonshadow_prisoner",
+            Speaker = "Moonshadow Foxglove",
+            Portrait = "narrator",
+            Text = "\"Name.\" She waits. \"I track every fae that moves through this precinct. If they are here, I know it. If they are not here anymore —\" A pause. \"Then there are other questions. Who brought them in. What for. Where the paperwork went. Some of those questions have answers I would rather have found before the constabulary did.\""
+        });
+
+        // ── Character-specific opening sequences ──────────────
+        // Triggered by CharacterCreate selection; these replace or supplement apt_narration
+        // The apt_narration node becomes the SHARED entry; the archetype-path sets a flag
+        // and the Inspector / Smuggler / Fae paths begin from alternate entry narrations.
+
+        // ── Inspector Opening ──────────────────────────────────
+        Add(d, new DialogueNode
+        {
+            Id = "inspector_opening",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "Precinct Six. Three years since the armistice. You have been a constable's inspector for two of them — and in two years you have learned that the law is a tool, like any other, and tools reflect the hands that hold them. Tonight, a new case file lands on your desk. Three fae dead. No suspects. No leads. Just a pattern that someone very clever tried to obscure.",
+            AutoNext = "inspector_opening_2",
+            SetFlags = new[] { "game_started", "inspector_path" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "inspector_opening_2",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "You are an Inspector in The Burgue Constabulary. Your methods are your own. Your loyalties are still being decided. The Carnival Row file says: fae-on-fae, territorial, closed. You know that is a lie. Someone made sure it was closed quickly.\n\n— Begin at Precinct Six. Find Officer Bottom. —",
+            SetFlags = new[] { "at_precinct6", "visited_Precinct6" }
+        });
+
+        // ── Smuggler Opening ───────────────────────────────────
+        Add(d, new DialogueNode
+        {
+            Id = "smuggler_opening",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "The docks before dawn. The last refugees from the Tirnanoc passage should have been here an hour ago. They aren't. You have run this route seventeen times without incident. Tonight feels different. The water smells wrong and one of the Black Ravens who was supposed to meet you is dead in an alley off Chandler's Wharf.",
+            AutoNext = "smuggler_opening_2",
+            SetFlags = new[] { "game_started", "smuggler_path" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "smuggler_opening_2",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "You run the Row's underground passages. You move people who the Burgue wants to forget. The pay is terrible and the risks are exceptional. You do it anyway. Tonight, someone wants you to stop.\n\n— Begin at the Docklands. Find the missing refugees. —",
+            SetFlags = new[] { "at_docklands", "visited_Docklands" }
+        });
+
+        // ── Faerie / Pix Opening ───────────────────────────────
+        Add(d, new DialogueNode
+        {
+            Id = "faerie_opening",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "You came to The Burgue with forty-seven others on a crossing that took eleven days. Two of them did not arrive. The Burgue offered you a room in a tenement on Black Row, a work permit stamped with three conditions, and a constable who explained the rules for fae in the city without meeting your eyes once.",
+            AutoNext = "faerie_opening_2",
+            SetFlags = new[] { "game_started", "faerie_path" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "faerie_opening_2",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "You have survived two years in The Burgue by being careful, useful, and invisible. Tonight, someone killed a Pix in your building and the constabulary closed it as internal. They did not bother to ask you anything. That was their mistake.\n\n— Begin at Black Row. Find out who killed Orin. —",
+            SetFlags = new[] { "at_black_row", "visited_BlackRow" }
+        });
+
+        // ── Soldier Opening ────────────────────────────────────
+        Add(d, new DialogueNode
+        {
+            Id = "soldier_opening",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "You fought in the Tirnanoc campaign. You saw what the Pact War cost on both sides — the fae who died defending their homeland, the humans who died taking it, the orders that made no tactical sense until you realised they weren't designed to win, just to displace. Three years later, you still wake at four in the morning with your hands already reaching for a weapon.",
+            AutoNext = "soldier_opening_2",
+            SetFlags = new[] { "game_started", "soldier_path" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "soldier_opening_2",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "You know what war looks like. You know what it looks like when something is preparing to become one. The pattern in the Row murders is not criminal. It is tactical. Someone is mapping lines of fire.\n\n— Begin at Carnival Row. Find Torin. He was there. —",
+            SetFlags = new[] { "at_carnival_row", "visited_CarnivalRow" }
         });
 
         return d;

@@ -18,6 +18,7 @@ config/features=PackedStringArray("4.3", "C#", "Forward Plus")
 
 GameState="*res://scripts/GameState.cs"
 DialogueEngine="*res://scripts/DialogueEngine.cs"
+CombatManager="*res://scripts/CombatManager.cs"
 
 [display]
 

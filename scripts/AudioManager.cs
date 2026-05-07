@@ -54,13 +54,41 @@ public partial class AudioManager : Node
         new[]{ 0.38f, 0.18f, 0.06f, 0.025f, 0.012f },
         0.12f, 0.22f, 0.045f, 0.21f);
 
+    // Apothecary — soft herbalist hum: Eb major warmth
+    private static readonly Profile ProfApothecary = MkProfile(
+        new[]{ 77.7f, 155.6f, 185f, 233.1f, 0f },
+        new[]{ 0.18f, 0.14f, 0.10f, 0.06f, 0f },
+        0.55f, 0.05f, 0.008f, 0.16f);
+
+    // Tetterby Hotel — waltz mood: G major lilt
+    private static readonly Profile ProfTetterby = MkProfile(
+        new[]{ 98f, 146.8f, 196f, 246.9f, 293.7f },
+        new[]{ 0.20f, 0.16f, 0.12f, 0.08f, 0.04f },
+        2.8f, 0.12f, 0.015f, 0.20f);
+
+    // Finistere Crossing — grand and cold: D major, slow pulse
+    private static readonly Profile ProfFinistere = MkProfile(
+        new[]{ 73.4f, 146.8f, 220f, 293.7f, 0f },
+        new[]{ 0.24f, 0.16f, 0.10f, 0.05f, 0f },
+        0.40f, 0.07f, 0.010f, 0.18f);
+
+    // Precinct 6 — tense minor: Bm procedural
+    private static readonly Profile ProfPrecinct = MkProfile(
+        new[]{ 61.7f, 92.5f, 123.5f, 184.9f, 0f },
+        new[]{ 0.30f, 0.22f, 0.10f, 0.05f, 0f },
+        0.22f, 0.09f, 0.030f, 0.21f);
+
     private static readonly Dictionary<RoomScene.RoomId, Profile> Profiles = new()
     {
-        [RoomScene.RoomId.Apartment]   = ProfApartment,
-        [RoomScene.RoomId.CarnivalRow] = ProfCarnivalRow,
-        [RoomScene.RoomId.Docklands]   = ProfDocklands,
-        [RoomScene.RoomId.BlackRow]    = ProfBlackRow,
-        [RoomScene.RoomId.Underneath]  = ProfUnderneath,
+        [RoomScene.RoomId.Apartment]         = ProfApartment,
+        [RoomScene.RoomId.CarnivalRow]       = ProfCarnivalRow,
+        [RoomScene.RoomId.Docklands]         = ProfDocklands,
+        [RoomScene.RoomId.BlackRow]          = ProfBlackRow,
+        [RoomScene.RoomId.Underneath]        = ProfUnderneath,
+        [RoomScene.RoomId.Apothecary]        = ProfApothecary,
+        [RoomScene.RoomId.TetterbyHotel]     = ProfTetterby,
+        [RoomScene.RoomId.FinistereCrossing] = ProfFinistere,
+        [RoomScene.RoomId.Precinct6]         = ProfPrecinct,
     };
 
     // ── Runtime state ─────────────────────────────────────────

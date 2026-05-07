@@ -59,7 +59,21 @@ public partial class DialogueEngine : Node
             GameState.Instance.AddJournalEntry(choice.JournalEntryTitle ?? "Note", choice.JournalEntry);
 
         _waitingForChoice = false;
-        ShowNode(choice.NextId);
+
+        // Skill check resolution
+        string nextId = choice.NextId;
+        if (!string.IsNullOrEmpty(choice.RequireSkill))
+        {
+            bool hasSkill = GameState.Instance.Stats.HasSkill(choice.RequireSkill);
+            if (!hasSkill && !string.IsNullOrEmpty(choice.FailNextId))
+            {
+                // Untrained: 60% fail chance
+                if (GD.Randf() < 0.60f)
+                    nextId = choice.FailNextId;
+            }
+        }
+
+        ShowNode(nextId);
     }
 
     private void ShowNode(string nodeId)
@@ -97,9 +111,21 @@ public partial class DialogueEngine : Node
         }
     }
 
-    /// Called by DialogueUI to fetch choice texts — avoids string[] signal marshaling issues.
-    public string[] GetCurrentChoiceTexts() =>
-        _waitingForChoice ? GetAvailableChoices().Select(c => c.Text).ToArray() : System.Array.Empty<string>();
+    /// Called by DialogueUI to fetch choice texts (includes skill-check hints).
+    public string[] GetCurrentChoiceTexts()
+    {
+        if (!_waitingForChoice) return System.Array.Empty<string>();
+        return GetAvailableChoices().Select(c =>
+        {
+            if (string.IsNullOrEmpty(c.RequireSkill)) return c.Text;
+            bool has = GameState.Instance.Stats.HasSkill(c.RequireSkill);
+            string diff = c.SkillCheckDifficulty.Length > 0 ? c.SkillCheckDifficulty : "Trained";
+            string hint = has
+                ? $" [✓ {c.RequireSkill}]"
+                : $" [? {c.RequireSkill} — {diff}]";
+            return c.Text + hint;
+        }).ToArray();
+    }
 
     private List<DialogueChoice> GetAvailableChoices()
     {
@@ -146,4 +172,9 @@ public class DialogueChoice
     public string JournalEntry { get; set; } = "";
     public string JournalEntryTitle { get; set; } = "";
     public string[] SetFlags { get; set; } = System.Array.Empty<string>();
+
+    // Skill check fields (optional)
+    public string RequireSkill          { get; set; } = ""; // e.g. "Persuasion"
+    public string SkillCheckDifficulty  { get; set; } = ""; // e.g. "Trained" | "Expert"
+    public string FailNextId            { get; set; } = ""; // node if skill check fails
 }

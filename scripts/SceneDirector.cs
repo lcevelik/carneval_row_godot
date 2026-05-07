@@ -20,6 +20,14 @@ public partial class SceneDirector : Node2D
     private Button          _newGameBtn    = null!;
     private Label           _saveIndicator = null!;
     private RainUI          _rain          = null!;
+    private Node                  _enemies          = null!;
+    private InventoryUI           _inventoryUI      = null!;
+    private CanvasLayer           _inventoryLayer   = null!;
+    private MainMenuScene         _mainMenu         = null!;
+    private CanvasLayer           _mainMenuLayer    = null!;
+    private CharacterCreateScene  _charCreate       = null!;
+    private CanvasLayer           _charCreateLayer  = null!;
+    private CanvasLayer           _statsHudLayer    = null!;
     private bool            _fading;
     private bool            _newGameConfirm;
 
@@ -120,17 +128,86 @@ public partial class SceneDirector : Node2D
         },
         [RoomScene.RoomId.Underneath] = new NpcDef[]
         {
-            new("Verity", "verity_underneath",
+            new("Verity", "",
                 CharacterSprite.Race.Pix, CharacterSprite.Dir.Right,
                 new Color(0.72f, 0.58f, 0.82f), new Color(0.42f, 0.20f, 0.60f),
                 new Color(0.50f, 0.20f, 0.72f), new Color(0.30f, 0.10f, 0.45f),
                 new Vector2(5 * 32f, 9 * 32f), RequireFlag: "at_underneath"),
-            new("Crane", "crane_confrontation",
+            new("Crane", "underneath_junction",
                 CharacterSprite.Race.Human, CharacterSprite.Dir.Left,
                 new Color(0.68f, 0.42f, 0.30f), new Color(0.25f, 0.08f, 0.06f),
                 new Color(0.60f, 0.08f, 0.06f), new Color(0.30f, 0.04f, 0.04f),
                 new Vector2(16 * 32f, 9 * 32f), RequireFlag: "at_underneath",
                 RequireNotFlag: "confronted_crane"),
+        },
+
+        // ── New canonical NPCs ────────────────────────────────
+
+        [RoomScene.RoomId.Apothecary] = new NpcDef[]
+        {
+            new("Aofie Tsigani", "aofie_intro",
+                CharacterSprite.Race.Human, CharacterSprite.Dir.Down,
+                new Color(0.62f, 0.50f, 0.35f), new Color(0.28f, 0.12f, 0.06f),
+                new Color(0.20f, 0.35f, 0.25f), new Color(0.12f, 0.22f, 0.16f),
+                new Vector2(8 * 32f, 11 * 32f), RequireFlag: "at_apothecary"),
+            new("Herb Vendor", "",
+                CharacterSprite.Race.Human, CharacterSprite.Dir.Right,
+                new Color(0.70f, 0.55f, 0.40f), new Color(0.30f, 0.22f, 0.14f),
+                new Color(0.35f, 0.28f, 0.18f), new Color(0.22f, 0.18f, 0.10f),
+                new Vector2(4 * 32f, 6 * 32f), Roam: true),
+        },
+
+        [RoomScene.RoomId.TetterbyHotel] = new NpcDef[]
+        {
+            new("Tourmaline Larou", "tourmaline_intro",
+                CharacterSprite.Race.Pix, CharacterSprite.Dir.Down,
+                new Color(0.78f, 0.62f, 0.85f), new Color(0.45f, 0.22f, 0.65f),
+                new Color(0.55f, 0.12f, 0.30f), new Color(0.35f, 0.08f, 0.18f),
+                new Vector2(14 * 32f, 7 * 32f), RequireFlag: "at_tetterby"),
+            new("Mabel Sulleypond", "mabel_intro",
+                CharacterSprite.Race.Human, CharacterSprite.Dir.Left,
+                new Color(0.68f, 0.55f, 0.42f), new Color(0.35f, 0.25f, 0.15f),
+                new Color(0.40f, 0.32f, 0.22f), new Color(0.24f, 0.18f, 0.12f),
+                new Vector2(6 * 32f, 8 * 32f), RequireFlag: "at_tetterby"),
+            new("Patron", "",
+                CharacterSprite.Race.Human, CharacterSprite.Dir.Down,
+                new Color(0.82f, 0.68f, 0.52f), new Color(0.32f, 0.22f, 0.12f),
+                new Color(0.18f, 0.14f, 0.34f), new Color(0.10f, 0.08f, 0.20f),
+                new Vector2(20 * 32f, 8 * 32f), Roam: true),
+        },
+
+        [RoomScene.RoomId.FinistereCrossing] = new NpcDef[]
+        {
+            new("Philo Philostrate", "philo_intro",
+                CharacterSprite.Race.Human, CharacterSprite.Dir.Down,
+                new Color(0.72f, 0.55f, 0.40f), new Color(0.20f, 0.14f, 0.08f),
+                new Color(0.22f, 0.28f, 0.48f), new Color(0.14f, 0.18f, 0.30f),
+                new Vector2(14 * 32f, 7 * 32f), RequireFlag: "at_finistere"),
+            new("Burgue Noble", "",
+                CharacterSprite.Race.Human, CharacterSprite.Dir.Right,
+                new Color(0.88f, 0.75f, 0.62f), new Color(0.45f, 0.30f, 0.15f),
+                new Color(0.52f, 0.44f, 0.30f), new Color(0.32f, 0.26f, 0.18f),
+                new Vector2(8 * 32f, 4 * 32f), Roam: true),
+        },
+
+        [RoomScene.RoomId.Precinct6] = new NpcDef[]
+        {
+            new("Officer Bottom", "bottom_intro",
+                CharacterSprite.Race.Human, CharacterSprite.Dir.Down,
+                new Color(0.75f, 0.58f, 0.42f), new Color(0.22f, 0.16f, 0.10f),
+                new Color(0.12f, 0.18f, 0.52f), new Color(0.08f, 0.10f, 0.28f),
+                new Vector2(8 * 32f, 5 * 32f), RequireFlag: "at_precinct6"),
+            new("Moonshadow Foxglove", "moonshadow_intro",
+                CharacterSprite.Race.Pix, CharacterSprite.Dir.Left,
+                new Color(0.50f, 0.42f, 0.62f), new Color(0.18f, 0.10f, 0.30f),
+                new Color(0.10f, 0.10f, 0.12f), new Color(0.06f, 0.06f, 0.08f),
+                new Vector2(12 * 32f, 9 * 32f), RequireFlag: "at_precinct6",
+                RequireNotFlag: "moonshadow_allied"),
+            new("Desk Constable", "",
+                CharacterSprite.Race.Human, CharacterSprite.Dir.Down,
+                new Color(0.78f, 0.62f, 0.46f), new Color(0.28f, 0.20f, 0.12f),
+                new Color(0.14f, 0.20f, 0.48f), new Color(0.08f, 0.12f, 0.28f),
+                new Vector2(14 * 32f, 4 * 32f), Roam: true),
         },
     };
 
@@ -161,6 +238,12 @@ public partial class SceneDirector : Node2D
             // Black Row alley exit
             new ExitDef(new Vector2(14 * 32f, 14 * 32f), RoomScene.RoomId.BlackRow,
                         "↓ Black Row", "at_black_row"),
+            // Apothecary (unlocked after visiting the row)
+            new ExitDef(new Vector2(24 * 32f, 13 * 32f), RoomScene.RoomId.Apothecary,
+                        "→ Apothecary", "at_carnival_row"),
+            // Tetterby Hotel
+            new ExitDef(new Vector2(12 * 32f, 1 * 32f), RoomScene.RoomId.TetterbyHotel,
+                        "↑ Tetterby Hotel", "at_carnival_row"),
         },
         [RoomScene.RoomId.Docklands] = new[]
         {
@@ -179,33 +262,70 @@ public partial class SceneDirector : Node2D
             new ExitDef(new Vector2(1 * 32f, 8 * 32f), RoomScene.RoomId.BlackRow,
                         "← Black Row", "at_underneath"),
         },
+        // ── New rooms ─────────────────────────────────────────
+        [RoomScene.RoomId.Apothecary] = new[]
+        {
+            new ExitDef(new Vector2(1 * 32f, 8 * 32f), RoomScene.RoomId.CarnivalRow,
+                        "← Carnival Row", "at_apothecary"),
+        },
+        [RoomScene.RoomId.TetterbyHotel] = new[]
+        {
+            new ExitDef(new Vector2(1 * 32f, 7 * 32f), RoomScene.RoomId.CarnivalRow,
+                        "← Carnival Row", "at_tetterby"),
+            new ExitDef(new Vector2(28 * 32f, 7 * 32f), RoomScene.RoomId.FinistereCrossing,
+                        "→ Finistere", "at_finistere"),
+        },
+        [RoomScene.RoomId.FinistereCrossing] = new[]
+        {
+            new ExitDef(new Vector2(1 * 32f, 7 * 32f), RoomScene.RoomId.TetterbyHotel,
+                        "← Tetterby Hotel", "at_tetterby"),
+            new ExitDef(new Vector2(28 * 32f, 7 * 32f), RoomScene.RoomId.Precinct6,
+                        "→ Precinct 6", "at_precinct6"),
+        },
+        [RoomScene.RoomId.Precinct6] = new[]
+        {
+            new ExitDef(new Vector2(1 * 32f, 6 * 32f), RoomScene.RoomId.FinistereCrossing,
+                        "← Finistere", "at_finistere"),
+        },
     };
 
     // ── Arrival flags ─────────────────────────────────────────
     private static readonly Dictionary<RoomScene.RoomId, string> EntryDialogue = new()
     {
-        [RoomScene.RoomId.Apartment]   = "apt_narration",
-        [RoomScene.RoomId.CarnivalRow] = "market_arrive",
-        [RoomScene.RoomId.Docklands]   = "dock_arrive",
-        [RoomScene.RoomId.BlackRow]    = "blackrow_arrive",
-        [RoomScene.RoomId.Underneath]  = "underneath_enter",
+        [RoomScene.RoomId.Apartment]         = "apt_narration",
+        [RoomScene.RoomId.CarnivalRow]       = "market_arrive",
+        [RoomScene.RoomId.Docklands]         = "dock_arrive",
+        [RoomScene.RoomId.BlackRow]          = "blackrow_arrive",
+        [RoomScene.RoomId.Underneath]        = "underneath_enter",
+        [RoomScene.RoomId.Apothecary]        = "apothecary_arrive",
+        [RoomScene.RoomId.TetterbyHotel]     = "tetterby_arrive",
+        [RoomScene.RoomId.FinistereCrossing] = "finistere_arrive",
+        [RoomScene.RoomId.Precinct6]         = "precinct6_arrive",
     };
 
     private static readonly Dictionary<RoomScene.RoomId, string> ArrivalFlag = new()
     {
-        [RoomScene.RoomId.CarnivalRow] = "at_carnival_row",
-        [RoomScene.RoomId.Docklands]   = "at_docklands",
-        [RoomScene.RoomId.BlackRow]    = "at_black_row",
-        [RoomScene.RoomId.Underneath]  = "at_underneath",
+        [RoomScene.RoomId.CarnivalRow]       = "at_carnival_row",
+        [RoomScene.RoomId.Docklands]         = "at_docklands",
+        [RoomScene.RoomId.BlackRow]          = "at_black_row",
+        [RoomScene.RoomId.Underneath]        = "at_underneath",
+        [RoomScene.RoomId.Apothecary]        = "at_apothecary",
+        [RoomScene.RoomId.TetterbyHotel]     = "at_tetterby",
+        [RoomScene.RoomId.FinistereCrossing] = "at_finistere",
+        [RoomScene.RoomId.Precinct6]         = "at_precinct6",
     };
 
     private static readonly Dictionary<RoomScene.RoomId, string> RoomDisplayName = new()
     {
-        [RoomScene.RoomId.Apartment]   = "Mira's Apartment — Evening",
-        [RoomScene.RoomId.CarnivalRow] = "Carnival Row — Night Market",
-        [RoomScene.RoomId.Docklands]   = "The Docklands — Before Dawn",
-        [RoomScene.RoomId.BlackRow]    = "Black Row — The Tenements",
-        [RoomScene.RoomId.Underneath]  = "The Underneath",
+        [RoomScene.RoomId.Apartment]         = "Mira's Apartment — Evening",
+        [RoomScene.RoomId.CarnivalRow]       = "Carnival Row — Night Market",
+        [RoomScene.RoomId.Docklands]         = "The Docklands — Before Dawn",
+        [RoomScene.RoomId.BlackRow]          = "Black Row — The Tenements",
+        [RoomScene.RoomId.Underneath]        = "The Underneath",
+        [RoomScene.RoomId.Apothecary]        = "Aofie's Apothecary — Pact Quarter",
+        [RoomScene.RoomId.TetterbyHotel]     = "Tetterby Hotel — The Row",
+        [RoomScene.RoomId.FinistereCrossing] = "Finistere Crossing — The Burguish Quarter",
+        [RoomScene.RoomId.Precinct6]         = "Constabulary — Precinct Six",
     };
 
     // ── Lifecycle ─────────────────────────────────────────────
@@ -226,6 +346,11 @@ public partial class SceneDirector : Node2D
         _exits = new Node();
         _exits.Name = "Exits";
         GetNode<Node>("World").AddChild(_exits);
+
+        // Enemy container
+        _enemies = new Node();
+        _enemies.Name = "Enemies";
+        GetNode<Node>("World").AddChild(_enemies);
 
         // Full-screen fade overlay on a top canvas layer
         var fadeLayer = new CanvasLayer();
@@ -286,19 +411,159 @@ public partial class SceneDirector : Node2D
         DialogueEngine.Instance.DialogueEnded        += OnDialogueEnded;
         DialogueEngine.Instance.SceneChangeRequested += OnSceneChangeRequested;
 
-        // Fade in from black — try loading a saved game first
+        // Inventory UI (CanvasLayer 15) — toggled with I key
+        _inventoryLayer = new CanvasLayer();
+        _inventoryLayer.Layer   = 15;
+        _inventoryLayer.Name    = "InventoryLayer";
+        _inventoryLayer.Visible = false;
+        AddChild(_inventoryLayer);
+        _inventoryUI = new InventoryUI();
+        _inventoryUI.Name = "InventoryUI";
+        _inventoryLayer.AddChild(_inventoryUI);
+
+        // Stats HUD (CanvasLayer 11) — hidden until gameplay starts
+        _statsHudLayer = new CanvasLayer();
+        _statsHudLayer.Layer   = 11;
+        _statsHudLayer.Name    = "StatsHUD";
+        _statsHudLayer.Visible = false;
+        AddChild(_statsHudLayer);
+        var statsHud = new StatsHUD();
+        statsHud.Name = "StatsHUDNode";
+        _statsHudLayer.AddChild(statsHud);
+
+        // Start behind a black overlay; show main menu on top of it
         _fadeOverlay.Modulate = new Color(1f, 1f, 1f, 1f);
-        bool hasExistingSave = LoadGame();
-        if (!hasExistingSave)
-            LoadRoom(RoomScene.RoomId.Apartment);
+
+        // Hide game world until menu resolves
+        GetNode<Node2D>("World").Visible = false;
+        _player.SetProcess(false);
+        _player.SetPhysicsProcess(false);
+
+        // Main menu (CanvasLayer 200)
+        _mainMenuLayer = new CanvasLayer();
+        _mainMenuLayer.Layer = 200;
+        _mainMenuLayer.Name  = "MainMenuLayer";
+        AddChild(_mainMenuLayer);
+
+        _mainMenu = new MainMenuScene();
+        _mainMenu.Name = "MainMenu";
+        _mainMenuLayer.AddChild(_mainMenu);
+
+        _mainMenu.NewGameRequested     += OnMainMenuNewGame;
+        _mainMenu.ContinueRequested    += OnMainMenuContinue;
+
+        // Fade the black overlay out so the menu is visible
         var t = CreateTween();
-        t.TweenProperty(_fadeOverlay, "modulate:a", 0f, 0.5f);
-        if (!hasExistingSave)
-            t.TweenCallback(Callable.From(SaveGame)); // create initial save for new game
+        t.TweenProperty(_fadeOverlay, "modulate:a", 0f, 0.6f);
+    }
+
+    private void ShowWorld()
+    {
+        GetNode<Node2D>("World").Visible = true;
+        _player.SetProcess(true);
+        _player.SetPhysicsProcess(true);
+        if (_statsHudLayer != null) _statsHudLayer.Visible = true;
+    }
+
+    private void HideMainMenu()
+    {
+        if (_mainMenuLayer != null && IsInstanceValid(_mainMenuLayer))
+            _mainMenuLayer.Visible = false;
+    }
+
+    private void OnMainMenuNewGame()
+    {
+        HideMainMenu();
+        ShowCharCreate();
+    }
+
+    private void ShowCharCreate()
+    {
+        if (_charCreateLayer == null || !IsInstanceValid(_charCreateLayer))
+        {
+            _charCreateLayer = new CanvasLayer();
+            _charCreateLayer.Layer = 190;
+            _charCreateLayer.Name  = "CharCreateLayer";
+            AddChild(_charCreateLayer);
+
+            _charCreate = new CharacterCreateScene();
+            _charCreate.Name = "CharCreate";
+            _charCreateLayer.AddChild(_charCreate);
+            _charCreate.CharacterConfirmed += OnCharacterConfirmed;
+        }
+        else
+        {
+            _charCreateLayer.Visible = true;
+        }
+    }
+
+    private void OnCharacterConfirmed(string race, string archetype)
+    {
+        _charCreateLayer.Visible = false;
+        // Reset before setting stats so flags from previous play don't persist
+        GameState.Instance.Reset();
+        GameState.Instance.Stats = PlayerStats.Create(race, archetype);
+
+        ShowWorld();
+
+        // Determine starting room and opening dialogue by archetype/race
+        var (startRoom, openingNode) = GetStartingPath(race, archetype);
+        FadeToRoom(startRoom);
+
+        var t = CreateTween();
+        t.TweenInterval(0.9f);
+        t.TweenCallback(Callable.From(() =>
+        {
+            SaveGame();
+            if (!string.IsNullOrEmpty(openingNode))
+                StartAndLock(openingNode);
+        }));
+    }
+
+    private static (RoomScene.RoomId room, string node) GetStartingPath(string race, string archetype)
+    {
+        return archetype switch
+        {
+            "Inspector" => (RoomScene.RoomId.Precinct6,   "inspector_opening"),
+            "Smuggler"  => (RoomScene.RoomId.Docklands,   "smuggler_opening"),
+            "Soldier"   => (RoomScene.RoomId.CarnivalRow, "soldier_opening"),
+            _ => race switch
+            {
+                "Faerie" => (RoomScene.RoomId.BlackRow,   "faerie_opening"),
+                _        => (RoomScene.RoomId.Apartment,  "apt_narration"),
+            }
+        };
+    }
+
+    private void OnMainMenuContinue()
+    {
+        HideMainMenu();
+        _fadeOverlay.Modulate = new Color(1f, 1f, 1f, 1f);
+        bool ok = LoadGame();
+        if (!ok)
+        {
+            // Fallback: shouldn't happen (Continue button disabled without save)
+            ShowWorld();
+            FadeToRoom(RoomScene.RoomId.Apartment);
+        }
+        else
+        {
+            ShowWorld();
+            var t = CreateTween();
+            t.TweenProperty(_fadeOverlay, "modulate:a", 0f, 0.5f);
+        }
     }
 
     public override void _Input(InputEvent @event)
     {
+        if (@event is InputEventKey key && key.Pressed && !key.Echo
+            && key.Keycode == Key.I && _statsHudLayer?.Visible == true)
+        {
+            _inventoryLayer.Visible = !_inventoryLayer.Visible;
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (_journalLayer.Visible)
         {
             if (@event.IsActionPressed("ui_cancel") || @event.IsActionPressed("journal_toggle"))
@@ -335,6 +600,8 @@ public partial class SceneDirector : Node2D
 
         PlaceNpcs(id);
         PlaceExits(id);
+        PlaceEnemies(id);
+        CombatManager.Instance?.Register(_player, _enemies);
 
         _locationLabel.Text = RoomDisplayName.TryGetValue(id, out var label) ? label : "";
         _miniMap.SetRoom(_room.GetGrid(),
@@ -437,6 +704,82 @@ public partial class SceneDirector : Node2D
         FadeToRoom((RoomScene.RoomId)roomId);
     }
 
+    // ── Enemy placement ───────────────────────────────────────
+
+    private record EnemyDef(
+        EnemyCharacter.EnemyType Type,
+        Vector2 PatrolLeft, Vector2 PatrolRight,
+        string RequireNotFlag = "");
+
+    private static readonly Dictionary<RoomScene.RoomId, EnemyDef[]> RoomEnemies = new()
+    {
+        [RoomScene.RoomId.CarnivalRow] = new EnemyDef[]
+        {
+            new(EnemyCharacter.EnemyType.Chopper,
+                new Vector2(240, 180), new Vector2(360, 180),
+                RequireNotFlag: "market_thugs_defeated"),
+        },
+        [RoomScene.RoomId.Docklands] = new EnemyDef[]
+        {
+            new(EnemyCharacter.EnemyType.BlackRaven,
+                new Vector2(180, 220), new Vector2(320, 220),
+                RequireNotFlag: "dock_ravens_defeated"),
+            new(EnemyCharacter.EnemyType.BlackRaven,
+                new Vector2(280, 280), new Vector2(420, 280),
+                RequireNotFlag: "dock_ravens_defeated"),
+        },
+        [RoomScene.RoomId.Underneath] = new EnemyDef[]
+        {
+            new(EnemyCharacter.EnemyType.PactAgent,
+                new Vector2(200, 240), new Vector2(350, 240),
+                RequireNotFlag: "crane_confronted"),
+        },
+    };
+
+    private void PlaceEnemies(RoomScene.RoomId id)
+    {
+        foreach (Node child in _enemies.GetChildren()) child.QueueFree();
+
+        if (!RoomEnemies.TryGetValue(id, out var defs)) return;
+
+        foreach (var def in defs)
+        {
+            if (!string.IsNullOrEmpty(def.RequireNotFlag) && GameState.Instance.HasFlag(def.RequireNotFlag))
+                continue;
+
+            var e = new EnemyCharacter();
+            e.Type        = def.Type;
+            e.PatrolLeft  = def.PatrolLeft;
+            e.PatrolRight = def.PatrolRight;
+            e.Position    = (def.PatrolLeft + def.PatrolRight) * 0.5f;
+            _enemies.AddChild(e);
+        }
+    }
+
+    // ── Combat: respawn ───────────────────────────────────────
+
+    public void RespawnPlayer()
+    {
+        if (_fading) return;
+        _fading = true;
+
+        var tween = CreateTween();
+        tween.TweenProperty(_fadeOverlay, "modulate:a", 1f, 0.35f);
+        tween.TweenCallback(Callable.From(() =>
+        {
+            // Heal and reload current room
+            GameState.Instance.Stats.RestoreAll();
+            LoadRoom(_currentRoom);
+        }));
+        tween.TweenProperty(_fadeOverlay, "modulate:a", 0f, 0.45f);
+        tween.TweenCallback(Callable.From(() =>
+        {
+            _fading = false;
+            _player.DialogueLocked = false;
+            CombatManager.Instance?.ResetDying();
+        }));
+    }
+
     // ── Dialogue ──────────────────────────────────────────────
     private void StartAndLock(string nodeId)
     {
@@ -460,6 +803,19 @@ public partial class SceneDirector : Node2D
 
         PlaceNpcs(_currentRoom);
         PlaceExits(_currentRoom); // re-check flag-gated exits after dialogue
+
+        // Item grants triggered by dialogue flags
+        if (GameState.Instance.HasFlag("aofie_gave_medicine") && !GameState.Instance.HasFlag("aofie_item_given"))
+        {
+            GameState.Instance.SetFlag("aofie_item_given");
+            GameState.Instance.TryAddItem(CypherItem.RestorativeDraught);
+        }
+        if (GameState.Instance.HasFlag("bottom_bribed") && !GameState.Instance.HasFlag("bottom_item_given"))
+        {
+            GameState.Instance.SetFlag("bottom_item_given");
+            GameState.Instance.TryAddItem(CypherItem.CoalSmokeBomb);
+        }
+
         SaveGame();               // persist flag changes from dialogue
     }
 
@@ -477,12 +833,23 @@ public partial class SceneDirector : Node2D
     // ── Persistence ───────────────────────────────────────────
     private const string SaveFile = "user://save.json";
 
+    private record SaveStats(
+        string Race, string Archetype,
+        int MightMax, int MightCurrent,
+        int SpeedMax, int SpeedCurrent,
+        int IntellectMax, int IntellectCurrent,
+        string[] Skills, int Level, int XP);
+
+    private record SaveInventoryItem(string Name, string Desc, string EffectType, int EffectValue, string TempSkill);
+
     private record SaveData(
-        string[]     Flags,
-        SaveJournal[] Journal,
-        int          Room,
-        float        Px,
-        float        Py);
+        string[]            Flags,
+        SaveJournal[]       Journal,
+        int                 Room,
+        float               Px,
+        float               Py,
+        SaveStats?          Stats     = null,
+        SaveInventoryItem[]? Inventory = null);
 
     private record SaveJournal(string Title, string Body);
 
@@ -491,13 +858,23 @@ public partial class SceneDirector : Node2D
         try
         {
             var path = ProjectSettings.GlobalizePath(SaveFile);
+            var st = GameState.Instance.Stats;
             var data = new SaveData(
                 Flags:   GameState.Instance.GetAllFlags().ToArray(),
                 Journal: GameState.Instance.GetJournal()
                              .Select(e => new SaveJournal(e.Title, e.Body)).ToArray(),
-                Room: (int)_currentRoom,
-                Px:   _player.GlobalPosition.X,
-                Py:   _player.GlobalPosition.Y);
+                Room:  (int)_currentRoom,
+                Px:    _player.GlobalPosition.X,
+                Py:    _player.GlobalPosition.Y,
+                Inventory: GameState.Instance.Inventory
+                    .Select(i => new SaveInventoryItem(i.Name, i.Description, i.EffectType, i.EffectValue, i.TempSkill))
+                    .ToArray(),
+                Stats: new SaveStats(
+                    st.Race, st.Archetype,
+                    st.MightMax, st.MightCurrent,
+                    st.SpeedMax, st.SpeedCurrent,
+                    st.IntellectMax, st.IntellectCurrent,
+                    st.Skills.ToArray(), st.Level, st.XP));
             File.WriteAllText(path, JsonSerializer.Serialize(data));
             FlashSaveIndicator();
         }
@@ -531,6 +908,27 @@ public partial class SceneDirector : Node2D
                 GameState.Instance.SetFlag(f);
             foreach (var e in data.Journal)
                 GameState.Instance.AddJournalEntry(e.Title, e.Body);
+
+            if (data.Inventory != null)
+            {
+                GameState.Instance.Inventory.Clear();
+                foreach (var ii in data.Inventory)
+                    GameState.Instance.Inventory.Add(new CypherItem {
+                        Name=ii.Name, Description=ii.Desc, EffectType=ii.EffectType,
+                        EffectValue=ii.EffectValue, TempSkill=ii.TempSkill });
+            }
+
+            if (data.Stats is { } ss)
+            {
+                var ps = new PlayerStats();
+                ps.Race = ss.Race; ps.Archetype = ss.Archetype;
+                ps.MightMax     = ss.MightMax;     ps.MightCurrent     = ss.MightCurrent;
+                ps.SpeedMax     = ss.SpeedMax;     ps.SpeedCurrent     = ss.SpeedCurrent;
+                ps.IntellectMax = ss.IntellectMax; ps.IntellectCurrent = ss.IntellectCurrent;
+                ps.Skills = new System.Collections.Generic.List<string>(ss.Skills ?? System.Array.Empty<string>());
+                ps.Level  = ss.Level; ps.XP = ss.XP;
+                GameState.Instance.Stats = ps;
+            }
 
             LoadRoom((RoomScene.RoomId)data.Room);
             _player.GlobalPosition = new Vector2(data.Px, data.Py);

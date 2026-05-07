@@ -1,58 +1,202 @@
-# Carnival Row — Top-Down RPG (Current State)
+# Carnival Row — RPG Expansion Plan
 
-## Completed ✓
+## PDF Source: Carnival Row Role-Playing Guide (Cypher System)
+Key material absorbed: 6 races, Cypher stat pools, canonical NPCs (Philo, Vignette, Aofie, Mabel, etc.),
+locations (Apothecary, Tetterby Hotel, Finistere Crossing, Precinct 6, Black Ravens HQ), Cypher System
+mechanics adapted for top-down action RPG.
+
+---
+
+## Architecture (expanded)
+```
+main.tscn [SceneDirector]
+├── World (Node2D)
+│   ├── Room [RoomScene]
+│   ├── NPCs [NpcCharacter nodes]
+│   ├── Enemies [EnemyCharacter nodes]  ← NEW
+│   └── Player [PlayerCharacter]
+├── GameUI (CanvasLayer 10) [DialogueUI]
+├── JournalLayer (CanvasLayer 20) [JournalUI]
+├── StatsHUD (CanvasLayer 11)            ← NEW  health/speed/intellect bars
+├── MainMenuLayer (CanvasLayer 200)      ← NEW  title screen
+└── CharCreateLayer (CanvasLayer 190)    ← NEW  character selection
+```
+
+## Stat System (Cypher-inspired)
+| Pool     | Meaning                        | Combat role         |
+|----------|-------------------------------|---------------------|
+| Might    | health / brawn / endurance    | takes damage here   |
+| Speed    | agility / reflexes / stealth  | attack modifier     |
+| Intellect| mind / persuasion / lore      | dialogue checks     |
+
+### Races (PDF Ch. 1)
+| Race   | Bonus                                  | Special               |
+|--------|----------------------------------------|-----------------------|
+| Human  | +2 Intellect                          | Adaptable (any skill) |
+| Faerie | +3 Speed                              | Flight (faster move)  |
+| Trow   | +4 Might                              | Strong (+1 dmg)       |
+| Faun   | +2 Might +1 Speed                     | Resilient (+1 armor)  |
+| Kobold | +3 Speed                              | Small (evasive)       |
+
+### Archetypes (base pools before race bonus)
+| Archetype | Might | Speed | Intellect | Skills               |
+|-----------|-------|-------|-----------|----------------------|
+| Inspector | 12    | 10    | 16        | Persuasion, Detection|
+| Smuggler  | 10    | 16    | 10        | Stealth, Blade       |
+| Soldier   | 18    | 12    | 8         | Combat, Endurance    |
+| Mima      | 12    | 8     | 18        | Healing, Lore        |
+| Constable | 14    | 12    | 12        | Law, Combat          |
+
+---
+
+## Completed (prior work) ✓
 - [x] CharacterSprite.cs — Human/Pix/Trow with 4-dir walk animation
 - [x] PlayerCharacter.cs — WASD movement, Camera2D, E-key NPC interact
-- [x] NpcCharacter.cs — Area2D proximity, "[E] Talk" prompt, dialogue signal
-- [x] RoomScene.cs — 5 rooms (Apartment/CarnivalRow/Docklands/BlackRow/Underneath) with tile collision
-- [x] SceneDirector.cs — room management, NPC placement, dialogue lock/unlock, scene key mapping fixed
-- [x] BuildMain.cs — top-down scene structure with World/Room/NPCs/Player
-- [x] Scene key mapping fixed: "carnival_row"→CarnivalRow, "docklands"→Docklands, etc.
-- [x] Entry dialogue IDs fixed: market_arrive, dock_arrive, blackrow_arrive, underneath_enter
-- [x] NPC RequireFlags fixed: game_started, at_carnival_row, at_docklands, at_black_row, at_underneath
-- [x] Duplicate node ID bug fixed (epilogue_krill_arrives)
-- [x] Choice buttons working (_UnhandledInput + 1-4 keyboard)
+- [x] NpcCharacter.cs — Area2D proximity, "[E] Talk" prompt, "!" indicator
+- [x] RoomScene.cs — 5 rooms procedural tile system
+- [x] SceneDirector.cs — room management, NPC placement, dialogue lock/unlock
+- [x] DialogueEngine.cs — full branching dialogue graph
+- [x] StoryContent.cs — full 3-act story (Mira/Cartographer's Daughter)
+- [x] Save/load system — user://save.json
+- [x] Animated tiles, room decorations, minimap
+- [x] Art style overhaul — reddish brick, gas lamp halos, Pix wing shimmer
+- [x] Rain weather overlay — RainUI.cs outdoor rooms
+- [x] NPC "!" proximity indicator
+- [x] Movement unlock fix — entry dialogues now end, player walks to NPC
 
-## Architecture
-```
-Main (Node2D) [SceneDirector]
-├── World (Node2D)
-│   ├── Room (Node2D) [RoomScene]      ← 32px tiles, procedural
-│   ├── NPCs (Node2D)                   ← NpcCharacter nodes, flag-gated
-│   └── Player (CharacterBody2D) [PlayerCharacter]
-├── GameUI (CanvasLayer 10) [DialogueUI]
-└── JournalLayer (CanvasLayer 20) [JournalUI]
-```
+---
 
-## Controls
-- WASD / Arrow keys — move Mira
-- E or F — talk to nearby NPC
-- SPACE / Click — advance dialogue
-- 1/2/3/4 or A/B/C/D — choose dialogue options
-- J — journal, ESC — close
+## Phase 1 — RPG Foundation (execute now)
 
-## Story Flow (per room)
-| Room | Entry dialogue | NPCs |
-|------|---------------|------|
-| Apartment | "intro" (auto, once) | Krill (RequireFlag: game_started) |
-| CarnivalRow | "market_arrive" (auto, once) | Torin (at_carnival_row), Verity (met_verity), ambient crowd |
-| Docklands | "dock_arrive" (auto, once) | Torin (at_docklands), ambient workers |
-| BlackRow | "blackrow_arrive" (auto, once) | Verity (at_black_row), Krill (krill_ally) |
-| Underneath | "underneath_enter" (auto, once) | Verity (at_underneath), Crane (at_underneath) |
+### TASK 1: PlayerStats + GameState ✓ DONE
+**File:** `scripts/PlayerStats.cs` (new) + `scripts/GameState.cs` (update)
+- `PlayerStats`: race, archetype, mightMax/current, speedMax/current, intellectMax/current, skills[], level, xp
+- Methods: TakeDamage(int), Heal(int), SpendSpeed(int), RestoreAll(), HasSkill(string), AddXP(int)
+- GameState gains `PlayerStats Stats` property; Save/Load updated to include stats
+- **Verify:** `dotnet build` passes
 
-## Possible Next Improvements
-- [x] NPC wandering — ambient NPCs drift in 80px radius around spawn; timer-based dir changes, face direction of travel, pause during dialogue
-- [x] Story flow wired — EntryDialogue added for all 5 rooms; auto-entry narrations play on first visit; game_complete → reset + restart from Apartment
-- [x] Animated tiles — H (hearth) and O (brazier) flames flicker per-brazier using independent sin phases; ~ (water) ripple lines shift and pulse; only active in rooms with animated tiles
-- [x] Save/load system — auto-save to user://save.json (System.Text.Json) after each room fade and dialogue end; auto-load on startup; save deleted on game_complete + reset
-- [x] New Game button + save indicator — red "NEW GAME" button (two-click confirm) in journal panel; green "✓ saved" fades in/out after each auto-save
-- [x] Exit zone objects — ExitZone.cs: animated archway portal, Area2D detect, flag-gated per room
-- [x] Fade transition between rooms — black ColorRect on CanvasLayer 99, 0.25s out / 0.4s in via Tween
-- [x] Player walk animation direction sprites — front/back/side profiles per race, arm swing, leg alternation
-- [x] Background music / ambient sfx per room — AudioManager.cs: procedural synth (AudioStreamGenerator), 5-oscillator + pink noise per room, 1.5 s cross-fade on room change
-- [x] Room decoration pass — 7 new tiles (H hearth, O brazier, M map board, X chest, A anchor, G railing, r rug, v rubble, q dock edge); all 5 rooms redesigned with story-relevant props; row widths validated to pixel-perfect 24/26/28
-- [x] Minimap or location indicator — MiniMapUI.cs: live top-right overlay, 3px tiles, blinking player dot, gold exit markers, cyan/grey NPC dots, room label
-- [x] Art style overhaul — dark blue-gray palette (reference-accurate); 3-pass rendering (floor base+cobblestone, light halos, props); large amber gas-lamp glow pools; brick mortar wall texture; iridescent animated Pix wings (WingShimmer cycling cyan→violet→magenta); AtmosphereUI.cs coal-smoke fog wisps + vignette on CanvasLayer 5
-- [x] Rain weather overlay — RainUI.cs on CanvasLayer 6: 220 angled drop structs + 24 puddle splashes; Active/Intensity props; enabled for CarnivalRow and Docklands rooms
-- [x] NPC "!" proximity indicator — bobbing amber diamond with exclamation mark above story NPCs; hides on player approach (interact label shows instead), restores on exit; driven by _indicatorTime in _Process
-- [ ] Gemini image generation — gen_assets.py ready; Imagen 4.0 room backgrounds + character sprites; blocked on API quota; retry when limits reset
+### TASK 2: Main Menu (CanvasLayer 200) ✓ DONE
+**File:** `scripts/MainMenuScene.cs` (new)
+- Atmospheric background drawn procedurally (dark rooftops, gas lamp glow, rain suggestion)
+- "CARNIVAL ROW" title text (large, amber)
+- Buttons: NEW GAME / CONTINUE (greyed if no save) / QUIT
+- Signals: `NewGameRequested`, `ContinueRequested`
+- SceneDirector creates it at layer 200 in `_Ready()`, subscribes to signals
+- NEW GAME → show CharCreateLayer → hide MainMenuLayer
+- CONTINUE → hide MainMenuLayer → load save → start game
+- **Verify:** Build passes; menu appears on launch; buttons functional
+
+### TASK 3: Character Creation (CanvasLayer 190) ✓ DONE
+**File:** `scripts/CharacterCreateScene.cs` (new)
+- Left panel: Race selection (5 cards: Human / Faerie / Trow / Faun / Kobold)
+  - Each card: race name, lore blurb (2 lines from PDF), stat bonus, CharacterSprite preview
+- Right panel: Archetype selection (5 cards: Inspector / Smuggler / Soldier / Mima / Constable)
+  - Each card: archetype name, description, Might/Speed/Intellect values, starting skills
+- Bottom: combined stat preview + "BEGIN YOUR STORY" button
+- On confirm: sets `GameState.Instance.Stats`, emits `CharacterConfirmed`
+- SceneDirector listens: hides CharCreate, starts new game
+- **Verify:** All 5 races + 5 archetypes selectable; stats preview updates correctly; game starts
+
+### TASK 4: Stats HUD (CanvasLayer 11) ✓ DONE
+**File:** `scripts/StatsHUD.cs` (new)
+- Three horizontal bars (red=Might, green=Speed, blue=Intellect) top-left
+- Bar labels: M / S / I with current/max numbers
+- Character race+archetype shown as small text
+- Updates on any stat change (poll in _Process or signal-driven)
+- SceneDirector creates it; hidden during MainMenu/CharCreate
+- **Verify:** Bars visible in-game; update when stats change
+
+---
+
+## Phase 2 — Combat System
+
+### TASK 5: Enemy Characters ✓ DONE
+**File:** `scripts/EnemyCharacter.cs` (new)
+- Extends CharacterBody2D (same as player)
+- `EnemyType`: Chopper (human thug), BlackRaven, Constable, PactAgent
+- Stats: health, damage, speed, detection radius, attack radius
+- States: Patrol → Detect → Chase → Attack
+- Patrol: oscillates between two points (patrolLeft, patrolRight)
+- Detect: player enters detection circle → switches to Chase
+- Chase: moves toward player at chase speed
+- Attack: if adjacent → swing animation + deal damage to player Might
+- Visual: CharacterSprite with enemy colors; red health bar above
+- Placed by SceneDirector in rooms with conflict
+- **Verify:** Enemies patrol; detect and chase player; deal damage visible in HUD
+
+### TASK 6: Combat Manager ✓ DONE
+**File:** `scripts/CombatManager.cs` (new singleton, autoload)
+- Player attacks: Left-click on enemy OR press Q near enemy → deal Speed-scaled damage
+- Enemy attacks: collision/timer → deal type-scaled damage to player Might
+- Hit flash: enemy flashes white briefly; player flashes red
+- Death: enemy QueueFree + drop XP; player → incapacitated → fade to black + respawn at room entry
+- XP → level up → all pools +2, shown as "Level Up!" flash
+- **Verify:** Player can kill enemy; enemy kills player triggers respawn
+
+---
+
+## Phase 3 — New World Content (PDF locations + NPCs)
+
+### TASK 7: Three New Rooms ✓ DONE
+**File:** `scripts/RoomScene.cs` (extend)
+- `RoomId.Apothecary` — Aofie Tsigani's shop: potion bottles, herbs, candlelight
+- `RoomId.TetterbyHotel` — Madame Moira's establishment: red velvet, chandelier, stage
+- `RoomId.FinistereCrossing` — Wealthy human district: marble pillars, park, carriages
+- `RoomId.Precinct6` — Constabulary: iron bars, booking desk, constable offices
+- Add tile maps + exits in SceneDirector RoomExits/RoomNpcs
+- Add audio in AudioManager (different themes per room)
+- **Verify:** All 4 new rooms render and are accessible
+
+### TASK 8: Canonical NPCs from PDF ✓ DONE
+**File:** `scripts/SceneDirector.cs` (add NPC defs) + `scripts/StoryContent.cs` (new dialogue)
+New NPCs placed in rooms:
+- **Philo Philostrate** (Inspector) — CarnivalRow, dialogue: investigates Pact murders
+- **Aofie Tsigani** (Haruspex) — Apothecary, sells cyphers/potions, reads fortune
+- **Mabel Sulleypond** (Faun nanny/spy) — BlackRow, runs fae info network
+- **Officer Bottom** (Corrupt constable) — Precinct6, can be bribed or confronted
+- **Tourmaline Larou** (Poet) — TetterbyHotel, provides safe house intel
+- **Moonshadow Foxglove** (Black Ravens) — Underneath, offers alliance or conflict
+New story beats: 8-10 new dialogue nodes using PDF character personalities
+- **Verify:** NPCs appear in correct rooms; dialogue plays; choices have consequences
+
+### TASK 9: Skill Checks in Dialogue ✓ DONE
+**File:** `scripts/DialogueEngine.cs` + `scripts/StoryContent.cs` + `scripts/DialogueUI.cs`
+- `DialogueChoice` gains `RequireSkill` and `SkillCheckDifficulty` fields
+- DialogueUI renders: "(Requires: Persuasion — Trained)" hint on affected choices
+- If player has skill → auto-success; if not → 60% fail chance (shown as roll)
+- Success/fail lead to different next nodes
+- Several existing choices upgraded to skill checks
+- **Verify:** Skill check choices visible; trained player succeeds; untrained sometimes fails
+
+### TASK 10: Item / Cypher System ✓ DONE
+**File:** `scripts/ItemSystem.cs` (new) + `scripts/GameState.cs` (update)
+- `CypherItem` type: Name, Description, Effect (heal Might/Speed/Intellect, temp skill)
+- Items: Restorative Draught (+8 Might), Pix Dust (+6 Speed), Haruspex Charm (temp Persuasion)
+- Aofie sells 3 cyphers (cost: story flag or XP)
+- Player inventory: up to 3 cyphers at once
+- Use item: hotkey I → inventory panel → click to use
+- **Verify:** Items purchasable; appear in inventory; apply effects; consumed on use
+
+---
+
+## Phase 4 — Protagonist Choice (PDF-inspired)
+
+### TASK 11: Character-Specific Story Intros ✓ DONE
+**File:** `scripts/StoryContent.cs` (major additions)
+Based on CharacterData, different opening story:
+- Inspector/Human → Philo's investigation path (starts at Constabulary, murder case)
+- Smuggler/Faerie → Vignette's escape path (starts at docks, refugees to save)
+- Mira (Human/any) → original Cartographer's Daughter story
+- All paths converge at CarnivalRow Act 2 via different routes
+New node chains: `inspector_opening`, `smuggler_opening`, etc.
+- **Verify:** Three distinct opening sequences play based on character choice
+
+---
+
+## Possible Future Items
+- [ ] Gemini image generation — gen_assets.py ready; retry when quota resets
+- [ ] Sound effects for combat hits, item use, level up
+- [ ] Inventory visual (drawn item icons using _Draw)
+- [ ] More enemy types from PDF: Vampire, Werewolf/Marrok, Dream Sallow
+- [ ] Faction reputation system (Constabulary / Black Ravens / Community)
+- [ ] Steam achievements via GameState flags

@@ -8,7 +8,8 @@ public partial class RoomScene : Node2D
 {
     public const int TileSize = 32;
 
-    public enum RoomId { Apartment, CarnivalRow, Docklands, BlackRow, Underneath }
+    public enum RoomId { Apartment, CarnivalRow, Docklands, BlackRow, Underneath,
+                         Apothecary, TetterbyHotel, FinistereCrossing, Precinct6 }
 
     // ── Tile legend ───────────────────────────────────────────
     // COLLIDABLE (block movement):
@@ -124,26 +125,112 @@ public partial class RoomScene : Node2D
             "#......................#",
             "########################",
         },
+
+        // ── New rooms ─────────────────────────────────────────
+
+        [RoomId.Apothecary] = new[]
+        {
+            "##################",
+            "#................#",
+            "#.CCCCCCCCCCCCC..#",
+            "#.CCCCCCCCCCCCC..#",
+            "#................#",
+            "#....TTTTTT......#",
+            "#....TTTTTT.OO...#",
+            "#....TTTTTT......#",
+            "#................#",
+            "#...rrrrrrrr.....#",
+            "#...rrrrrrrr.....#",
+            "#...H............#",
+            "#...DDDDD........#",
+            "#...DDDDD........#",
+            "#................#",
+            "##################",
+        },
+
+        [RoomId.TetterbyHotel] = new[]
+        {
+            "##############################",
+            "#............................#",
+            "#.PP...............PP........#",
+            "#....rrrrrrrrrrrrr...........#",
+            "#....rrrrrrrrrrrrr...........#",
+            "#....rrrrrrrrrrrrr...........#",
+            "#............................#",
+            "#.L..TTTTTT.....TTTTTT...L..#",
+            "#....TTTTTT.....TTTTTT.......#",
+            "#............................#",
+            "#............................#",
+            "#.PP...............PP........#",
+            "#............................#",
+            "#............................#",
+            "##############################",
+        },
+
+        [RoomId.FinistereCrossing] = new[]
+        {
+            "##############################",
+            "#............................#",
+            "#.PP....PP....PP....PP.......#",
+            "#............................#",
+            "#.........FFFFF..............#",
+            "#.........FFFFF..............#",
+            "#............................#",
+            "#.L.......................L..#",
+            "#............................#",
+            "#.CC....CC....CC....CC.......#",
+            "#............................#",
+            "#............................#",
+            "#............................#",
+            "##############################",
+        },
+
+        [RoomId.Precinct6] = new[]
+        {
+            "######################",
+            "#....................#",
+            "#.MMMMM....MMMMM.....#",
+            "#....................#",
+            "#.DDDDD....DDDDD.....#",
+            "#.DDDDD....DDDDD.....#",
+            "#....................#",
+            "#....GGGGGGGGG.......#",
+            "#....................#",
+            "#.BBBBB....BBBBB.....#",
+            "#....................#",
+            "#.XXXXX....XXXXX.....#",
+            "#....................#",
+            "######################",
+        },
     };
 
     public static readonly Dictionary<RoomId, Vector2> PlayerStart = new()
     {
-        [RoomId.Apartment]   = new Vector2(9 * TileSize + TileSize / 2f,  8 * TileSize),
-        [RoomId.CarnivalRow] = new Vector2(4 * TileSize + TileSize / 2f,  7 * TileSize),
-        [RoomId.Docklands]   = new Vector2(4 * TileSize + TileSize / 2f,  6 * TileSize),
-        [RoomId.BlackRow]    = new Vector2(4 * TileSize + TileSize / 2f,  7 * TileSize),
-        [RoomId.Underneath]  = new Vector2(4 * TileSize + TileSize / 2f,  9 * TileSize),
+        [RoomId.Apartment]          = new Vector2(9 * TileSize + TileSize / 2f,  8 * TileSize),
+        [RoomId.CarnivalRow]        = new Vector2(4 * TileSize + TileSize / 2f,  7 * TileSize),
+        [RoomId.Docklands]          = new Vector2(4 * TileSize + TileSize / 2f,  6 * TileSize),
+        [RoomId.BlackRow]           = new Vector2(4 * TileSize + TileSize / 2f,  7 * TileSize),
+        [RoomId.Underneath]         = new Vector2(4 * TileSize + TileSize / 2f,  9 * TileSize),
+        [RoomId.Apothecary]         = new Vector2(8 * TileSize + TileSize / 2f, 10 * TileSize),
+        [RoomId.TetterbyHotel]      = new Vector2(8 * TileSize + TileSize / 2f,  7 * TileSize),
+        [RoomId.FinistereCrossing]  = new Vector2(8 * TileSize + TileSize / 2f,  7 * TileSize),
+        [RoomId.Precinct6]          = new Vector2(8 * TileSize + TileSize / 2f,  7 * TileSize),
     };
 
     // ── Reference-accurate palettes ───────────────────────────
     // floor = dark wet cobblestone, wall = reddish-brown brick, accent = glow colour
     private static readonly Dictionary<RoomId, (Color floor, Color wall, Color accent)> Palette = new()
     {
-        [RoomId.Apartment]   = (new Color(0.08f, 0.06f, 0.04f), new Color(0.18f, 0.10f, 0.06f), new Color(0.75f, 0.50f, 0.22f)),
-        [RoomId.CarnivalRow] = (new Color(0.06f, 0.07f, 0.10f), new Color(0.20f, 0.11f, 0.06f), new Color(0.78f, 0.60f, 0.22f)),
-        [RoomId.Docklands]   = (new Color(0.07f, 0.08f, 0.10f), new Color(0.12f, 0.10f, 0.08f), new Color(0.28f, 0.35f, 0.48f)),
-        [RoomId.BlackRow]    = (new Color(0.05f, 0.04f, 0.06f), new Color(0.14f, 0.07f, 0.04f), new Color(0.22f, 0.16f, 0.28f)),
-        [RoomId.Underneath]  = (new Color(0.03f, 0.04f, 0.06f), new Color(0.10f, 0.08f, 0.06f), new Color(0.60f, 0.38f, 0.08f)),
+        [RoomId.Apartment]          = (new Color(0.08f, 0.06f, 0.04f), new Color(0.18f, 0.10f, 0.06f), new Color(0.75f, 0.50f, 0.22f)),
+        [RoomId.CarnivalRow]        = (new Color(0.06f, 0.07f, 0.10f), new Color(0.20f, 0.11f, 0.06f), new Color(0.78f, 0.60f, 0.22f)),
+        [RoomId.Docklands]          = (new Color(0.07f, 0.08f, 0.10f), new Color(0.12f, 0.10f, 0.08f), new Color(0.28f, 0.35f, 0.48f)),
+        [RoomId.BlackRow]           = (new Color(0.05f, 0.04f, 0.06f), new Color(0.14f, 0.07f, 0.04f), new Color(0.22f, 0.16f, 0.28f)),
+        [RoomId.Underneath]         = (new Color(0.03f, 0.04f, 0.06f), new Color(0.10f, 0.08f, 0.06f), new Color(0.60f, 0.38f, 0.08f)),
+        // New rooms
+        [RoomId.Apothecary]         = (new Color(0.06f, 0.05f, 0.03f), new Color(0.16f, 0.09f, 0.05f), new Color(0.50f, 0.72f, 0.30f)),
+        [RoomId.TetterbyHotel]      = (new Color(0.07f, 0.04f, 0.04f), new Color(0.18f, 0.08f, 0.05f), new Color(0.80f, 0.22f, 0.18f)),
+        [RoomId.FinistereCrossing]  = (new Color(0.10f, 0.09f, 0.08f), new Color(0.22f, 0.20f, 0.18f), new Color(0.70f, 0.65f, 0.48f)),
+        [RoomId.Precinct6]          = (new Color(0.06f, 0.07f, 0.08f), new Color(0.12f, 0.12f, 0.15f), new Color(0.32f, 0.40f, 0.55f)),
     };
 
     public int RoomWidthPx  { get; private set; }
