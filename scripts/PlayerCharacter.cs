@@ -49,7 +49,7 @@ public partial class PlayerCharacter : CharacterBody2D
         // Click marker — small diamond shown at move target
         _clickMarker = new Node2D();
         _clickMarker.Visible = false;
-        GetTree().CurrentScene.CallDeferred(Node.MethodName.AddChild, _clickMarker);
+        (GetTree().CurrentScene ?? GetTree().Root).CallDeferred(Node.MethodName.AddChild, _clickMarker);
 
         // Camera
         Camera = new Camera2D();

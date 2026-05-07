@@ -135,15 +135,15 @@ public partial class RoomScene : Node2D
         [RoomId.Underneath]  = new Vector2(4 * TileSize + TileSize / 2f,  9 * TileSize),
     };
 
-    // ── Darker, reference-accurate palettes ───────────────────
-    // floor = dark cobblestone base, wall = near-black brick, accent = glow/decoration colour
+    // ── Reference-accurate palettes ───────────────────────────
+    // floor = dark wet cobblestone, wall = reddish-brown brick, accent = glow colour
     private static readonly Dictionary<RoomId, (Color floor, Color wall, Color accent)> Palette = new()
     {
-        [RoomId.Apartment]   = (new Color(0.09f, 0.07f, 0.05f), new Color(0.05f, 0.04f, 0.03f), new Color(0.75f, 0.50f, 0.22f)),
-        [RoomId.CarnivalRow] = (new Color(0.06f, 0.07f, 0.11f), new Color(0.03f, 0.04f, 0.07f), new Color(0.78f, 0.52f, 0.18f)),
-        [RoomId.Docklands]   = (new Color(0.07f, 0.09f, 0.11f), new Color(0.04f, 0.05f, 0.07f), new Color(0.28f, 0.35f, 0.48f)),
-        [RoomId.BlackRow]    = (new Color(0.05f, 0.04f, 0.07f), new Color(0.03f, 0.02f, 0.04f), new Color(0.22f, 0.16f, 0.28f)),
-        [RoomId.Underneath]  = (new Color(0.03f, 0.04f, 0.06f), new Color(0.02f, 0.02f, 0.03f), new Color(0.60f, 0.38f, 0.08f)),
+        [RoomId.Apartment]   = (new Color(0.08f, 0.06f, 0.04f), new Color(0.18f, 0.10f, 0.06f), new Color(0.75f, 0.50f, 0.22f)),
+        [RoomId.CarnivalRow] = (new Color(0.06f, 0.07f, 0.10f), new Color(0.20f, 0.11f, 0.06f), new Color(0.78f, 0.60f, 0.22f)),
+        [RoomId.Docklands]   = (new Color(0.07f, 0.08f, 0.10f), new Color(0.12f, 0.10f, 0.08f), new Color(0.28f, 0.35f, 0.48f)),
+        [RoomId.BlackRow]    = (new Color(0.05f, 0.04f, 0.06f), new Color(0.14f, 0.07f, 0.04f), new Color(0.22f, 0.16f, 0.28f)),
+        [RoomId.Underneath]  = (new Color(0.03f, 0.04f, 0.06f), new Color(0.10f, 0.08f, 0.06f), new Color(0.60f, 0.38f, 0.08f)),
     };
 
     public int RoomWidthPx  { get; private set; }
@@ -217,20 +217,17 @@ public partial class RoomScene : Node2D
         if (tile == '#')
         {
             DrawRect(rect, _wallColor);
-            // Horizontal brick mortar lines every 8 px
-            float mr = Mathf.Min(_wallColor.R * 1.8f, 0.28f);
-            float mg = Mathf.Min(_wallColor.G * 1.8f, 0.28f);
-            float mb = Mathf.Min(_wallColor.B * 1.8f, 0.34f);
-            var mortar = new Color(mr, mg, mb, 0.45f);
+            // Darker mortar grooves between bricks (reference shows dark lines, not lighter)
+            var mortar = new Color(_wallColor.R * 0.55f, _wallColor.G * 0.55f, _wallColor.B * 0.55f, 0.65f);
             for (int i = 8; i < TileSize; i += 8)
-                DrawLine(new Vector2(x, y + i), new Vector2(x + TileSize, y + i), mortar, 0.5f);
-            // Staggered vertical mortar (classic running-bond pattern)
+                DrawLine(new Vector2(x, y + i), new Vector2(x + TileSize, y + i), mortar, 0.7f);
+            // Staggered vertical mortar (running-bond brick pattern)
             int stagger = (row % 2 == 0) ? 0 : 16;
             if (stagger + 16 <= TileSize)
-                DrawLine(new Vector2(x + stagger + 16, y), new Vector2(x + stagger + 16, y + 8), mortar, 0.5f);
-            // Top-edge lighter highlight
+                DrawLine(new Vector2(x + stagger + 16, y), new Vector2(x + stagger + 16, y + 8), mortar, 0.7f);
+            // Top-edge lit highlight (light source from above)
             DrawRect(new Rect2(x, y, TileSize, 1.5f),
-                     new Color(mr * 1.3f, mg * 1.3f, mb * 1.3f, 0.7f));
+                     new Color(_wallColor.R * 1.5f, _wallColor.G * 1.5f, _wallColor.B * 1.5f, 0.60f));
         }
         else if (tile == '~')
         {
@@ -284,6 +281,18 @@ public partial class RoomScene : Node2D
             case 'F': // Fountain — cool magical blue
                 DrawCircle(new Vector2(cx, cy), 38f, new Color(0.18f, 0.38f, 0.70f, 0.058f));
                 break;
+
+            case 'S': // Market stall with glowing potions
+            {
+                Color[] stallGlow = {
+                    new Color(0.10f, 0.80f, 0.90f, 0.040f),
+                    new Color(0.15f, 0.85f, 0.25f, 0.040f),
+                    new Color(0.85f, 0.10f, 0.80f, 0.040f),
+                };
+                int sg = col % 3;
+                DrawCircle(new Vector2(cx, cy), 28f, stallGlow[sg]);
+                break;
+            }
         }
     }
 
@@ -297,13 +306,36 @@ public partial class RoomScene : Node2D
         switch (tile)
         {
             case '#':
+            {
                 // Left-edge subtle depth highlight
                 DrawRect(new Rect2(pos.X, pos.Y, 2f, TileSize),
                          new Color(
-                             Mathf.Min(_wallColor.R * 2.4f, 0.35f),
-                             Mathf.Min(_wallColor.G * 2.4f, 0.35f),
-                             Mathf.Min(_wallColor.B * 2.4f, 0.40f), 0.55f));
+                             Mathf.Min(_wallColor.R * 2.2f, 0.38f),
+                             Mathf.Min(_wallColor.G * 2.2f, 0.38f),
+                             Mathf.Min(_wallColor.B * 2.2f, 0.38f), 0.50f));
+                // Steam pipes — seeded by position, appear on ~25% of wall tiles
+                int pipeSeed = (row * 31 + col * 17) % 100;
+                if (pipeSeed < 18)
+                {
+                    // Horizontal copper steam pipe across the wall
+                    float pipeY = pos.Y + 6 + (pipeSeed % 3) * 7f;
+                    var pipeColor = new Color(0.52f, 0.30f, 0.12f); // copper/rust
+                    DrawRect(new Rect2(pos.X, pipeY, TileSize, 5f), pipeColor);
+                    DrawRect(new Rect2(pos.X, pipeY + 1, TileSize, 2f),
+                             new Color(0.65f, 0.42f, 0.18f)); // highlight sheen
+                    // Pipe coupling band at col boundary
+                    if (pipeSeed % 2 == 0)
+                        DrawRect(new Rect2(pos.X, pipeY - 1, 4f, 7f), new Color(0.38f, 0.22f, 0.08f));
+                }
+                else if (pipeSeed < 26)
+                {
+                    // Vertical pipe segment
+                    float pipeX = pos.X + 4 + (pipeSeed % 4) * 6f;
+                    DrawRect(new Rect2(pipeX, pos.Y, 4f, TileSize), new Color(0.45f, 0.26f, 0.10f));
+                    DrawRect(new Rect2(pipeX + 1, pos.Y, 2f, TileSize), new Color(0.60f, 0.38f, 0.16f));
+                }
                 break;
+            }
 
             case '.': case 'q':
                 break; // all done in pass 1
@@ -353,12 +385,37 @@ public partial class RoomScene : Node2D
                 break;
 
             case 'S': // Market stall
-                DrawRect(new Rect2(pos.X + 2, pos.Y + 4, TileSize - 4, TileSize - 8), new Color(0.35f, 0.22f, 0.09f));
+            {
+                // Stall body (dark wood)
+                DrawRect(new Rect2(pos.X + 2, pos.Y + 4, TileSize - 4, TileSize - 8), new Color(0.28f, 0.17f, 0.07f));
                 // Striped canvas awning
-                DrawRect(new Rect2(pos.X, pos.Y, TileSize, 7), new Color(0.50f, 0.11f, 0.08f));
-                DrawRect(new Rect2(pos.X + 5,  pos.Y, 5, 7), new Color(0.65f, 0.55f, 0.09f));
-                DrawRect(new Rect2(pos.X + 16, pos.Y, 5, 7), new Color(0.65f, 0.55f, 0.09f));
+                DrawRect(new Rect2(pos.X, pos.Y, TileSize, 7), new Color(0.48f, 0.10f, 0.07f));
+                DrawRect(new Rect2(pos.X + 5,  pos.Y, 5, 7), new Color(0.62f, 0.52f, 0.08f));
+                DrawRect(new Rect2(pos.X + 16, pos.Y, 5, 7), new Color(0.62f, 0.52f, 0.08f));
+                // Magical potion bottles — cycle colors by col to vary each stall
+                int stallVariant = col % 3;
+                Color[] potionColors = {
+                    new Color(0.10f, 0.82f, 0.92f, 0.90f), // cyan
+                    new Color(0.18f, 0.88f, 0.30f, 0.88f), // green
+                    new Color(0.88f, 0.15f, 0.82f, 0.90f), // magenta
+                };
+                Color[] glowColors = {
+                    new Color(0.10f, 0.75f, 0.88f, 0.28f),
+                    new Color(0.15f, 0.80f, 0.25f, 0.28f),
+                    new Color(0.82f, 0.10f, 0.78f, 0.28f),
+                };
+                for (int b = 0; b < 3; b++)
+                {
+                    float bx = pos.X + 5 + b * 7f;
+                    float by = pos.Y + 12;
+                    int ci = (stallVariant + b) % 3;
+                    DrawCircle(new Vector2(bx, by), 5f, glowColors[ci]);       // glow
+                    DrawRect(new Rect2(bx - 2f, by - 5f, 4f, 9f), potionColors[ci]); // bottle
+                    DrawRect(new Rect2(bx - 1f, by - 7f, 2f, 2f),
+                             new Color(0.25f, 0.18f, 0.08f)); // cork
+                }
                 break;
+            }
 
             case 'L': // Victorian gas lamp post
                 // Thin iron pole

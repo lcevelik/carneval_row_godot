@@ -36,14 +36,29 @@ public partial class CharacterSprite : Node2D
         QueueRedraw();
     }
 
-    // Iridescent wing colour that cycles through cyan → blue-violet → magenta
-    private Color WingShimmer(float phase)
+    // Full-spectrum iridescent wing colour (reference image shows cyan→green→yellow→magenta rainbow)
+    // baseHue: 0.0–1.0 position on the colour wheel; _time adds slow shimmer drift
+    private Color WingShimmer(float baseHue)
     {
-        float t = _time * 1.55f + phase;
-        float r = Mathf.Sin(t)          * 0.18f + 0.48f;
-        float g = Mathf.Sin(t + 2.094f) * 0.18f + 0.58f;
-        float b = Mathf.Sin(t + 4.189f) * 0.12f + 0.85f;
-        return new Color(r, g, b, 0.50f);
+        float h = (baseHue + _time * 0.06f) % 1.0f;
+        // HSV → RGB (S=0.85, V=0.90)
+        float sector = h * 6f;
+        int   si     = (int)sector % 6;
+        float frac   = sector - Mathf.Floor(sector);
+        float p = 0.90f * (1f - 0.85f);
+        float q = 0.90f * (1f - 0.85f * frac);
+        float t2 = 0.90f * (1f - 0.85f * (1f - frac));
+        float r, g, b;
+        switch (si)
+        {
+            case 0:  r = 0.90f; g = t2;   b = p;    break;
+            case 1:  r = q;     g = 0.90f; b = p;   break;
+            case 2:  r = p;     g = 0.90f; b = t2;  break;
+            case 3:  r = p;     g = q;     b = 0.90f; break;
+            case 4:  r = t2;    g = p;     b = 0.90f; break;
+            default: r = 0.90f; g = p;     b = q;   break;
+        }
+        return new Color(r, g, b, 0.52f);
     }
 
     public override void _Draw()
@@ -188,13 +203,16 @@ public partial class CharacterSprite : Node2D
 
     private void DrawPixSide(float bob, float legA, float legB, float armA, float armB, int sign)
     {
-        var wUp = WingShimmer(0f);
-        var wLo = WingShimmer(Mathf.Pi);
-        // Side wing — two overlapping lobes visible in profile
-        DrawRect(new Rect2(-sign * 18f, -38f + bob, 14f, 18f), wUp);
-        DrawCircle(new Vector2(-sign * 13f, -36f + bob), 8f, wUp);
-        DrawRect(new Rect2(-sign * 16f, -22f + bob, 10f, 13f), wLo);
-        DrawCircle(new Vector2(-sign * 11f, -18f + bob), 5f, wLo);
+        var wUp  = WingShimmer(0.52f);
+        var wMid = WingShimmer(0.32f);
+        var wLo  = WingShimmer(0.82f);
+        // Side wing — three lobes visible in profile (upper/mid/lower)
+        DrawRect(new Rect2(-sign * 22f, -40f + bob, 16f, 18f), wUp);
+        DrawCircle(new Vector2(-sign * 16f, -38f + bob), 9f, wUp);
+        DrawRect(new Rect2(-sign * 20f, -24f + bob, 13f, 12f), wMid);
+        DrawCircle(new Vector2(-sign * 14f, -22f + bob), 6f, wMid);
+        DrawRect(new Rect2(-sign * 17f, -14f + bob, 10f, 10f), wLo);
+        DrawCircle(new Vector2(-sign * 11f, -12f + bob), 5f, wLo);
         // Legs
         DrawRect(new Rect2(-2f, -13f + legB, 3f, 13f), LegColor * 0.70f);
         DrawRect(new Rect2(-2f, -13f + legA, 3f, 13f), LegColor);
@@ -211,22 +229,33 @@ public partial class CharacterSprite : Node2D
 
     private void DrawWingsFront(float bob, Color _ignored)
     {
-        // Upper lobes — large iridescent dragonfly wings
-        var wUp = WingShimmer(0f);
-        DrawRect(new Rect2(-26f, -38f + bob, 16f, 16f), wUp);
-        DrawCircle(new Vector2(-20f, -38f + bob), 9f, wUp);
-        DrawRect(new Rect2(10f, -38f + bob, 16f, 16f), wUp);
-        DrawCircle(new Vector2(20f, -38f + bob), 9f, wUp);
-        // Lower lobes — smaller
-        var wLo = WingShimmer(Mathf.Pi);
-        DrawRect(new Rect2(-22f, -24f + bob, 11f, 12f), wLo);
-        DrawCircle(new Vector2(-16f, -20f + bob), 6f, wLo);
-        DrawRect(new Rect2(11f, -24f + bob, 11f, 12f), wLo);
-        DrawCircle(new Vector2(17f, -20f + bob), 6f, wLo);
-        // Wing veins — gossamer lines
-        var vein = new Color(0.60f, 0.85f, 0.95f, 0.22f);
-        DrawLine(new Vector2(-20f, -38f + bob), new Vector2(-5f, -16f + bob), vein, 0.7f);
-        DrawLine(new Vector2( 20f, -38f + bob), new Vector2( 5f, -16f + bob), vein, 0.7f);
+        // Upper lobes — cyan-blue range (top of reference rainbow)
+        var wUp = WingShimmer(0.52f);   // cyan
+        DrawRect(new Rect2(-26f, -40f + bob, 16f, 18f), wUp);
+        DrawCircle(new Vector2(-20f, -40f + bob), 10f, wUp);
+        DrawRect(new Rect2(10f, -40f + bob, 16f, 18f), wUp);
+        DrawCircle(new Vector2(20f, -40f + bob), 10f, wUp);
+
+        // Mid lobes — green-yellow transition
+        var wMid = WingShimmer(0.32f);  // green
+        DrawRect(new Rect2(-24f, -26f + bob, 13f, 12f), wMid);
+        DrawCircle(new Vector2(-18f, -24f + bob), 7f, wMid);
+        DrawRect(new Rect2(11f, -26f + bob, 13f, 12f), wMid);
+        DrawCircle(new Vector2(18f, -24f + bob), 7f, wMid);
+
+        // Lower lobes — magenta (bottom of reference rainbow)
+        var wLo = WingShimmer(0.82f);   // magenta
+        DrawRect(new Rect2(-20f, -16f + bob, 10f, 10f), wLo);
+        DrawCircle(new Vector2(-14f, -13f + bob), 5f, wLo);
+        DrawRect(new Rect2(10f, -16f + bob, 10f, 10f), wLo);
+        DrawCircle(new Vector2(14f, -13f + bob), 5f, wLo);
+
+        // Gossamer wing veins
+        var vein = new Color(0.70f, 0.90f, 0.95f, 0.20f);
+        DrawLine(new Vector2(-20f, -40f + bob), new Vector2(-5f, -12f + bob), vein, 0.8f);
+        DrawLine(new Vector2( 20f, -40f + bob), new Vector2( 5f, -12f + bob), vein, 0.8f);
+        DrawLine(new Vector2(-20f, -40f + bob), new Vector2(-14f, -13f + bob), vein, 0.6f);
+        DrawLine(new Vector2( 20f, -40f + bob), new Vector2( 14f, -13f + bob), vein, 0.6f);
     }
 
     // ════════════════════════════════════════════════════════
