@@ -1402,8 +1402,87 @@ public static class StoryContent
             Id = "inspector_opening_2",
             Speaker = "Narrator",
             Portrait = "narrator",
-            Text = "You are an Inspector in The Burgue Constabulary. Your methods are your own. Your loyalties are still being decided. The Carnival Row file says: fae-on-fae, territorial, closed. You know that is a lie. Someone made sure it was closed quickly.\n\n— Begin at Precinct Six. Find Officer Bottom. —",
-            SetFlags = new[] { "at_precinct6", "visited_Precinct6", "obj:Speak with Officer Bottom • exit ← to Finistere Crossing" }
+            Text = "You are an Inspector in The Burgue Constabulary. Your methods are your own. Your loyalties are still being decided. The Carnival Row file says: fae-on-fae, territorial, closed. You know that is a lie. Someone made sure it was closed quickly.",
+            AutoNext = "inspector_case_file",
+            SetFlags = new[] { "at_precinct6", "visited_Precinct6" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "inspector_case_file",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "The file is thin. Three fae dead in the Row over six weeks — Pix, Kobold, Trow. Each case marked 'territorial dispute, likely gang-related.' Closed within forty-eight hours. Someone worked fast. Someone who didn't want these examined.",
+            AutoNext = "inspector_witness_note"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "inspector_witness_note",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "Third file: a witness statement crossed through in red ink. Precise, deliberate. You can still read the name beneath: 'Mabel Sulleypond, Faun, Tetterby Hotel.' A nanny. Someone decided she wasn't worth pursuing. Someone was wrong.",
+            AutoNext = "inspector_path_choice",
+            JournalEntry = "Three deaths closed in 48 hours each. A crossed-out witness: Mabel Sulleypond, Tetterby Hotel. Someone in the Constabulary is suppressing this.",
+            JournalEntryTitle = "What the File Hides",
+            SetFlags = new[] { "inspector_case_read", "obj:Find Mabel Sulleypond at the Tetterby Hotel • or confront Officer Bottom" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "inspector_path_choice",
+            Speaker = "Inspector",
+            Portrait = "narrator",
+            Text = "Six weeks. Three deaths. Forty-eight hours to close each. Someone in this building is either complicit or afraid. You are going to find out which.",
+            Choices = new List<DialogueChoice>
+            {
+                new DialogueChoice
+                {
+                    Text = "Confront Bottom about the suppressed statement — right now.",
+                    NextId = "inspector_confronts_bottom",
+                    SetFlags = new[] { "inspector_confronted_bottom" }
+                },
+                new DialogueChoice
+                {
+                    Text = "Leave quietly. Reach Mabel before Bottom knows what you've read.",
+                    NextId = "inspector_leaves_quiet",
+                    SetFlags = new[] { "inspector_quiet_exit" }
+                }
+            }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "inspector_confronts_bottom",
+            Speaker = "Officer Bottom",
+            Portrait = "narrator",
+            RequireFlag = "inspector_confronted_bottom",
+            Text = "You put the Mabel Sulleypond page on his blotter. Face-up. He looks at it. Looks at you. Something behind his eyes does a calculation. \"I was told that statement was unreliable.\" \"Who told you?\" He blinks. \"The duty Sergeant at the time.\" The duty Sergeant retired eight months ago.",
+            AutoNext = "inspector_bottom_reveals",
+            SetFlags = new[] { "bottom_talked", "bottom_pressured" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "inspector_bottom_reveals",
+            Speaker = "Officer Bottom",
+            Portrait = "narrator",
+            RequireFlag = "inspector_confronted_bottom",
+            Text = "\"On record: I objected.\" He lowers his voice. \"A man named Orach came through. Republic-trained, spoke to the Sergeant privately for forty minutes. Two days later the files were closed. The Sergeant retired on a pension that doesn't quite add up.\" He meets your eyes. \"That is all I know. I would like to continue living.\"",
+            JournalEntry = "Orach visited Precinct 6. Met privately with the Sergeant. Files closed 48 hours later. Sergeant retired on an unexplained pension. Orach is the name I'm looking for.",
+            JournalEntryTitle = "Bottom's Confession",
+            SetFlags = new[] { "knows_crane_name", "bottom_gave_intel" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "inspector_leaves_quiet",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            RequireFlag = "inspector_quiet_exit",
+            Text = "You straighten the file. Walk out without hurrying. If Bottom knows the suppressed statement has been seen, he has time to warn someone. Better to reach Mabel first — let her tell you what she witnessed before anyone tells her not to.",
+            JournalEntry = "Left Precinct 6 without confronting Bottom. Going to Tetterby Hotel first — Mabel Sulleypond saw something. She must speak before anyone silences her.",
+            JournalEntryTitle = "Discretion"
         });
 
         // ── Smuggler Opening ───────────────────────────────────
@@ -1422,8 +1501,78 @@ public static class StoryContent
             Id = "smuggler_opening_2",
             Speaker = "Narrator",
             Portrait = "narrator",
-            Text = "You run the Row's underground passages. You move people who the Burgue wants to forget. The pay is terrible and the risks are exceptional. You do it anyway. Tonight, someone wants you to stop.\n\n— Begin at the Docklands. Find the missing refugees. —",
-            SetFlags = new[] { "at_docklands", "visited_Docklands", "obj:Search the docks — find the missing refugees" }
+            Text = "You run the Row's underground passages. You move people who the Burgue wants to forget. The pay is terrible and the risks are exceptional. You do it anyway. Tonight, someone wants you to stop.",
+            AutoNext = "smuggler_body_scene",
+            SetFlags = new[] { "at_docklands", "visited_Docklands" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "smuggler_body_scene",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "The Raven's body is in an alley off Chandler's Wharf. She's been there two hours — you can tell by the cold. She wasn't ambushed here; there's no sign of a struggle. She was moved. Arranged. Someone wanted her found in this particular alley, at this particular hour, by someone who would come looking.",
+            AutoNext = "smuggler_footprints",
+            JournalEntry = "Senna is dead. Moved post-mortem to Chandler's Wharf alley. Deliberate placement. Someone knew I'd be the one to find her.",
+            JournalEntryTitle = "Senna"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "smuggler_footprints",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "Near the body: a scrap of oilcloth with a mark you recognize — a Kobold way-marker, meaning 'here, below.' A tunnel entrance nearby, barely visible under a rusted grate. The mark is fresh. Someone went down after Senna died. Maybe the refugees went down themselves when the handoff went wrong.",
+            AutoNext = "smuggler_crisis_choice",
+            JournalEntry = "Kobold way-marker near the body. Fresh. Tunnel entrance under a grate. The refugees may have gone to ground on their own — or been pushed.",
+            JournalEntryTitle = "The Way-Marker"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "smuggler_crisis_choice",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "Down through the grate: a dozen people in the dark, pressed together, not speaking. Adults, children, two elders who cannot stand fully upright in the low tunnel. They look at you the way people look at anyone who finds them in the dark — with hope and terror in equal measure.",
+            Choices = new List<DialogueChoice>
+            {
+                new DialogueChoice
+                {
+                    Text = "Tell them the truth: Senna is dead and you need to move them now.",
+                    NextId = "smuggler_truth_told",
+                    SetFlags = new[] { "smuggler_refugees_warned" },
+                    JournalEntry = "Told the refugees what happened to Senna. They took it quietly. They've had practice receiving terrible news. We move at midnight.",
+                    JournalEntryTitle = "The Hard Truth"
+                },
+                new DialogueChoice
+                {
+                    Text = "Don't tell them about Senna yet. Get them moving first.",
+                    NextId = "smuggler_truth_delayed",
+                    SetFlags = new[] { "smuggler_truth_delayed" },
+                    JournalEntry = "Didn't tell them about Senna. Told them there was a route change. They trusted me. I'll have to live with that.",
+                    JournalEntryTitle = "A Necessary Lie"
+                }
+            }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "smuggler_truth_told",
+            Speaker = "Refugee Elder",
+            Portrait = "narrator",
+            RequireFlag = "smuggler_refugees_warned",
+            Text = "The eldest among them — a Pix woman with clipped wings, one of the Anoun survivors — speaks for the group. \"We know what it costs to help us.\" She says it without sentiment. \"We have always known. Lead us. We will keep up.\"",
+            SetFlags = new[] { "obj:Lead the refugees through the docks to safety" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "smuggler_truth_delayed",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            RequireFlag = "smuggler_truth_delayed",
+            Text = "They follow without question. The Pix elder watches your face for the whole of the walk and says nothing. She knows. She has known since you climbed down. She's giving you the space to tell them yourself, eventually. She is more generous than you deserve.",
+            SetFlags = new[] { "obj:Lead the refugees through the docks to safety" }
         });
 
         // ── Faerie / Pix Opening ───────────────────────────────
@@ -1442,8 +1591,42 @@ public static class StoryContent
             Id = "faerie_opening_2",
             Speaker = "Narrator",
             Portrait = "narrator",
-            Text = "You have survived two years in The Burgue by being careful, useful, and invisible. Tonight, someone killed a Pix in your building and the constabulary closed it as internal. They did not bother to ask you anything. That was their mistake.\n\n— Begin at Black Row. Find out who killed Orin. —",
-            SetFlags = new[] { "at_black_row", "visited_BlackRow", "obj:Find Verity — ask about Orin's death" }
+            Text = "You have survived two years in The Burgue by being careful, useful, and invisible. Tonight, someone killed a Pix in your building and the constabulary closed it as internal. They did not bother to ask you anything. That was their mistake.",
+            AutoNext = "faerie_orin_room",
+            SetFlags = new[] { "at_black_row", "visited_BlackRow" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "faerie_orin_room",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "Orin's room is two floors above yours — was two floors above yours. The door is ajar. Inside: ordinary things. A sleeping mat, a tin cup, three careful letters folded under the mat. And on the windowsill: a small brass disc engraved with a sun and eight rays. A Pact symbol. Placed there, not left there. Someone left a message.",
+            AutoNext = "faerie_neighbor",
+            JournalEntry = "Pact symbol left in Orin's room. Deliberate placement. This isn't a random killing — it's a warning to the fae community. Someone wants us afraid.",
+            JournalEntryTitle = "Orin's Room"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "faerie_neighbor",
+            Speaker = "Neighbor",
+            Portrait = "narrator",
+            Text = "The Kobold next door opens her door an inch at your knock. She is old, her hands mapped with decades of touch-work. \"I saw him,\" she says, barely audible. \"The man who went to Orin's room. Before.\" She describes a slim man in a dark coat — a face that was too still. \"He was not angry. That was the worst of it. He was not angry at all.\"",
+            AutoNext = "faerie_verity_call",
+            JournalEntry = "A neighbor saw someone visit Orin's room before he died. Slim, dark coat, emotionless face. Not a rage killing. Calculated.",
+            JournalEntryTitle = "The Witness"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "faerie_verity_call",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "You find a note slipped under your own door: Verity's handwriting, three words — 'Come. Now. Alone.' The building around you breathes, full of people who are also afraid, also quiet, also trying to be too small to be noticed. You are done being small.",
+            JournalEntry = "Verity has called an emergency meeting. Something has broken open. Going to find her — she knows more than the constables closed in their report.",
+            JournalEntryTitle = "Verity's Summons",
+            SetFlags = new[] { "obj:Find Verity — she knows what happened to Orin" }
         });
 
         // ── Soldier Opening ────────────────────────────────────
@@ -1462,8 +1645,40 @@ public static class StoryContent
             Id = "soldier_opening_2",
             Speaker = "Narrator",
             Portrait = "narrator",
-            Text = "You know what war looks like. You know what it looks like when something is preparing to become one. The pattern in the Row murders is not criminal. It is tactical. Someone is mapping lines of fire.\n\n— Begin at Carnival Row. Find Torin. He was there. —",
-            SetFlags = new[] { "at_carnival_row", "visited_CarnivalRow", "obj:Find Torin in the market — he was there" }
+            Text = "You know what war looks like. You know what it looks like when something is preparing to become one. The pattern in the Row murders is not criminal. It is tactical. Someone is mapping lines of fire.",
+            AutoNext = "soldier_tactical_read",
+            SetFlags = new[] { "at_carnival_row", "visited_CarnivalRow" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "soldier_tactical_read",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "You've been to the murder sites. Marked them on a mental map the way your sergeant taught you — terrain, sight lines, approach vectors. The three deaths form a triangle around the Row's largest gathering point. Not random. Not territorial. This is pre-operational reconnaissance. Someone is scouting the ground before a larger action.",
+            AutoNext = "soldier_torin_meet",
+            JournalEntry = "The three murder sites form a tactical triangle around the Row market. Pre-operational scouting. Someone is planning something larger than three killings.",
+            JournalEntryTitle = "The Pattern"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "soldier_torin_meet",
+            Speaker = "Torin",
+            Portrait = "torin",
+            Text = "The Trow man at the corner of Row and Wick sees you approaching and reads your walk the way you read his — not threat, not citizen. Veteran. He straightens slightly. \"Tirnanoc campaign?\" he asks. You nod. He exhales, something loosening in him. \"Third Trow Heavy, eastern front. I was there when the northern retreat happened. You were on that road.\"",
+            AutoNext = "soldier_war_bond"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "soldier_war_bond",
+            Speaker = "Torin",
+            Portrait = "torin",
+            Text = "\"I do not know why you're here. But the pattern you're looking at — I've been watching it too.\" He drops his voice. \"Trow who served see it. The others think it is violence. We know what preparation looks like.\" He pauses. \"My name is Torin. I unload ships now. I watch the Row. I will tell you what I have seen, if you tell me what you intend to do about it.\"",
+            JournalEntry = "Torin — Trow veteran, Third Heavy. He's seen the same tactical pattern. He's been watching it for weeks. He'll talk, but wants to know I intend to act, not just investigate.",
+            JournalEntryTitle = "Torin",
+            SetFlags = new[] { "torin_helped", "obj:Speak with Torin — share what you know about the pattern" }
         });
 
         return d;

@@ -78,16 +78,27 @@ public partial class MiniMapUI : Node2D
                 DrawRect(new Rect2(mx + col * Ts, my + row * Ts, Ts, Ts),
                          MapColor(_grid[row][col]));
 
-        // ── Exit zone markers (small gold squares) ────────────
+        // ── Exit zone markers (small gold squares + destination label) ────
         if (_exits != null)
         {
             foreach (Node child in _exits.GetChildren())
             {
-                if (child is not Node2D en) continue;
-                float ex = mx + en.Position.X / 32f * Ts;
-                float ey = my + en.Position.Y / 32f * Ts;
+                if (child is not ExitZone ez) continue;
+                float ex = mx + ez.Position.X / 32f * Ts;
+                float ey = my + ez.Position.Y / 32f * Ts;
                 DrawRect(new Rect2(ex - 1, ey - 1, Ts + 2, Ts + 2),
                          new Color(0.90f, 0.70f, 0.18f, 0.85f));
+                if (!string.IsNullOrEmpty(ez.ExitLabel))
+                {
+                    // Place label to the right if room on right side; otherwise left
+                    bool onRightHalf = ez.Position.X > _maxCols * 16f;
+                    float lx = onRightHalf ? ex - 1 - 50f : ex + Ts + 3f;
+                    DrawString(ThemeDB.FallbackFont,
+                               new Vector2(lx, ey + Ts),
+                               ez.ExitLabel,
+                               HorizontalAlignment.Left, 60f,
+                               7, new Color(0.85f, 0.72f, 0.30f, 0.90f));
+                }
             }
         }
 

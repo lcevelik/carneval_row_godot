@@ -110,18 +110,18 @@ public partial class RoomScene : Node2D
         {
             "########################",
             "#......................#",
-            "#.####..####...####....#",
-            "#.#..#..#..#...#..#....#",
-            "#.#..#..#..#...#..#....#",
-            "#.####..####...####....#",
+            "#...O.......O..........#",
             "#......................#",
-            "#...O.......O.....O....#",
+            "#..........FF.FF.......#",
+            "#..........FF.FF.......#",
             "#......................#",
+            "#..O.....FF.FF.....O...#",
+            "#........FF.FF.........#",
             "#......................#",
-            "#.####..####...####....#",
-            "#.#..#..#..#...#XXXX...#",
-            "#.#..#..#..#...#..#....#",
-            "#.####..####...####....#",
+            "#...O..............O...#",
+            "#......................#",
+            "#......X.....X.........#",
+            "#......................#",
             "#......................#",
             "########################",
         },
@@ -131,17 +131,17 @@ public partial class RoomScene : Node2D
         [RoomId.Apothecary] = new[]
         {
             "##################",
-            "#................#",
-            "#.CCCCCCCCCCCCC..#",
-            "#.CCCCCCCCCCCCC..#",
+            "#BBBBBB.....BBBBB#",
+            "#BBBBBB.....BBBBB#",
             "#................#",
             "#....TTTTTT......#",
-            "#....TTTTTT.OO...#",
+            "#....TTTTTT..O...#",
             "#....TTTTTT......#",
             "#................#",
             "#...rrrrrrrr.....#",
-            "#...rrrrrrrr.....#",
+            "#...rrrrrrrr.OO..#",
             "#...H............#",
+            "#...........X....#",
             "#...DDDDD........#",
             "#...DDDDD........#",
             "#................#",
@@ -152,18 +152,18 @@ public partial class RoomScene : Node2D
         {
             "##############################",
             "#............................#",
-            "#.PP...............PP........#",
-            "#....rrrrrrrrrrrrr...........#",
-            "#....rrrrrrrrrrrrr...........#",
-            "#....rrrrrrrrrrrrr...........#",
+            "#.PP.......rrrrrr.....PP.....#",
+            "#..........rrrrrrrr..........#",
+            "#..........rrrrrrrr..........#",
+            "#..........rrrrrr............#",
+            "#.L.......................L...#",
             "#............................#",
-            "#.L..TTTTTT.....TTTTTT...L..#",
-            "#....TTTTTT.....TTTTTT.......#",
+            "#....TTTT.......TTTT.........#",
+            "#....TTTT.......TTTT.........#",
             "#............................#",
+            "#.PP.........BBBB.....PP.....#",
             "#............................#",
-            "#.PP...............PP........#",
-            "#............................#",
-            "#............................#",
+            "#..X.......................X..#",
             "##############################",
         },
 
@@ -189,16 +189,16 @@ public partial class RoomScene : Node2D
         {
             "######################",
             "#....................#",
+            "#...DDDDDDDDDDDDD....#",
+            "#....................#",
+            "#...GGGGGGGGGGG......#",
+            "#....................#",
+            "#....................#",
             "#.MMMMM....MMMMM.....#",
             "#....................#",
             "#.DDDDD....DDDDD.....#",
             "#.DDDDD....DDDDD.....#",
-            "#....................#",
-            "#....GGGGGGGGG.......#",
-            "#....................#",
-            "#.BBBBB....BBBBB.....#",
-            "#....................#",
-            "#.XXXXX....XXXXX.....#",
+            "#.BBBBB....XXXXX.....#",
             "#....................#",
             "######################",
         },
@@ -290,24 +290,25 @@ public partial class RoomScene : Node2D
         var bgTex = _bg3D?.GetTexture();
         if (bgTex != null && bgTex.GetWidth() > 1)
         {
-            // 3D orthographic viewport — draw at world-space room dimensions.
-            // SubViewport is 2× tile resolution; Camera2D 2× zoom = 1:1 on screen.
+            // 3D orthographic viewport — draw and stop. The 3D scene handles all geometry
+            // and lighting; 2D passes would paint over it with opaque flat art.
             DrawTextureRect(bgTex, new Rect2(0, 0, RoomWidthPx, RoomHeightPx), false);
-        }
-        else
-        {
-            // Procedural fallback (first frame before SubViewport renders)
-            for (int row = 0; row < _grid.Length; row++)
-                for (int col = 0; col < _grid[row].Length; col++)
-                    DrawFloorBase(col, row, _grid[row][col]);
+            return;
         }
 
-        // Pass 2: light halos bleed across adjacent tiles (always rendered)
+        // ── 2D fallback path (first frame before SubViewport renders) ─────────
+
+        // Pass 1: floor / wall base
+        for (int row = 0; row < _grid.Length; row++)
+            for (int col = 0; col < _grid[row].Length; col++)
+                DrawFloorBase(col, row, _grid[row][col]);
+
+        // Pass 2: light halos
         for (int row = 0; row < _grid.Length; row++)
             for (int col = 0; col < _grid[row].Length; col++)
                 DrawLightHalo(col, row, _grid[row][col]);
 
-        // Pass 3: prop details on top (always rendered — collision objects, animated elements)
+        // Pass 3: prop details
         for (int row = 0; row < _grid.Length; row++)
             for (int col = 0; col < _grid[row].Length; col++)
                 DrawProp(new Rect2(col * TileSize, row * TileSize, TileSize, TileSize),
