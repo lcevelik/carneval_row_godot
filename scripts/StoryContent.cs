@@ -1394,7 +1394,7 @@ public static class StoryContent
             Portrait = "narrator",
             Text = "Precinct Six. Three years since the armistice. You have been a constable's inspector for two of them — and in two years you have learned that the law is a tool, like any other, and tools reflect the hands that hold them. Tonight, a new case file lands on your desk. Three fae dead. No suspects. No leads. Just a pattern that someone very clever tried to obscure.",
             AutoNext = "inspector_opening_2",
-            SetFlags = new[] { "game_started", "inspector_path" }
+            SetFlags = new[] { "game_started", "inspector_path", "act1_complete", "visited_Apartment" }
         });
 
         Add(d, new DialogueNode
@@ -1471,7 +1471,8 @@ public static class StoryContent
             Text = "\"On record: I objected.\" He lowers his voice. \"A man named Orach came through. Republic-trained, spoke to the Sergeant privately for forty minutes. Two days later the files were closed. The Sergeant retired on a pension that doesn't quite add up.\" He meets your eyes. \"That is all I know. I would like to continue living.\"",
             JournalEntry = "Orach visited Precinct 6. Met privately with the Sergeant. Files closed 48 hours later. Sergeant retired on an unexplained pension. Orach is the name I'm looking for.",
             JournalEntryTitle = "Bottom's Confession",
-            SetFlags = new[] { "knows_crane_name", "bottom_gave_intel" }
+            SetFlags = new[] { "knows_crane_name", "bottom_gave_intel",
+                               "obj:Find Mabel Sulleypond at Tetterby Hotel — she was a witness before the files were closed" }
         });
 
         Add(d, new DialogueNode
@@ -1482,7 +1483,8 @@ public static class StoryContent
             RequireFlag = "inspector_quiet_exit",
             Text = "You straighten the file. Walk out without hurrying. If Bottom knows the suppressed statement has been seen, he has time to warn someone. Better to reach Mabel first — let her tell you what she witnessed before anyone tells her not to.",
             JournalEntry = "Left Precinct 6 without confronting Bottom. Going to Tetterby Hotel first — Mabel Sulleypond saw something. She must speak before anyone silences her.",
-            JournalEntryTitle = "Discretion"
+            JournalEntryTitle = "Discretion",
+            SetFlags = new[] { "obj:Find Mabel Sulleypond at Tetterby Hotel — reach her before anyone warns her off" }
         });
 
         // ── Smuggler Opening ───────────────────────────────────
@@ -1493,7 +1495,7 @@ public static class StoryContent
             Portrait = "narrator",
             Text = "The docks before dawn. The last refugees from the Tirnanoc passage should have been here an hour ago. They aren't. You have run this route seventeen times without incident. Tonight feels different. The water smells wrong and one of the Black Ravens who was supposed to meet you is dead in an alley off Chandler's Wharf.",
             AutoNext = "smuggler_opening_2",
-            SetFlags = new[] { "game_started", "smuggler_path" }
+            SetFlags = new[] { "game_started", "smuggler_path", "act1_complete", "visited_Apartment" }
         });
 
         Add(d, new DialogueNode
@@ -1583,7 +1585,7 @@ public static class StoryContent
             Portrait = "narrator",
             Text = "You came to The Burgue with forty-seven others on a crossing that took eleven days. Two of them did not arrive. The Burgue offered you a room in a tenement on Black Row, a work permit stamped with three conditions, and a constable who explained the rules for fae in the city without meeting your eyes once.",
             AutoNext = "faerie_opening_2",
-            SetFlags = new[] { "game_started", "faerie_path" }
+            SetFlags = new[] { "game_started", "faerie_path", "act1_complete", "visited_Apartment" }
         });
 
         Add(d, new DialogueNode
@@ -1637,7 +1639,7 @@ public static class StoryContent
             Portrait = "narrator",
             Text = "You fought in the Tirnanoc campaign. You saw what the Pact War cost on both sides — the fae who died defending their homeland, the humans who died taking it, the orders that made no tactical sense until you realised they weren't designed to win, just to displace. Three years later, you still wake at four in the morning with your hands already reaching for a weapon.",
             AutoNext = "soldier_opening_2",
-            SetFlags = new[] { "game_started", "soldier_path" }
+            SetFlags = new[] { "game_started", "soldier_path", "act1_complete", "visited_Apartment" }
         });
 
         Add(d, new DialogueNode
