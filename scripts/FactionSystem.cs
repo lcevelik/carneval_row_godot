@@ -54,6 +54,10 @@ public partial class FactionSystem : Node
         // Precinct interaction
         ["bottom_item_given"]      = new[] { (Faction.Constabulary, -5) },
 
+        // Investigation — cross-path convergence
+        ["philo_murders_discussed"] = new[] { (Faction.Constabulary, +5) },
+        ["philo_knows_crane"]       = new[] { (Faction.Constabulary, +10), (Faction.Community, +5) },
+
         // Combat — room clearing
         ["market_thugs_defeated"]       = new[] { (Faction.Community,     +8) },
         ["dock_ravens_defeated"]        = new[] { (Faction.Community,     +8), (Faction.BlackRavens, -8) },

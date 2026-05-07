@@ -181,7 +181,7 @@ public partial class SceneDirector : Node2D
 
         [RoomScene.RoomId.FinistereCrossing] = new NpcDef[]
         {
-            new("Philo Philostrate", "philo_intro",
+            new("Philo Philostrate", "philo_check",
                 CharacterSprite.Race.Human, CharacterSprite.Dir.Down,
                 new Color(0.72f, 0.55f, 0.40f), new Color(0.20f, 0.14f, 0.08f),
                 new Color(0.22f, 0.28f, 0.48f), new Color(0.14f, 0.18f, 0.30f),

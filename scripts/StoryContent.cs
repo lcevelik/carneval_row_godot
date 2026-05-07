@@ -1269,7 +1269,35 @@ public static class StoryContent
             Id = "philo_murders",
             Speaker = "Philo Philostrate",
             Portrait = "narrator",
-            Text = "He turns from the fountain. Something behind his expression shifts. \"Who told you I was working the killings?\" A pause. \"Don't answer. You found me by looking — that means you're either clever or desperate. Both groups are occasionally useful.\" He reaches into his coat. \"There's a pattern to the bodies. Someone is trying hard to make it look like fae ritual. I think they're wrong about what fae ritual looks like.\""
+            Text = "He turns from the fountain. Something behind his expression shifts. \"Who told you I was working the killings?\" A pause. \"Don't answer. You found me by looking — that means you're either clever or desperate. Both groups are occasionally useful.\" He reaches into his coat. \"There's a pattern to the bodies. Someone is trying hard to make it look like fae ritual. I think they're wrong about what fae ritual looks like.\"",
+            JournalEntry = "Philo Philostrate is investigating the Row killings independently. He believes the fae ritual staging is fabricated — the real killer understands fae culture well enough to fake it, which means they're educated. Possibly Pact-trained.",
+            JournalEntryTitle = "Philo's Theory",
+            SetFlags = new[] { "philo_murders_discussed" }
+        });
+
+        // If Inspector already has Bottom's intel about Orach/Crane, Philo can connect the dots
+        Add(d, new DialogueNode
+        {
+            Id = "philo_check",
+            RequireFlag = "knows_crane_name",
+            FallbackId = "philo_intro",
+            Speaker = "Philo Philostrate",
+            Portrait = "narrator",
+            Text = "He takes one look at you and straightens from the fountain. \"Inspector. I've been expecting someone to come to me eventually. What you know about the file closures — is Orach one of the names you found?\"",
+            AutoNext = "philo_orach_connection"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "philo_orach_connection",
+            Speaker = "Philo Philostrate",
+            Portrait = "narrator",
+            RequireFlag = "knows_crane_name",
+            Text = "\"Orach trained in Republic intelligence during the war. He has a gift for making problems disappear — investigations, witnesses, entire files. The three fae deaths on the Row? They follow a pattern I've seen before: pre-operational scouting. Someone is mapping ground for something larger.\" He pauses. \"There's a network under the city. He wants it. If he gets it, the bodies won't be three.\"",
+            JournalEntry = "Philo confirms Orach/Crane is Republic-trained, specialising in suppression. The killings are pre-operational scouting for access to the Underneath — a fae network Crane wants to control or destroy. Philo is heading for the Underneath junction tonight.",
+            JournalEntryTitle = "Philo and Orach",
+            SetFlags = new[] { "philo_knows_crane", "philo_murders_discussed",
+                               "obj:Find the Underneath — Crane is moving on the network tonight" }
         });
 
         Add(d, new DialogueNode
