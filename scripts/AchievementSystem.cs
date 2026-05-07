@@ -25,6 +25,9 @@ public partial class AchievementSystem : Node
         new("full_house",     "The Full Carnival",          "Meet all 6 canonical figures of the Row"),
         new("pillar",         "Pillar of the Community",    "Reach Trusted standing with a faction"),
         new("pack_rat",       "Well Equipped",              "Carry 3 cyphers simultaneously"),
+        new("the_clear",      "District Defender",          "Drive the darkness from one of The Burgue's districts"),
+        new("investigator",   "The Investigation",          "Follow the thread from Precinct 6 to its source"),
+        new("allied",         "Friends in Dark Places",     "Earn the trust of the Black Ravens"),
     };
 
     // ── Popup state ───────────────────────────────────────────────
@@ -105,6 +108,15 @@ public partial class AchievementSystem : Node
                                  fs.GetReputation(FactionSystem.Faction.Community)     >= 8));
 
         Check("pack_rat",       gs.Inventory.Count >= 3);
+
+        Check("the_clear",      gs.HasFlag("market_thugs_defeated")    ||
+                                gs.HasFlag("dock_ravens_defeated")      ||
+                                gs.HasFlag("vampire_beneath_defeated")  ||
+                                gs.HasFlag("marrok_blackrow_defeated")  ||
+                                gs.HasFlag("dreamsallow_finistere_defeated"));
+
+        Check("investigator",   gs.HasFlag("mabel_testimony_given"));
+        Check("allied",         gs.HasFlag("moonshadow_allied"));
     }
 
     private void Check(string id, bool condition)
