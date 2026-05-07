@@ -1711,6 +1711,42 @@ public static class StoryContent
             SetFlags = new[] { "torin_helped", "obj:Speak with Torin — share what you know about the pattern" }
         });
 
+        // ── Mabel testimony — Inspector investigation hook ────
+
+        Add(d, new DialogueNode
+        {
+            Id = "mabel_check",
+            RequireFlag = "bottom_gave_intel",
+            FallbackId = "mabel_intro",
+            Speaker = "Mabel Sulleypond",
+            Portrait = "narrator",
+            Text = "She clocks you before you reach the table. The drink in her hand goes still. \"Inspector,\" she says, very quietly. \"You've been to see Bottom. I can tell because you have the particular look of someone who has just discovered that a piece of paper they thought was lost was merely misfiled by someone who wanted it misfiled.\"",
+            AutoNext = "mabel_testimony_2"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "mabel_testimony_2",
+            Speaker = "Mabel Sulleypond",
+            Portrait = "narrator",
+            RequireFlag = "bottom_gave_intel",
+            Text = "\"I wrote that statement in good faith. I gave it to the Sergeant on duty.\" Her voice is careful, even. \"I saw a man meeting a Pact agent near the Underneath entrance on Wharf Seven — three days before the first body was found. Republic coat, still face, like he was thinking about something far away. I described him to the Sergeant. Two days later the Sergeant told me I must have been mistaken.\"",
+            AutoNext = "mabel_testimony_3"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "mabel_testimony_3",
+            Speaker = "Mabel Sulleypond",
+            Portrait = "narrator",
+            RequireFlag = "bottom_gave_intel",
+            Text = "She meets your eyes. \"He is not finished. Whatever he is planning — it ends at the Underneath. I am certain of it. That is where the access is. That is what he wants.\" She slides her glass aside. \"Go. And be careful. People who know what you now know have a way of becoming cases that are subsequently closed.\"",
+            JournalEntry = "Mabel witnessed Orach/Crane meeting a Pact agent near the Underneath entrance on Wharf Seven — three days before the first killing. Her statement was suppressed by the Sergeant. Crane's target is the Underneath network.",
+            JournalEntryTitle = "Mabel's Testimony",
+            SetFlags = new[] { "mabel_testimony_given",
+                               "obj:Find the Underneath — Crane is moving on the network. Go through Black Row." }
+        });
+
         // ── Moonshadow follow-up — alliance confirmed ─────────
 
         // Entry point: requires both contacted AND dock ravens cleared as proof of intent

@@ -167,7 +167,7 @@ public partial class SceneDirector : Node2D
                 new Color(0.78f, 0.62f, 0.85f), new Color(0.45f, 0.22f, 0.65f),
                 new Color(0.55f, 0.12f, 0.30f), new Color(0.35f, 0.08f, 0.18f),
                 new Vector2(14 * 32f, 7 * 32f), RequireFlag: "at_tetterby"),
-            new("Mabel Sulleypond", "mabel_intro",
+            new("Mabel Sulleypond", "mabel_check",
                 CharacterSprite.Race.Human, CharacterSprite.Dir.Left,
                 new Color(0.68f, 0.55f, 0.42f), new Color(0.35f, 0.25f, 0.15f),
                 new Color(0.40f, 0.32f, 0.22f), new Color(0.24f, 0.18f, 0.12f),
