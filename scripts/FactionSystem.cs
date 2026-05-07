@@ -53,6 +53,13 @@ public partial class FactionSystem : Node
 
         // Precinct interaction
         ["bottom_item_given"]      = new[] { (Faction.Constabulary, -5) },
+
+        // Combat — room clearing
+        ["market_thugs_defeated"]       = new[] { (Faction.Community,     +8) },
+        ["dock_ravens_defeated"]        = new[] { (Faction.Community,     +8), (Faction.BlackRavens, -8) },
+        ["vampire_beneath_defeated"]    = new[] { (Faction.Community,     +5) },
+        ["marrok_blackrow_defeated"]    = new[] { (Faction.Community,     +8) },
+        ["dreamsallow_finistere_defeated"] = new[] { (Faction.Constabulary, +5), (Faction.Community, +5) },
     };
 
     // ── Tier labels and colours ───────────────────────────────

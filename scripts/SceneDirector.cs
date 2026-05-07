@@ -200,7 +200,7 @@ public partial class SceneDirector : Node2D
                 new Color(0.75f, 0.58f, 0.42f), new Color(0.22f, 0.16f, 0.10f),
                 new Color(0.12f, 0.18f, 0.52f), new Color(0.08f, 0.10f, 0.28f),
                 new Vector2(8 * 32f, 5 * 32f), RequireFlag: "at_precinct6"),
-            new("Moonshadow Foxglove", "moonshadow_intro",
+            new("Moonshadow Foxglove", "moonshadow_check",
                 CharacterSprite.Race.Pix, CharacterSprite.Dir.Left,
                 new Color(0.50f, 0.42f, 0.62f), new Color(0.18f, 0.10f, 0.30f),
                 new Color(0.10f, 0.10f, 0.12f), new Color(0.06f, 0.06f, 0.08f),

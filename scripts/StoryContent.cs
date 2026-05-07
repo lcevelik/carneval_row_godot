@@ -1683,6 +1683,30 @@ public static class StoryContent
             SetFlags = new[] { "torin_helped", "obj:Speak with Torin — share what you know about the pattern" }
         });
 
+        // ── Moonshadow follow-up — alliance confirmed ─────────
+
+        // Entry point: requires both contacted AND dock ravens cleared as proof of intent
+        Add(d, new DialogueNode
+        {
+            Id = "moonshadow_check",
+            RequireFlag = "dock_ravens_defeated",
+            FallbackId = "moonshadow_intro",
+            Speaker = "Moonshadow Foxglove",
+            Portrait = "narrator",
+            Text = "She is waiting for you. Not in the same corner — she has moved, which means she is expecting you, which means someone told her. \"The docks,\" she says. \"That was you.\" It is not a question.",
+            AutoNext = "moonshadow_alliance_confirms"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "moonshadow_alliance_confirms",
+            Speaker = "Moonshadow Foxglove",
+            Portrait = "narrator",
+            RequireFlag = "dock_ravens_defeated",
+            Text = "\"The Ravens who ran those docks were a liability. Violence for its own sake. Bad for the network, bad for the people we protect.\" A pause. \"You did something we would have done ourselves eventually. That makes you useful, which makes you someone worth trusting.\" She extends a hand. \"Moonshadow Foxglove. And now you have an alliance.\"",
+            SetFlags = new[] { "moonshadow_allied", "obj:The Black Ravens are watching — use this carefully" }
+        });
+
         // ── Post-combat NPC reactions ─────────────────────────
 
         // Torin on CarnivalRow — after thugs are cleared
