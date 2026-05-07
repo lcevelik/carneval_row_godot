@@ -7,11 +7,37 @@ public partial class DialogueUI : Node
     private Panel _dialogueBox = null!;
     private Panel _portraitBox = null!;
     private Label _portraitLabel = null!;
+    private TextureRect _portraitImage = null!;
     private Label _speakerLabel = null!;
     private RichTextLabel _dialogueText = null!;
     private Label _advanceLabel = null!;
     private Panel _choicePanel = null!;
     private VBoxContainer _choiceList = null!;
+
+    private static readonly Dictionary<string, string> PortraitAsset = new()
+    {
+        ["mira"]        = "player_mira",
+        ["krill"]       = "npc_krill",
+        ["torin"]       = "npc_torin",
+        ["verity"]      = "npc_verity",
+        ["crane"]       = "npc_crane",
+        ["aofie"]       = "npc_aofie",
+        ["tourmaline"]  = "npc_tourmaline",
+        ["mabel"]       = "npc_mabel",
+        ["philo"]       = "npc_philo",
+        ["bottom"]      = "npc_bottom",
+    };
+
+    private static Texture2D? TryLoadPortrait(string assetName)
+    {
+        var absPath = ProjectSettings.GlobalizePath($"res://assets/generated/{assetName}.png");
+        try
+        {
+            var img = Image.LoadFromFile(absPath);
+            return img != null ? ImageTexture.CreateFromImage(img) : null;
+        }
+        catch { return null; }
+    }
 
     private string _fullText = "";
     private float _typeTimer;
@@ -42,6 +68,14 @@ public partial class DialogueUI : Node
         _advanceLabel = GetNode<Label>("DialogueBox/TextBox/AdvanceLabel");
         _choicePanel  = GetNode<Panel>("ChoicePanel");
         _choiceList   = GetNode<VBoxContainer>("ChoicePanel/ChoiceList");
+
+        // Portrait image overlay (added at runtime; sits above letter label)
+        _portraitImage = new TextureRect();
+        _portraitImage.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+        _portraitImage.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+        _portraitImage.AnchorRight = 1f; _portraitImage.AnchorBottom = 1f;
+        _portraitImage.Visible = false;
+        _portraitBox.AddChild(_portraitImage);
 
         _dialogueBox.Visible = false;
         _choicePanel.Visible = false;
@@ -156,7 +190,8 @@ public partial class DialogueUI : Node
         _dialogueText.Text = _fullText;
         _dialogueText.VisibleCharacters = 0;
 
-        if (Portraits.TryGetValue(portrait.ToLower(), out var p))
+        string portraitKey = portrait.ToLower();
+        if (Portraits.TryGetValue(portraitKey, out var p))
         {
             var style = new StyleBoxFlat();
             style.BgColor = p.bg;
@@ -165,6 +200,27 @@ public partial class DialogueUI : Node
             _portraitBox.AddThemeStyleboxOverride("panel", style);
             _portraitLabel.Text = p.symbol;
             _portraitLabel.AddThemeColorOverride("font_color", p.fg);
+        }
+
+        // Try to show generated portrait image
+        _portraitImage.Visible = false;
+        if (PortraitAsset.TryGetValue(portraitKey, out var assetName))
+        {
+            var tex = TryLoadPortrait(assetName);
+            if (tex != null)
+            {
+                _portraitImage.Texture = tex;
+                _portraitImage.Visible = true;
+                _portraitLabel.Visible = false;
+            }
+            else
+            {
+                _portraitLabel.Visible = true;
+            }
+        }
+        else
+        {
+            _portraitLabel.Visible = true;
         }
     }
 

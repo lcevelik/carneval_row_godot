@@ -237,13 +237,40 @@ public partial class RoomScene : Node2D
     public int RoomHeightPx { get; private set; }
     public string[] GetGrid() => _grid;
 
-    private RoomId   _id;
-    private string[] _grid = System.Array.Empty<string>();
-    private Color    _floorColor;
-    private Color    _wallColor;
-    private Color    _accentColor;
-    private float    _animTime;
-    private bool     _hasAnimatedTiles;
+    private static readonly Dictionary<RoomId, string> BgAsset = new()
+    {
+        [RoomId.Apartment]         = "room_apartment",
+        [RoomId.CarnivalRow]       = "room_market",
+        [RoomId.Docklands]         = "room_docks",
+        [RoomId.BlackRow]          = "room_blackrow",
+        [RoomId.Underneath]        = "room_underneath",
+        [RoomId.Apothecary]        = "room_apothecary",
+        [RoomId.TetterbyHotel]     = "room_tetterby",
+        [RoomId.FinistereCrossing] = "room_finistere",
+        [RoomId.Precinct6]         = "room_precinct6",
+    };
+
+    private RoomId      _id;
+    private string[]    _grid = System.Array.Empty<string>();
+    private Color       _floorColor;
+    private Color       _wallColor;
+    private Color       _accentColor;
+    private float       _animTime;
+    private bool        _hasAnimatedTiles;
+    private Texture2D?  _bgTexture;
+
+    private static Texture2D? TryLoadTexture(string assetName)
+    {
+        // GlobalizePath converts res:// → absolute path, bypassing Godot's import cache
+        var absPath = ProjectSettings.GlobalizePath($"res://assets/generated/{assetName}.png");
+        try
+        {
+            var img = Image.LoadFromFile(absPath);
+            if (img != null) return ImageTexture.CreateFromImage(img);
+        }
+        catch { }
+        return null;
+    }
 
     public void LoadRoom(RoomId id)
     {
@@ -260,6 +287,8 @@ public partial class RoomScene : Node2D
         foreach (var r in _grid)
             foreach (var c in r)
                 if (c == 'H' || c == 'O' || c == '~') { _hasAnimatedTiles = true; break; }
+
+        _bgTexture = BgAsset.TryGetValue(id, out var assetName) ? TryLoadTexture(assetName) : null;
 
         foreach (Node c in GetChildren()) c.QueueFree();
         BuildCollision();
@@ -278,17 +307,27 @@ public partial class RoomScene : Node2D
     {
         if (_grid.Length == 0) return;
 
-        // Pass 1: flat base + stone texture for every tile
-        for (int row = 0; row < _grid.Length; row++)
-            for (int col = 0; col < _grid[row].Length; col++)
-                DrawFloorBase(col, row, _grid[row][col]);
+        if (_bgTexture != null)
+        {
+            // Image background: stretch generated art to fill the room
+            DrawTextureRect(_bgTexture, new Rect2(0, 0, RoomWidthPx, RoomHeightPx), false);
+            // Dark overlay to keep text/UI readable and preserve atmosphere
+            DrawRect(new Rect2(0, 0, RoomWidthPx, RoomHeightPx), new Color(0f, 0f, 0f, 0.28f));
+        }
+        else
+        {
+            // Pass 1: flat base + stone texture for every tile (procedural fallback)
+            for (int row = 0; row < _grid.Length; row++)
+                for (int col = 0; col < _grid[row].Length; col++)
+                    DrawFloorBase(col, row, _grid[row][col]);
+        }
 
-        // Pass 2: light halos bleed across adjacent tiles
+        // Pass 2: light halos bleed across adjacent tiles (always rendered)
         for (int row = 0; row < _grid.Length; row++)
             for (int col = 0; col < _grid[row].Length; col++)
                 DrawLightHalo(col, row, _grid[row][col]);
 
-        // Pass 3: prop details on top
+        // Pass 3: prop details on top (always rendered — collision objects, animated elements)
         for (int row = 0; row < _grid.Length; row++)
             for (int col = 0; col < _grid[row].Length; col++)
                 DrawProp(new Rect2(col * TileSize, row * TileSize, TileSize, TileSize),
