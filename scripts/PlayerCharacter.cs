@@ -13,6 +13,7 @@ public partial class PlayerCharacter : CharacterBody2D
     public NpcCharacter? NearbyNpc { get; set; }
 
     private Vector2? _moveTarget;
+    private Label _attackPrompt = null!;
 
     public override void _Ready()
     {
@@ -57,6 +58,15 @@ public partial class PlayerCharacter : CharacterBody2D
         Camera.PositionSmoothingSpeed   = 6f;
         Camera.Zoom = new Vector2(2f, 2f);
         AddChild(Camera);
+
+        // Attack prompt label (world space, floats above player)
+        _attackPrompt = new Label();
+        _attackPrompt.Text = "⚔ [Q/Space] Attack";
+        _attackPrompt.AddThemeColorOverride("font_color", new Color(1f, 0.35f, 0.2f));
+        _attackPrompt.AddThemeFontSizeOverride("font_size", 9);
+        _attackPrompt.Position = new Vector2(-36f, -48f);
+        _attackPrompt.Visible = false;
+        AddChild(_attackPrompt);
     }
 
     public override void _PhysicsProcess(double delta)
@@ -106,6 +116,10 @@ public partial class PlayerCharacter : CharacterBody2D
         }
 
         MoveAndSlide();
+
+        // Show attack prompt when an enemy is within range
+        bool enemyNear = CombatManager.Instance?.NearestEnemy != null;
+        _attackPrompt.Visible = enemyNear && !DialogueLocked;
     }
 
     private void Move(Vector2 dir)
@@ -132,10 +146,19 @@ public partial class PlayerCharacter : CharacterBody2D
             return;
         }
 
-        // Mouse click (left OR right) — talk to nearby NPC, or move to world position
+        // Mouse click (left OR right) — attack / talk / move
         if (@event is InputEventMouseButton mb && mb.Pressed
             && (mb.ButtonIndex == MouseButton.Left || mb.ButtonIndex == MouseButton.Right))
         {
+            // Left-click attacks nearest enemy if one is in range
+            if (mb.ButtonIndex == MouseButton.Left
+                && CombatManager.Instance?.NearestEnemy != null)
+            {
+                CombatManager.Instance.TryAttack();
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+
             if (NearbyNpc != null && !string.IsNullOrEmpty(NearbyNpc.DialogueId))
             {
                 NearbyNpc.TriggerDialogue();

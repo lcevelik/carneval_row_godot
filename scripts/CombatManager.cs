@@ -18,6 +18,13 @@ public partial class CombatManager : Node
     private float _playerFlashTimer;
     private float _popupTimer;
     private int   _lastLevel = 1;
+    private float _attackCooldown;
+    private const float AttackCooldownTime = 0.45f;
+    private const float AttackRange = 90f;
+
+    // Exposed so PlayerCharacter can show the attack prompt
+    public EnemyCharacter? NearestEnemy { get; private set; }
+    public bool CanAttack => _attackCooldown <= 0f;
 
     // Attack registration (set by SceneDirector when room loads)
     public void Register(PlayerCharacter player, Node enemyContainer)
@@ -45,19 +52,36 @@ public partial class CombatManager : Node
         _popupLabel.Visible  = false;
         _combatFxLayer.AddChild(_popupLabel);
 
-        // Register Q as attack action
+        // Register Q and Space as attack actions
         if (!InputMap.HasAction("combat_attack"))
             InputMap.AddAction("combat_attack");
-        if (!InputMap.HasAction("combat_attack"))
-            return;
         var ev = new InputEventKey();
         ev.Keycode = Key.Q;
         InputMap.ActionAddEvent("combat_attack", ev);
+        var ev2 = new InputEventKey();
+        ev2.Keycode = Key.Space;
+        InputMap.ActionAddEvent("combat_attack", ev2);
     }
 
     public override void _Process(double delta)
     {
         float dt = (float)delta;
+
+        // Tick attack cooldown
+        if (_attackCooldown > 0f) _attackCooldown -= dt;
+
+        // Track nearest enemy for UI prompt and left-click attack
+        NearestEnemy = null;
+        if (_player != null && IsInstanceValid(_player) && _enemyContainer != null && IsInstanceValid(_enemyContainer))
+        {
+            float bestDist = AttackRange;
+            foreach (var child in _enemyContainer.GetChildren())
+            {
+                if (child is not EnemyCharacter e) continue;
+                float d = _player.GlobalPosition.DistanceTo(e.GlobalPosition);
+                if (d < bestDist) { bestDist = d; NearestEnemy = e; }
+            }
+        }
 
         // Check level-up
         var stats = GameState.Instance.Stats;
@@ -106,34 +130,26 @@ public partial class CombatManager : Node
         if (!ev.IsActionPressed("combat_attack")) return;
         if (_player == null || !IsInstanceValid(_player)) return;
         if (DialogueEngine.Instance.IsActive) return;
+        if (_attackCooldown > 0f) return;
 
         TryAttackNearestEnemy();
     }
 
     private void TryAttackNearestEnemy()
     {
-        if (_enemyContainer == null || !IsInstanceValid(_enemyContainer)) return;
-
-        EnemyCharacter? nearest = null;
-        float bestDist = 80f; // attack range in pixels
-
-        foreach (var child in _enemyContainer.GetChildren())
-        {
-            if (child is not EnemyCharacter e) continue;
-            float d = _player!.GlobalPosition.DistanceTo(e.GlobalPosition);
-            if (d < bestDist) { bestDist = d; nearest = e; }
-        }
-
-        if (nearest == null) return;
+        if (_attackCooldown > 0f) return;
+        if (NearestEnemy == null || !IsInstanceValid(NearestEnemy)) return;
 
         var stats = GameState.Instance.Stats;
         int baseDmg = 3 + stats.Level;
-        // Speed bonus: every 5 points of Speed above 10 adds 1 damage
         int speedBonus = Mathf.Max(0, (stats.SpeedCurrent - 10) / 5);
-        nearest.TakeDamage(baseDmg + speedBonus);
+        NearestEnemy.TakeDamage(baseDmg + speedBonus);
         ShowPopup($"-{baseDmg + speedBonus}", 0.7f);
         AudioManager.Instance?.PlaySfx(AudioManager.SfxType.Hit);
+        _attackCooldown = AttackCooldownTime;
     }
+
+    public void TryAttack() => TryAttackNearestEnemy();
 
     // ── Callbacks from enemies ────────────────────────────────
 
