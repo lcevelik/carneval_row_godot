@@ -53,4 +53,6 @@ Main (Node2D) [SceneDirector]
 - [x] Room decoration pass — 7 new tiles (H hearth, O brazier, M map board, X chest, A anchor, G railing, r rug, v rubble, q dock edge); all 5 rooms redesigned with story-relevant props; row widths validated to pixel-perfect 24/26/28
 - [x] Minimap or location indicator — MiniMapUI.cs: live top-right overlay, 3px tiles, blinking player dot, gold exit markers, cyan/grey NPC dots, room label
 - [x] Art style overhaul — dark blue-gray palette (reference-accurate); 3-pass rendering (floor base+cobblestone, light halos, props); large amber gas-lamp glow pools; brick mortar wall texture; iridescent animated Pix wings (WingShimmer cycling cyan→violet→magenta); AtmosphereUI.cs coal-smoke fog wisps + vignette on CanvasLayer 5
+- [x] Rain weather overlay — RainUI.cs on CanvasLayer 6: 220 angled drop structs + 24 puddle splashes; Active/Intensity props; enabled for CarnivalRow and Docklands rooms
+- [x] NPC "!" proximity indicator — bobbing amber diamond with exclamation mark above story NPCs; hides on player approach (interact label shows instead), restores on exit; driven by _indicatorTime in _Process
 - [ ] Gemini image generation — gen_assets.py ready; Imagen 4.0 room backgrounds + character sprites; blocked on API quota; retry when limits reset

@@ -19,8 +19,13 @@ public partial class SceneDirector : Node2D
     private MiniMapUI       _miniMap       = null!;
     private Button          _newGameBtn    = null!;
     private Label           _saveIndicator = null!;
+    private RainUI          _rain          = null!;
     private bool            _fading;
     private bool            _newGameConfirm;
+
+    // Outdoor rooms that get rain
+    private static readonly HashSet<RoomScene.RoomId> OutdoorRooms = new()
+        { RoomScene.RoomId.CarnivalRow, RoomScene.RoomId.Docklands };
 
     private RoomScene.RoomId _currentRoom = RoomScene.RoomId.Apartment;
 
@@ -234,7 +239,7 @@ public partial class SceneDirector : Node2D
         _fadeOverlay.MouseFilter = Control.MouseFilterEnum.Ignore;
         fadeLayer.AddChild(_fadeOverlay);
 
-        // Atmospheric overlay: vignette + coal-smoke fog
+        // Atmospheric overlay: vignette + coal-smoke fog (layer 5)
         var atmosLayer = new CanvasLayer();
         atmosLayer.Layer = 5;
         atmosLayer.Name  = "AtmosphereLayer";
@@ -242,6 +247,15 @@ public partial class SceneDirector : Node2D
         var atmos = new AtmosphereUI();
         atmos.Name = "Atmosphere";
         atmosLayer.AddChild(atmos);
+
+        // Rain overlay for outdoor rooms (layer 6, above fog)
+        var rainLayer = new CanvasLayer();
+        rainLayer.Layer = 6;
+        rainLayer.Name  = "RainLayer";
+        AddChild(rainLayer);
+        _rain = new RainUI();
+        _rain.Name = "Rain";
+        rainLayer.AddChild(_rain);
 
         // Minimap — live top-right overlay (GameUI node has DialogueUI script, use Node base)
         _miniMap = new MiniMapUI();
@@ -326,6 +340,14 @@ public partial class SceneDirector : Node2D
         _miniMap.SetRoom(_room.GetGrid(),
                          RoomDisplayName.TryGetValue(id, out var rn) ? rn : "",
                          _player, _npcs, _exits);
+
+        // Rain — outdoor rooms only; cross-fade via intensity
+        if (_rain != null)
+        {
+            bool outdoor = OutdoorRooms.Contains(id);
+            _rain.Active    = outdoor;
+            _rain.Intensity = outdoor ? 1.0f : 0f;
+        }
 
         string seenFlag = $"visited_{id}";
         if (!GameState.Instance.HasFlag(seenFlag) && EntryDialogue.TryGetValue(id, out var dlgId))

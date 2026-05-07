@@ -29,12 +29,36 @@ public partial class NpcCharacter : Node2D
     private float   _wanderTimer;
     private static readonly System.Random _wRng = new();
 
+    // ── Indicator state ───────────────────────────────────
+    private float _indicatorTime;
+    private bool  _showIndicator;  // "!" visible when true
+
     public override void _Draw()
     {
         if (_talking)
         {
             DrawCircle(new Vector2(0f, -20f), 24f, new Color(1f, 0.88f, 0.35f, 0.18f));
             DrawArc(new Vector2(0f, -20f), 24f, 0f, Mathf.Tau, 32, new Color(1f, 0.88f, 0.35f, 0.70f), 2.5f);
+        }
+
+        if (_showIndicator && !_talking && !string.IsNullOrEmpty(DialogueId))
+        {
+            float bobY  = -68f + Mathf.Sin(_indicatorTime * 3.0f) * 4f;
+            var bgColor = new Color(0.10f, 0.06f, 0.02f, 0.80f);
+            var diColor = new Color(1.0f,  0.85f, 0.20f, 0.92f);
+
+            // Diamond background
+            DrawPolygon(new Vector2[] {
+                new Vector2(0f,   bobY - 9f),
+                new Vector2(8f,   bobY),
+                new Vector2(0f,   bobY + 9f),
+                new Vector2(-8f,  bobY),
+            }, new Color[] { bgColor, bgColor, bgColor, bgColor });
+
+            // "!" stem
+            DrawRect(new Rect2(-1.5f, bobY - 5.5f, 3f, 6.5f), diColor);
+            // "!" dot
+            DrawCircle(new Vector2(0f, bobY + 3f), 1.6f, diColor);
         }
     }
 
@@ -52,8 +76,9 @@ public partial class NpcCharacter : Node2D
 
         DialogueEngine.Instance.DialogueEnded += OnGlobalDialogueEnded;
 
-        _homePos     = Position;
-        _wanderTimer = (float)(_wRng.NextDouble() * 2.0 + 0.3); // stagger initial moves
+        _homePos      = Position;
+        _wanderTimer  = (float)(_wRng.NextDouble() * 2.0 + 0.3); // stagger initial moves
+        _showIndicator = !string.IsNullOrEmpty(DialogueId);
 
         // Name label (floats above character)
         var nameLabel = new Label();
@@ -115,6 +140,12 @@ public partial class NpcCharacter : Node2D
     {
         if (WanderEnabled && !DialogueEngine.Instance.IsActive)
             UpdateWander((float)delta);
+
+        if (_showIndicator && !string.IsNullOrEmpty(DialogueId))
+        {
+            _indicatorTime += (float)delta;
+            if (IsInsideTree()) QueueRedraw();
+        }
     }
 
     private void UpdateWander(float dt)
@@ -161,6 +192,8 @@ public partial class NpcCharacter : Node2D
         {
             p.NearbyNpc = this;
             _interactLabel.Visible = !string.IsNullOrEmpty(DialogueId);
+            _showIndicator = false;
+            if (IsInsideTree()) QueueRedraw();
         }
     }
 
@@ -170,6 +203,8 @@ public partial class NpcCharacter : Node2D
         {
             p.NearbyNpc = null;
             _interactLabel.Visible = false;
+            _showIndicator = !string.IsNullOrEmpty(DialogueId);
+            if (IsInsideTree()) QueueRedraw();
         }
     }
 
