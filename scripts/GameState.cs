@@ -36,4 +36,11 @@ public partial class GameState : Node
     }
 
     public IReadOnlyList<(string Title, string Body)> GetJournal() => _journal;
+
+    public void Reset()
+    {
+        _flags.Clear();
+        _journal.Clear();
+        CurrentLocation = "mira_apartment";
+    }
 }

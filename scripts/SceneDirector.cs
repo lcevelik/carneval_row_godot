@@ -173,7 +173,11 @@ public partial class SceneDirector : Node2D
     // ── Arrival flags ─────────────────────────────────────────
     private static readonly Dictionary<RoomScene.RoomId, string> EntryDialogue = new()
     {
-        [RoomScene.RoomId.Apartment] = "apt_narration",
+        [RoomScene.RoomId.Apartment]   = "apt_narration",
+        [RoomScene.RoomId.CarnivalRow] = "market_arrive",
+        [RoomScene.RoomId.Docklands]   = "dock_arrive",
+        [RoomScene.RoomId.BlackRow]    = "blackrow_arrive",
+        [RoomScene.RoomId.Underneath]  = "underneath_enter",
     };
 
     private static readonly Dictionary<RoomScene.RoomId, string> ArrivalFlag = new()
@@ -384,6 +388,15 @@ public partial class SceneDirector : Node2D
     private void OnDialogueEnded()
     {
         _player.DialogueLocked = false;
+
+        // Credits finished → reset all state and restart from the beginning
+        if (GameState.Instance.HasFlag("game_complete"))
+        {
+            GameState.Instance.Reset();
+            CallDeferred(MethodName.DeferredFadeToRoom, (int)RoomScene.RoomId.Apartment);
+            return;
+        }
+
         PlaceNpcs(_currentRoom);
         PlaceExits(_currentRoom); // re-check flag-gated exits after dialogue
     }
