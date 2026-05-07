@@ -21,12 +21,12 @@ public partial class CharacterSprite : Node2D
     {
         if (_moving == v) return;
         _moving = v;
-        if (!v) { _walk = 0f; QueueRedraw(); }
+        if (!v) { _walk = 0f; if (IsInsideTree()) QueueRedraw(); }
     }
 
     public override void _Process(double delta)
     {
-        if (!_moving) return;
+        if (!_moving || !IsInsideTree()) return;
         _walk += (float)delta * 8f;
         QueueRedraw();
     }

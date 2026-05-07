@@ -62,7 +62,7 @@ public partial class ExitZone : Node2D
 
     public override void _Process(double delta)
     {
-        if (_playerInside)
+        if (_playerInside && IsInsideTree())
             QueueRedraw(); // keep shimmer animating
     }
 

@@ -32,7 +32,7 @@ public partial class MiniMapUI : Node2D
         if (IsInsideTree()) QueueRedraw();
     }
 
-    public override void _Process(double delta) => QueueRedraw();
+    public override void _Process(double delta) { if (IsInsideTree()) QueueRedraw(); }
 
     // ── Drawing ───────────────────────────────────────────────
     public override void _Draw()

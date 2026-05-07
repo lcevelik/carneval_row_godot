@@ -340,6 +340,7 @@ public partial class SceneDirector : Node2D
                 pos += new Vector2(_rng.Next(-3, 4) * 32f, _rng.Next(-3, 4) * 32f);
             npc.Position = pos;
 
+            npc.WanderEnabled = def.Roam;
             if (!string.IsNullOrEmpty(def.DialogueId))
                 npc.DialogueRequested += StartAndLock;
             _npcs.AddChild(npc);

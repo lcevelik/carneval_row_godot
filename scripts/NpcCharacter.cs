@@ -12,11 +12,22 @@ public partial class NpcCharacter : Node2D
     public Color ClothColor = new Color(0.30f, 0.30f, 0.40f);
     public Color LegColor   = new Color(0.18f, 0.18f, 0.25f);
 
+    // Set to true for ambient (non-story) NPCs so they wander their spawn area.
+    public bool WanderEnabled = false;
+
     [Signal] public delegate void DialogueRequestedEventHandler(string nodeId);
 
     private Label _interactLabel = null!;
     private CharacterSprite _sprite = null!;
     private bool _talking;
+
+    // ── Wander state ──────────────────────────────────────
+    private const float WanderRadius = 80f;
+    private const float WanderSpeed  = 22f;
+    private Vector2 _homePos;
+    private Vector2 _wanderVel;
+    private float   _wanderTimer;
+    private static readonly System.Random _wRng = new();
 
     public override void _Draw()
     {
@@ -39,7 +50,10 @@ public partial class NpcCharacter : Node2D
         _sprite.LegColor   = LegColor;
         AddChild(_sprite);
 
-        DialogueEngine.Instance.DialogueEnded += () => { _talking = false; QueueRedraw(); };
+        DialogueEngine.Instance.DialogueEnded += OnGlobalDialogueEnded;
+
+        _homePos     = Position;
+        _wanderTimer = (float)(_wRng.NextDouble() * 2.0 + 0.3); // stagger initial moves
 
         // Name label (floats above character)
         var nameLabel = new Label();
@@ -84,6 +98,61 @@ public partial class NpcCharacter : Node2D
         bodyCol.Position = new Vector2(0f, -12f);
         body.AddChild(bodyCol);
         AddChild(body);
+    }
+
+    private void OnGlobalDialogueEnded()
+    {
+        _talking = false;
+        if (IsInsideTree()) QueueRedraw();
+    }
+
+    public override void _ExitTree()
+    {
+        DialogueEngine.Instance.DialogueEnded -= OnGlobalDialogueEnded;
+    }
+
+    public override void _Process(double delta)
+    {
+        if (WanderEnabled && !DialogueEngine.Instance.IsActive)
+            UpdateWander((float)delta);
+    }
+
+    private void UpdateWander(float dt)
+    {
+        _wanderTimer -= dt;
+        if (_wanderTimer <= 0f)
+        {
+            if (_wRng.NextDouble() < 0.60)
+            {
+                float angle = (float)(_wRng.NextDouble() * Mathf.Tau);
+                _wanderVel   = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * WanderSpeed;
+                _wanderTimer = (float)(_wRng.NextDouble() * 1.5 + 1.0);
+            }
+            else
+            {
+                _wanderVel   = Vector2.Zero;
+                _wanderTimer = (float)(_wRng.NextDouble() * 1.5 + 0.5);
+            }
+        }
+
+        if (_wanderVel == Vector2.Zero)
+        {
+            _sprite.SetMoving(false);
+            return;
+        }
+
+        // Redirect toward home when straying too far
+        if ((Position - _homePos).Length() > WanderRadius)
+            _wanderVel = (_homePos - Position).Normalized() * WanderSpeed;
+
+        Position += _wanderVel * dt;
+        _sprite.SetMoving(true);
+
+        // Face direction of travel
+        if (Mathf.Abs(_wanderVel.X) > Mathf.Abs(_wanderVel.Y))
+            _sprite.Facing = _wanderVel.X > 0f ? CharacterSprite.Dir.Right : CharacterSprite.Dir.Left;
+        else
+            _sprite.Facing = _wanderVel.Y > 0f ? CharacterSprite.Dir.Down : CharacterSprite.Dir.Up;
     }
 
     private void OnBodyEntered(Node2D body)

@@ -41,6 +41,7 @@ Main (Node2D) [SceneDirector]
 | Underneath | "underneath_enter" (auto, once) | Verity (at_underneath), Crane (at_underneath) |
 
 ## Possible Next Improvements
+- [x] NPC wandering — ambient NPCs drift in 80px radius around spawn; timer-based dir changes, face direction of travel, pause during dialogue
 - [x] Exit zone objects — ExitZone.cs: animated archway portal, Area2D detect, flag-gated per room
 - [x] Fade transition between rooms — black ColorRect on CanvasLayer 99, 0.25s out / 0.4s in via Tween
 - [x] Player walk animation direction sprites — front/back/side profiles per race, arm swing, leg alternation
