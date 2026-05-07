@@ -15,6 +15,7 @@ public partial class GameState : Node
     public string CurrentObjective { get; set; } = "";
     public PlayerStats Stats { get; set; } = new();
     public List<CypherItem> Inventory { get; set; } = new();
+    public int KillCount { get; set; } = 0;
 
     public static GameState Instance { get; private set; } = null!;
 
@@ -56,6 +57,7 @@ public partial class GameState : Node
         CurrentObjective = "";
         Stats = new();
         Inventory.Clear();
+        KillCount = 0;
     }
 
     public bool TryAddItem(CypherItem item)

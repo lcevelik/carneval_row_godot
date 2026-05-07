@@ -494,6 +494,7 @@ public partial class InventoryUI : Node2D
 
         items.RemoveAt(index);
         _hoverSlot = -1;
+        GameState.Instance.SetFlag("item_used");
         CombatManager.Instance?.ShowItemUsePopup(item.Name);
         AudioManager.Instance?.PlaySfx(AudioManager.SfxType.ItemUse);
         QueueRedraw();

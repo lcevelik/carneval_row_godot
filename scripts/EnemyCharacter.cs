@@ -275,6 +275,14 @@ public partial class EnemyCharacter : CharacterBody2D
             };
             GameState.Instance.Stats.AddXP(xp);
             CombatManager.Instance?.OnEnemyDied(xp);
+
+            // Achievement tracking flags
+            var gs = GameState.Instance;
+            gs.SetFlag("first_enemy_killed");
+            if (Type == EnemyType.Vampire)  gs.SetFlag("vampire_killed");
+            gs.KillCount++;
+            if (gs.KillCount >= 10) gs.SetFlag("kills_10");
+
             QueueFree();
         }
     }

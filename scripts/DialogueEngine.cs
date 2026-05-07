@@ -65,12 +65,13 @@ public partial class DialogueEngine : Node
         if (!string.IsNullOrEmpty(choice.RequireSkill))
         {
             bool hasSkill = GameState.Instance.Stats.HasSkill(choice.RequireSkill);
+            bool passed   = true;
             if (!hasSkill && !string.IsNullOrEmpty(choice.FailNextId))
             {
                 // Untrained: 60% fail chance
-                if (GD.Randf() < 0.60f)
-                    nextId = choice.FailNextId;
+                if (GD.Randf() < 0.60f) { nextId = choice.FailNextId; passed = false; }
             }
+            if (passed) GameState.Instance.SetFlag("skill_check_passed");
         }
 
         ShowNode(nextId);

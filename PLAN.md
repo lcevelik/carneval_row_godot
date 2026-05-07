@@ -214,4 +214,12 @@ New node chains: `inspector_opening`, `smuggler_opening`, etc.
 - [x] Faction reputation system (Constabulary / Black Ravens / Community) ✓ DONE
   - FactionSystem.cs autoload, FlagMap reacts to story flags, tier colors
   - StatsHUD shows C/R/F colored dots; save/load via SceneDirector
-- [ ] Steam achievements via GameState flags
+- [x] Achievement system via GameState flags ✓ DONE
+  - AchievementSystem.cs autoload singleton, 14 achievements, popup notification (amber border, top-right)
+  - Tracks: first_steps, full_tour, inspector/contraband paths, first_blood, vampire_slayer, veteran (10 kills)
+  - Tracks: well_supplied (item used), silver_tongue (skill check), rising_power (lv5), storyteller (ending)
+  - Tracks: full_house (met all 6 NPCs), pillar (faction rep≥8), pack_rat (3 cyphers)
+  - Kill counter in GameState.KillCount; flags: first_enemy_killed, vampire_killed, kills_10
+  - NPC "talked" flags on intro nodes: philo_talked, aofie_talked, mabel_talked, tourmaline_talked, bottom_talked, foxglove_talked
+  - Skill check passes set skill_check_passed; item use sets item_used
+  - Popup: 3.8s display, 0.8s fade-out, queued for back-to-back unlocks

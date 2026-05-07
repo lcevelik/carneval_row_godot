@@ -30,6 +30,7 @@ public partial class SceneDirector : Node2D
     private CanvasLayer           _statsHudLayer    = null!;
     private bool            _fading;
     private bool            _newGameConfirm;
+    private bool            _screenshotTaken;
 
     // Outdoor rooms that get rain
     private static readonly HashSet<RoomScene.RoomId> OutdoorRooms = new()
@@ -435,6 +436,11 @@ public partial class SceneDirector : Node2D
         statsHud.Name = "StatsHUDNode";
         _statsHudLayer.AddChild(statsHud);
 
+        // Achievement system (CanvasLayer 150)
+        var achSystem = new AchievementSystem();
+        achSystem.Name = "AchievementSystem";
+        AddChild(achSystem);
+
         // Start behind a black overlay; show main menu on top of it
         _fadeOverlay.Modulate = new Color(1f, 1f, 1f, 1f);
 
@@ -442,6 +448,18 @@ public partial class SceneDirector : Node2D
         GetNode<Node2D>("World").Visible = false;
         _player.SetProcess(false);
         _player.SetPhysicsProcess(false);
+
+        // Debug auto-start: skip menu when trigger file exists
+        if (System.IO.File.Exists("/tmp/godot_autostart"))
+        {
+            System.IO.File.Delete("/tmp/godot_autostart");
+            GameState.Instance.Stats = PlayerStats.Create("Human", "Inspector");
+            ShowWorld();
+            var fadeIn = CreateTween();
+            fadeIn.TweenProperty(_fadeOverlay, "modulate:a", 0f, 0.5f);
+            GetTree().CreateTimer(1.0).Timeout += () => FadeToRoom(RoomScene.RoomId.CarnivalRow);
+            return;
+        }
 
         // Main menu (CanvasLayer 200)
         _mainMenuLayer = new CanvasLayer();
@@ -580,6 +598,18 @@ public partial class SceneDirector : Node2D
     {
         _currentRoom = id;
         _room.LoadRoom(id);
+
+        // Auto-screenshot first room load for visual verification
+        if (!_screenshotTaken)
+        {
+            _screenshotTaken = true;
+            GetTree().CreateTimer(8.0).Timeout += () =>
+            {
+                var img = GetViewport().GetTexture().GetImage();
+                img.SavePng("/tmp/godot_room.png");
+                GD.Print("[DEBUG] Screenshot saved to /tmp/godot_room.png");
+            };
+        }
 
         _player.Camera.LimitLeft   = 0;
         _player.Camera.LimitTop    = 0;

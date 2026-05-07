@@ -1120,6 +1120,7 @@ public static class StoryContent
             Id = "aofie_intro",
             Speaker = "Aofie Tsigani",
             Portrait = "narrator",
+            SetFlags = new[] { "aofie_talked" },
             Text = "\"I see it in your hands. You have been holding something that is not yours to carry alone.\" She does not look up from the copper bowl she stirs. \"Most people come to me for physick. Some come for other things. What do you need, traveller?\"",
             Choices = new List<DialogueChoice>
             {
@@ -1170,6 +1171,7 @@ public static class StoryContent
             Id = "tourmaline_intro",
             Speaker = "Tourmaline Larou",
             Portrait = "narrator",
+            SetFlags = new[] { "tourmaline_talked" },
             Text = "She is sitting on the edge of the stage, feet dangling, scribbling in a notebook. Pix iridescence catches what little light there is. She looks up without surprise. \"You have that look,\" she says, \"of someone who needs somewhere to be that isn't anywhere official.\"",
             Choices = new List<DialogueChoice>
             {
@@ -1211,6 +1213,7 @@ public static class StoryContent
             Id = "mabel_intro",
             Speaker = "Mabel Sulleypond",
             Portrait = "narrator",
+            SetFlags = new[] { "mabel_talked" },
             Text = "She is nursing a drink and watching the room with the calm attention of someone cataloguing exits. She glances at you. \"Sit down before someone notices you hovering. In this city, the thing that looks most innocent is the one counting the doors.\"",
             Choices = new List<DialogueChoice>
             {
@@ -1251,6 +1254,7 @@ public static class StoryContent
             Id = "philo_intro",
             Speaker = "Philo Philostrate",
             Portrait = "narrator",
+            SetFlags = new[] { "philo_talked" },
             Text = "He is standing at the fountain's edge, staring at the water as if it owes him something. He does not look like a constable — too tired, too careful. When he notices you, he makes the assessment quickly and files it. \"You're not from the Crossing. What brings you up here?\"",
             Choices = new List<DialogueChoice>
             {
@@ -1291,6 +1295,7 @@ public static class StoryContent
             Id = "bottom_intro",
             Speaker = "Officer Bottom",
             Portrait = "narrator",
+            SetFlags = new[] { "bottom_talked" },
             Text = "He is the kind of man who has made an art of looking busy while doing nothing. He clocks you from across the booking desk and produces a practiced expression of bureaucratic welcome. \"Official business? Come to the desk. Unofficial?\" He drops his voice. \"That costs more.\"",
             Choices = new List<DialogueChoice>
             {
@@ -1341,6 +1346,7 @@ public static class StoryContent
             Id = "moonshadow_intro",
             Speaker = "Moonshadow Foxglove",
             Portrait = "narrator",
+            SetFlags = new[] { "foxglove_talked" },
             Text = "She is leaning against the far wall in the way that only people who have made a study of walls can manage — every exit visible, every approach covered. Her wings are folded tight. When you approach, she does not move. \"I know why you're here,\" she says. \"I know most things that happen in Precinct Six before they happen. The question is whether you are here to cause problems or solve them.\"",
             Choices = new List<DialogueChoice>
             {
