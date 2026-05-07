@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 /// Builds a walkable tile room from a char-grid definition.
 /// Tile size = 32 px. Origin = top-left corner.
+/// Three-pass rendering: (1) floor base + texture, (2) light halos, (3) props.
 public partial class RoomScene : Node2D
 {
     public const int TileSize = 32;
@@ -23,8 +24,6 @@ public partial class RoomScene : Node2D
 
     private static readonly Dictionary<RoomId, string[]> Grids = new()
     {
-        // ── APARTMENT  24×17 ─────────────────────────────────
-        // Cartographer's home: books, maps, warm hearth, scholar's clutter
         [RoomId.Apartment] = new[]
         {
             "########################",
@@ -46,8 +45,6 @@ public partial class RoomScene : Node2D
             "########################",
         },
 
-        // ── CARNIVAL ROW  28×16 ──────────────────────────────
-        // Night market: stall rows, lamp posts, central fountain, alley exits
         [RoomId.CarnivalRow] = new[]
         {
             "############################",
@@ -68,8 +65,6 @@ public partial class RoomScene : Node2D
             "############################",
         },
 
-        // ── DOCKLANDS  26×16 ─────────────────────────────────
-        // Industrial waterfront: heavy crates, anchors, railing, river below
         [RoomId.Docklands] = new[]
         {
             "##########################",
@@ -80,8 +75,8 @@ public partial class RoomScene : Node2D
             "#........................#",
             "#........................#",
             "#........................#",
-            "qqqqqqqqqqqqqqqqqqqqqqqqqq",  // dock edge (visual only, non-blocking)
-            "~~~~~~~~~~~~~~~~~~~~~~~~~~",  // river
+            "qqqqqqqqqqqqqqqqqqqqqqqqqq",
+            "~~~~~~~~~~~~~~~~~~~~~~~~~~",
             "~~~~~~~~~~~~~~~~~~~~~~~~~~",
             "#........................#",
             "#..CC.....P......CC......#",
@@ -90,8 +85,6 @@ public partial class RoomScene : Node2D
             "##########################",
         },
 
-        // ── BLACK ROW  24×16 ─────────────────────────────────
-        // Rundown tenements: crumbling pillars, scattered debris, worn paths
         [RoomId.BlackRow] = new[]
         {
             "########################",
@@ -112,8 +105,6 @@ public partial class RoomScene : Node2D
             "########################",
         },
 
-        // ── UNDERNEATH  24×16 ────────────────────────────────
-        // Ancient tunnel network: stone chambers, glowing braziers, hidden cache
         [RoomId.Underneath] = new[]
         {
             "########################",
@@ -144,28 +135,28 @@ public partial class RoomScene : Node2D
         [RoomId.Underneath]  = new Vector2(4 * TileSize + TileSize / 2f,  9 * TileSize),
     };
 
-    // ── Room-specific colours ─────────────────────────────────
+    // ── Darker, reference-accurate palettes ───────────────────
+    // floor = dark cobblestone base, wall = near-black brick, accent = glow/decoration colour
     private static readonly Dictionary<RoomId, (Color floor, Color wall, Color accent)> Palette = new()
     {
-        [RoomId.Apartment]   = (new Color(0.28f, 0.20f, 0.14f), new Color(0.18f, 0.12f, 0.08f), new Color(0.55f, 0.38f, 0.20f)),
-        [RoomId.CarnivalRow] = (new Color(0.12f, 0.10f, 0.18f), new Color(0.08f, 0.06f, 0.12f), new Color(0.60f, 0.42f, 0.10f)),
-        [RoomId.Docklands]   = (new Color(0.20f, 0.22f, 0.24f), new Color(0.12f, 0.13f, 0.15f), new Color(0.32f, 0.36f, 0.44f)),
-        [RoomId.BlackRow]    = (new Color(0.14f, 0.12f, 0.16f), new Color(0.08f, 0.07f, 0.10f), new Color(0.28f, 0.20f, 0.30f)),
-        [RoomId.Underneath]  = (new Color(0.07f, 0.08f, 0.12f), new Color(0.03f, 0.03f, 0.06f), new Color(0.55f, 0.38f, 0.08f)),
+        [RoomId.Apartment]   = (new Color(0.09f, 0.07f, 0.05f), new Color(0.05f, 0.04f, 0.03f), new Color(0.75f, 0.50f, 0.22f)),
+        [RoomId.CarnivalRow] = (new Color(0.06f, 0.07f, 0.11f), new Color(0.03f, 0.04f, 0.07f), new Color(0.78f, 0.52f, 0.18f)),
+        [RoomId.Docklands]   = (new Color(0.07f, 0.09f, 0.11f), new Color(0.04f, 0.05f, 0.07f), new Color(0.28f, 0.35f, 0.48f)),
+        [RoomId.BlackRow]    = (new Color(0.05f, 0.04f, 0.07f), new Color(0.03f, 0.02f, 0.04f), new Color(0.22f, 0.16f, 0.28f)),
+        [RoomId.Underneath]  = (new Color(0.03f, 0.04f, 0.06f), new Color(0.02f, 0.02f, 0.03f), new Color(0.60f, 0.38f, 0.08f)),
     };
 
-    // ── Public state read by SceneDirector ────────────────────
     public int RoomWidthPx  { get; private set; }
     public int RoomHeightPx { get; private set; }
     public string[] GetGrid() => _grid;
 
-    private RoomId _id;
+    private RoomId   _id;
     private string[] _grid = System.Array.Empty<string>();
-    private Color _floorColor;
-    private Color _wallColor;
-    private Color _accentColor;
-    private float _animTime;
-    private bool _hasAnimatedTiles;
+    private Color    _floorColor;
+    private Color    _wallColor;
+    private Color    _accentColor;
+    private float    _animTime;
+    private bool     _hasAnimatedTiles;
 
     public void LoadRoom(RoomId id)
     {
@@ -195,16 +186,109 @@ public partial class RoomScene : Node2D
         QueueRedraw();
     }
 
+    // ── Three-pass draw ───────────────────────────────────────
     public override void _Draw()
     {
         if (_grid.Length == 0) return;
+
+        // Pass 1: flat base + stone texture for every tile
         for (int row = 0; row < _grid.Length; row++)
             for (int col = 0; col < _grid[row].Length; col++)
-                DrawTile(new Rect2(col * TileSize, row * TileSize, TileSize, TileSize),
+                DrawFloorBase(col, row, _grid[row][col]);
+
+        // Pass 2: light halos bleed across adjacent tiles
+        for (int row = 0; row < _grid.Length; row++)
+            for (int col = 0; col < _grid[row].Length; col++)
+                DrawLightHalo(col, row, _grid[row][col]);
+
+        // Pass 3: prop details on top
+        for (int row = 0; row < _grid.Length; row++)
+            for (int col = 0; col < _grid[row].Length; col++)
+                DrawProp(new Rect2(col * TileSize, row * TileSize, TileSize, TileSize),
                          _grid[row][col], row, col);
     }
 
-    private void DrawTile(Rect2 rect, char tile, int row, int col)
+    // ── Pass 1: floor / wall base + texture ──────────────────
+    private void DrawFloorBase(int col, int row, char tile)
+    {
+        float x = col * TileSize, y = row * TileSize;
+        var rect = new Rect2(x, y, TileSize, TileSize);
+
+        if (tile == '#')
+        {
+            DrawRect(rect, _wallColor);
+            // Horizontal brick mortar lines every 8 px
+            float mr = Mathf.Min(_wallColor.R * 1.8f, 0.28f);
+            float mg = Mathf.Min(_wallColor.G * 1.8f, 0.28f);
+            float mb = Mathf.Min(_wallColor.B * 1.8f, 0.34f);
+            var mortar = new Color(mr, mg, mb, 0.45f);
+            for (int i = 8; i < TileSize; i += 8)
+                DrawLine(new Vector2(x, y + i), new Vector2(x + TileSize, y + i), mortar, 0.5f);
+            // Staggered vertical mortar (classic running-bond pattern)
+            int stagger = (row % 2 == 0) ? 0 : 16;
+            if (stagger + 16 <= TileSize)
+                DrawLine(new Vector2(x + stagger + 16, y), new Vector2(x + stagger + 16, y + 8), mortar, 0.5f);
+            // Top-edge lighter highlight
+            DrawRect(new Rect2(x, y, TileSize, 1.5f),
+                     new Color(mr * 1.3f, mg * 1.3f, mb * 1.3f, 0.7f));
+        }
+        else if (tile == '~')
+        {
+            DrawRect(rect, new Color(0.05f, 0.10f, 0.20f));
+        }
+        else if (tile == 'q')
+        {
+            DrawRect(rect, new Color(0.07f, 0.12f, 0.20f));
+        }
+        else
+        {
+            // Regular floor — cobblestone grid
+            DrawRect(rect, _floorColor);
+            var joint = new Color(_floorColor.R * 0.48f, _floorColor.G * 0.48f, _floorColor.B * 0.48f, 0.55f);
+            DrawLine(new Vector2(x + 16, y), new Vector2(x + 16, y + TileSize), joint, 0.6f);
+            DrawLine(new Vector2(x, y + 16), new Vector2(x + TileSize, y + 16), joint, 0.6f);
+        }
+    }
+
+    // ── Pass 2: atmospheric light halos ───────────────────────
+    private void DrawLightHalo(int col, int row, char tile)
+    {
+        float cx = col * TileSize + TileSize * 0.5f;
+        float cy = row * TileSize + TileSize * 0.5f;
+
+        switch (tile)
+        {
+            case 'L': // Gas lamp — large warm amber pool
+                DrawCircle(new Vector2(cx, cy + 12f), 135f, new Color(0.75f, 0.50f, 0.08f, 0.033f));
+                DrawCircle(new Vector2(cx, cy + 12f),  82f, new Color(0.82f, 0.58f, 0.12f, 0.058f));
+                DrawCircle(new Vector2(cx, cy + 12f),  46f, new Color(0.88f, 0.65f, 0.18f, 0.105f));
+                DrawCircle(new Vector2(cx, cy + 12f),  22f, new Color(0.94f, 0.76f, 0.28f, 0.175f));
+                break;
+
+            case 'O': // Brazier — flickering warm halo
+            {
+                float of1 = Mathf.Sin(_animTime * 8.2f  + col * 1.3f) * 0.5f + 0.5f;
+                float of2 = Mathf.Sin(_animTime * 10.5f + col * 2.1f + 2.0f) * 0.5f + 0.5f;
+                DrawCircle(new Vector2(cx, cy - 10f), 55f + of1 * 8f, new Color(0.82f, 0.45f, 0.06f, 0.048f + of2 * 0.022f));
+                DrawCircle(new Vector2(cx, cy - 10f), 28f + of2 * 5f, new Color(0.90f, 0.55f, 0.10f, 0.088f + of1 * 0.038f));
+                break;
+            }
+
+            case 'H': // Hearth — pulsing orange glow
+            {
+                float hf = Mathf.Sin(_animTime * 7.3f) * 0.5f + 0.5f;
+                DrawCircle(new Vector2(cx, cy - 2f), 50f + hf * 12f, new Color(0.88f, 0.40f, 0.05f, 0.052f + hf * 0.032f));
+                break;
+            }
+
+            case 'F': // Fountain — cool magical blue
+                DrawCircle(new Vector2(cx, cy), 38f, new Color(0.18f, 0.38f, 0.70f, 0.058f));
+                break;
+        }
+    }
+
+    // ── Pass 3: prop / detail layer ───────────────────────────
+    private void DrawProp(Rect2 rect, char tile, int row, int col)
     {
         var pos = rect.Position;
         float cx = pos.X + TileSize / 2f;
@@ -212,135 +296,105 @@ public partial class RoomScene : Node2D
 
         switch (tile)
         {
-            // ── Structural ─────────────────────────────────
             case '#':
-                DrawRect(rect, _wallColor);
-                DrawRect(new Rect2(pos.X, pos.Y, TileSize, 2), _wallColor * 1.5f);
-                DrawRect(new Rect2(pos.X, pos.Y, 2, TileSize), _wallColor * 1.3f);
+                // Left-edge subtle depth highlight
+                DrawRect(new Rect2(pos.X, pos.Y, 2f, TileSize),
+                         new Color(
+                             Mathf.Min(_wallColor.R * 2.4f, 0.35f),
+                             Mathf.Min(_wallColor.G * 2.4f, 0.35f),
+                             Mathf.Min(_wallColor.B * 2.4f, 0.40f), 0.55f));
                 break;
 
-            case '.':
-                DrawRect(rect, _floorColor);
-                DrawRect(new Rect2(pos.X, pos.Y, TileSize, 1), _floorColor * 0.72f);
-                DrawRect(new Rect2(pos.X, pos.Y, 1, TileSize), _floorColor * 0.72f);
-                break;
+            case '.': case 'q':
+                break; // all done in pass 1
 
             case '~':
-                DrawRect(rect, new Color(0.10f, 0.18f, 0.34f));
-                float wPhase  = _animTime * 1.4f + col * 0.45f + row * 0.3f;
-                float wOff1   = Mathf.Sin(wPhase) * 2.2f;
-                float wOff2   = Mathf.Sin(wPhase + 1.9f) * 2.0f;
-                float wAlpha  = Mathf.Sin(_animTime * 2.0f + col * 0.8f) * 0.12f + 0.48f;
+                // Animated ripple lines over dark-water base
+                float wPhase = _animTime * 1.4f + col * 0.45f + row * 0.3f;
+                float wOff1  = Mathf.Sin(wPhase) * 2.2f;
+                float wOff2  = Mathf.Sin(wPhase + 1.9f) * 2.0f;
+                float wAlpha = Mathf.Sin(_animTime * 2.0f + col * 0.8f) * 0.12f + 0.45f;
                 DrawLine(new Vector2(pos.X + 4,  cy - 4 + wOff1), new Vector2(pos.X + 22, cy - 4 + wOff1),
-                         new Color(0.30f, 0.50f, 0.68f, wAlpha), 1f);
+                         new Color(0.26f, 0.48f, 0.70f, wAlpha), 1f);
                 DrawLine(new Vector2(pos.X + 8,  cy + 4 + wOff2), new Vector2(pos.X + 26, cy + 4 + wOff2),
-                         new Color(0.25f, 0.44f, 0.62f, wAlpha * 0.75f), 1f);
+                         new Color(0.20f, 0.40f, 0.62f, wAlpha * 0.68f), 1f);
                 break;
 
-            case 'q': // dock edge — shallow water visual, not blocking
-                DrawRect(rect, new Color(0.14f, 0.22f, 0.30f));
-                DrawLine(new Vector2(pos.X + 2, cy), new Vector2(pos.X + 28, cy),
-                         new Color(0.30f, 0.50f, 0.65f, 0.4f), 1.5f);
-                break;
-
-            // ── Furniture / props ──────────────────────────
             case 'B': // Bookcase
-                DrawRect(rect, _floorColor);
-                DrawRect(new Rect2(pos.X + 2, pos.Y + 2, TileSize - 4, TileSize - 4),
-                         new Color(0.32f, 0.20f, 0.09f));
+                DrawRect(new Rect2(pos.X + 2, pos.Y + 2, TileSize - 4, TileSize - 4), new Color(0.18f, 0.12f, 0.06f));
                 for (int i = 0; i < 5; i++)
                     DrawRect(new Rect2(pos.X + 3 + i * 5, pos.Y + 5, 3, TileSize - 12),
-                             new Color(0.35f + i * 0.12f, 0.18f + i * 0.05f, 0.05f + i * 0.03f));
-                DrawRect(new Rect2(pos.X + 2, pos.Y + TileSize - 8, TileSize - 4, 3),
-                         new Color(0.22f, 0.14f, 0.06f));
+                             new Color(0.24f + i * 0.08f, 0.10f + i * 0.03f, 0.04f + i * 0.02f));
+                DrawRect(new Rect2(pos.X + 2, pos.Y + TileSize - 8, TileSize - 4, 3), new Color(0.12f, 0.08f, 0.04f));
                 break;
 
             case 'W': // Window
-                DrawRect(rect, _wallColor);
-                DrawRect(new Rect2(pos.X + 4, pos.Y + 4, TileSize - 8, TileSize - 8),
-                         new Color(0.15f, 0.18f, 0.28f));
-                DrawRect(new Rect2(pos.X + 4, pos.Y + TileSize / 2 - 1, TileSize - 8, 2),
-                         new Color(0.50f, 0.44f, 0.32f));
-                DrawRect(new Rect2(pos.X + TileSize / 2 - 1, pos.Y + 4, 2, TileSize - 8),
-                         new Color(0.50f, 0.44f, 0.32f));
-                // Moonlight tint
+                DrawRect(new Rect2(pos.X + 4, pos.Y + 4, TileSize - 8, TileSize - 8), new Color(0.08f, 0.11f, 0.20f));
+                DrawRect(new Rect2(pos.X + 4, pos.Y + TileSize / 2 - 1, TileSize - 8, 2), new Color(0.32f, 0.28f, 0.20f));
+                DrawRect(new Rect2(pos.X + TileSize / 2 - 1, pos.Y + 4, 2, TileSize - 8), new Color(0.32f, 0.28f, 0.20f));
+                // Cool moonlight tint
                 DrawRect(new Rect2(pos.X + 5, pos.Y + 5, TileSize - 10, TileSize / 2 - 4),
-                         new Color(0.60f, 0.65f, 0.80f, 0.15f));
+                         new Color(0.40f, 0.52f, 0.78f, 0.10f));
                 break;
 
             case 'D': // Desk
-                DrawRect(rect, _floorColor);
-                DrawRect(new Rect2(pos.X + 2, pos.Y + 6, TileSize - 4, TileSize - 10),
-                         new Color(0.42f, 0.28f, 0.12f));
-                // Paper on desk
-                DrawRect(new Rect2(pos.X + 5, pos.Y + 8, 10, 8),
-                         new Color(0.88f, 0.84f, 0.72f));
+                DrawRect(new Rect2(pos.X + 2, pos.Y + 6, TileSize - 4, TileSize - 10), new Color(0.28f, 0.18f, 0.08f));
+                DrawRect(new Rect2(pos.X + 5, pos.Y + 8, 10, 8), new Color(0.72f, 0.67f, 0.54f));
                 DrawLine(new Vector2(pos.X + 6, pos.Y + 10), new Vector2(pos.X + 13, pos.Y + 10),
-                         new Color(0.40f, 0.30f, 0.15f), 0.7f);
+                         new Color(0.28f, 0.20f, 0.09f), 0.7f);
                 DrawLine(new Vector2(pos.X + 6, pos.Y + 12), new Vector2(pos.X + 13, pos.Y + 12),
-                         new Color(0.40f, 0.30f, 0.15f), 0.7f);
+                         new Color(0.28f, 0.20f, 0.09f), 0.7f);
                 break;
 
             case 'T': // Table
-                DrawRect(rect, _floorColor);
-                DrawRect(new Rect2(pos.X + 3, pos.Y + 10, TileSize - 6, TileSize - 14),
-                         new Color(0.40f, 0.26f, 0.12f));
-                // Legs
-                DrawRect(new Rect2(pos.X + 3,          pos.Y + TileSize - 6, 3, 6), new Color(0.28f, 0.18f, 0.08f));
-                DrawRect(new Rect2(pos.X + TileSize - 6, pos.Y + TileSize - 6, 3, 6), new Color(0.28f, 0.18f, 0.08f));
+                DrawRect(new Rect2(pos.X + 3, pos.Y + 10, TileSize - 6, TileSize - 14), new Color(0.28f, 0.18f, 0.08f));
+                DrawRect(new Rect2(pos.X + 3,          pos.Y + TileSize - 6, 3, 6), new Color(0.18f, 0.11f, 0.05f));
+                DrawRect(new Rect2(pos.X + TileSize - 6, pos.Y + TileSize - 6, 3, 6), new Color(0.18f, 0.11f, 0.05f));
                 break;
 
             case 'S': // Market stall
-                DrawRect(rect, _floorColor);
-                DrawRect(new Rect2(pos.X + 2, pos.Y + 4, TileSize - 4, TileSize - 8),
-                         new Color(0.50f, 0.32f, 0.12f));
-                // Striped awning
-                DrawRect(new Rect2(pos.X, pos.Y, TileSize, 7), new Color(0.65f, 0.14f, 0.10f));
-                DrawRect(new Rect2(pos.X + 5, pos.Y, 5, 7), new Color(0.80f, 0.68f, 0.10f));
-                DrawRect(new Rect2(pos.X + 16, pos.Y, 5, 7), new Color(0.80f, 0.68f, 0.10f));
+                DrawRect(new Rect2(pos.X + 2, pos.Y + 4, TileSize - 4, TileSize - 8), new Color(0.35f, 0.22f, 0.09f));
+                // Striped canvas awning
+                DrawRect(new Rect2(pos.X, pos.Y, TileSize, 7), new Color(0.50f, 0.11f, 0.08f));
+                DrawRect(new Rect2(pos.X + 5,  pos.Y, 5, 7), new Color(0.65f, 0.55f, 0.09f));
+                DrawRect(new Rect2(pos.X + 16, pos.Y, 5, 7), new Color(0.65f, 0.55f, 0.09f));
                 break;
 
-            case 'L': // Lamp post
-                DrawRect(rect, _floorColor);
-                DrawRect(new Rect2(cx - 2, pos.Y + 8, 4, TileSize - 8), new Color(0.28f, 0.24f, 0.16f));
-                DrawCircle(new Vector2(cx, pos.Y + 8), 7f, new Color(0.88f, 0.75f, 0.28f, 0.95f));
-                DrawCircle(new Vector2(cx, pos.Y + 8), 13f, new Color(0.85f, 0.68f, 0.18f, 0.18f));
-                DrawCircle(new Vector2(cx, pos.Y + 8), 20f, new Color(0.80f, 0.60f, 0.10f, 0.07f));
+            case 'L': // Victorian gas lamp post
+                // Thin iron pole
+                DrawRect(new Rect2(cx - 1.5f, pos.Y + 14, 3f, TileSize - 14), new Color(0.10f, 0.09f, 0.07f));
+                // Horizontal bracket arm
+                DrawRect(new Rect2(cx - 8f, pos.Y + 10, 9f, 2f), new Color(0.12f, 0.10f, 0.08f));
+                // Lantern housing (dark metal)
+                DrawRect(new Rect2(cx - 10f, pos.Y + 2, 12f, 10f), new Color(0.12f, 0.10f, 0.08f));
+                // Warm amber glass panel
+                DrawRect(new Rect2(cx - 9f, pos.Y + 3, 10f, 8f), new Color(0.92f, 0.78f, 0.35f, 0.88f));
+                // Bright flame core
+                DrawCircle(new Vector2(cx - 4f, pos.Y + 7f), 3f, new Color(1.0f, 0.96f, 0.68f, 0.95f));
                 break;
 
             case 'C': // Crate / barrel
-                DrawRect(rect, _floorColor);
-                DrawRect(new Rect2(pos.X + 4, pos.Y + 4, TileSize - 8, TileSize - 8),
-                         new Color(0.44f, 0.30f, 0.14f));
-                DrawRect(new Rect2(pos.X + 4, pos.Y + TileSize / 2 - 1, TileSize - 8, 2),
-                         new Color(0.24f, 0.16f, 0.06f));
-                DrawRect(new Rect2(pos.X + TileSize / 2 - 1, pos.Y + 4, 2, TileSize - 8),
-                         new Color(0.24f, 0.16f, 0.06f));
+                DrawRect(new Rect2(pos.X + 4, pos.Y + 4, TileSize - 8, TileSize - 8), new Color(0.28f, 0.18f, 0.08f));
+                DrawRect(new Rect2(pos.X + 4, pos.Y + TileSize / 2 - 1, TileSize - 8, 2), new Color(0.16f, 0.10f, 0.04f));
+                DrawRect(new Rect2(pos.X + TileSize / 2 - 1, pos.Y + 4, 2, TileSize - 8), new Color(0.16f, 0.10f, 0.04f));
                 break;
 
             case 'P': // Pillar
-                DrawRect(rect, _floorColor);
-                DrawCircle(new Vector2(cx, cy), TileSize / 2f - 2f, _wallColor * 1.5f);
-                DrawCircle(new Vector2(cx, cy), TileSize / 2f - 5f, _wallColor * 1.2f);
-                // Capital line at top
-                DrawRect(new Rect2(pos.X + 2, pos.Y + 2, TileSize - 4, 3), _wallColor * 1.8f);
+                DrawCircle(new Vector2(cx, cy), TileSize / 2f - 2f, _wallColor * 1.7f);
+                DrawCircle(new Vector2(cx, cy), TileSize / 2f - 5f, _wallColor * 1.3f);
+                DrawRect(new Rect2(pos.X + 2, pos.Y + 2, TileSize - 4, 3), _wallColor * 2.2f);
                 break;
 
             case 'F': // Fountain basin
-                DrawRect(rect, _floorColor);
-                DrawCircle(new Vector2(cx, cy), TileSize / 2f - 2f, new Color(0.10f, 0.16f, 0.30f));
-                DrawCircle(new Vector2(cx, cy), TileSize / 4f, new Color(0.22f, 0.40f, 0.65f, 0.8f));
-                DrawCircle(new Vector2(cx, cy), 4f, new Color(0.55f, 0.75f, 0.95f, 0.7f));
+                DrawCircle(new Vector2(cx, cy), TileSize / 2f - 2f, new Color(0.07f, 0.11f, 0.24f));
+                DrawCircle(new Vector2(cx, cy), TileSize / 4f, new Color(0.16f, 0.33f, 0.60f, 0.80f));
+                DrawCircle(new Vector2(cx, cy), 4f, new Color(0.48f, 0.70f, 0.92f, 0.70f));
                 break;
 
-            // ── New decorative & structural tiles ──────────
             case 'H': // Hearth / fireplace
-                DrawRect(rect, _wallColor);
-                DrawRect(new Rect2(pos.X + 2, pos.Y + 2, TileSize - 4, TileSize - 4),
-                         new Color(0.30f, 0.24f, 0.18f));
-                DrawRect(new Rect2(pos.X + 7, pos.Y + 10, TileSize - 14, TileSize - 14),
-                         new Color(0.10f, 0.06f, 0.04f));
-                {   // animated flames
+                DrawRect(new Rect2(pos.X + 2, pos.Y + 2, TileSize - 4, TileSize - 4), new Color(0.18f, 0.14f, 0.10f));
+                DrawRect(new Rect2(pos.X + 7, pos.Y + 10, TileSize - 14, TileSize - 14), new Color(0.05f, 0.03f, 0.02f));
+                {
                     float hf1 = Mathf.Sin(_animTime * 7.3f) * 0.5f + 0.5f;
                     float hf2 = Mathf.Sin(_animTime * 9.1f + 1.6f) * 0.5f + 0.5f;
                     float hf3 = Mathf.Sin(_animTime * 6.7f + 3.1f) * 0.5f + 0.5f;
@@ -350,122 +404,89 @@ public partial class RoomScene : Node2D
                                3f + hf1 * 2f, new Color(0.95f, 0.28f + hf2 * 0.28f, 0.05f, 0.72f + hf1 * 0.2f));
                     DrawCircle(new Vector2(cx, pos.Y + 18 - hf3 * 4f),
                                3f + hf3 * 2.5f, new Color(1.0f, 0.78f + hf2 * 0.14f, 0.10f + hf1 * 0.2f, 0.82f + hf2 * 0.12f));
-                    DrawCircle(new Vector2(cx, pos.Y + TileSize + 8),
-                               15f + hf1 * 5f, new Color(0.85f, 0.45f, 0.05f, 0.05f + hf2 * 0.04f));
                 }
                 break;
 
             case 'O': // Brazier / standing lamp
-                DrawRect(rect, _floorColor);
-                DrawLine(new Vector2(cx, pos.Y + 14), new Vector2(pos.X + 6, pos.Y + TileSize - 2),
-                         new Color(0.28f, 0.22f, 0.14f), 1.5f);
+                DrawLine(new Vector2(cx, pos.Y + 14), new Vector2(pos.X + 6,          pos.Y + TileSize - 2),
+                         new Color(0.18f, 0.14f, 0.09f), 1.5f);
                 DrawLine(new Vector2(cx, pos.Y + 14), new Vector2(pos.X + TileSize - 6, pos.Y + TileSize - 2),
-                         new Color(0.28f, 0.22f, 0.14f), 1.5f);
-                DrawLine(new Vector2(cx, pos.Y + 14), new Vector2(cx, pos.Y + TileSize - 2),
-                         new Color(0.28f, 0.22f, 0.14f), 1.5f);
-                DrawRect(new Rect2(pos.X + 8, pos.Y + 8, TileSize - 16, 8),
-                         new Color(0.32f, 0.26f, 0.18f));
-                {   // animated flame — offset each brazier by col so they flicker independently
-                    float of1 = Mathf.Sin(_animTime * 8.2f + col * 1.3f) * 0.5f + 0.5f;
+                         new Color(0.18f, 0.14f, 0.09f), 1.5f);
+                DrawLine(new Vector2(cx, pos.Y + 14), new Vector2(cx,                  pos.Y + TileSize - 2),
+                         new Color(0.18f, 0.14f, 0.09f), 1.5f);
+                DrawRect(new Rect2(pos.X + 8, pos.Y + 8, TileSize - 16, 8), new Color(0.20f, 0.16f, 0.10f));
+                {
+                    float of1 = Mathf.Sin(_animTime * 8.2f  + col * 1.3f) * 0.5f + 0.5f;
                     float of2 = Mathf.Sin(_animTime * 10.5f + col * 2.1f + 2.0f) * 0.5f + 0.5f;
                     DrawCircle(new Vector2(cx + of1 * 2f - 1f, pos.Y + 8 - of2 * 2f),
                                5f + of1 * 1.5f, new Color(0.95f, 0.60f + of2 * 0.22f, 0.08f, 0.82f + of1 * 0.12f));
                     DrawCircle(new Vector2(cx, pos.Y + 6 - of2 * 3f),
                                3f + of2 * 1.5f, new Color(1.0f, 0.86f + of1 * 0.10f, 0.28f, 0.78f + of2 * 0.15f));
-                    DrawCircle(new Vector2(cx, pos.Y + 8),
-                               14f + of1 * 4f, new Color(0.90f, 0.55f, 0.05f, 0.08f + of2 * 0.05f));
                 }
                 break;
 
             case 'M': // Map board / notice board
-                DrawRect(rect, _floorColor);
-                // Frame
-                DrawRect(new Rect2(pos.X + 3, pos.Y + 2, TileSize - 6, TileSize - 6),
-                         new Color(0.38f, 0.24f, 0.10f));
-                // Paper surface
-                DrawRect(new Rect2(pos.X + 5, pos.Y + 4, TileSize - 10, TileSize - 10),
-                         new Color(0.82f, 0.76f, 0.62f));
-                // Map lines
-                DrawLine(new Vector2(pos.X + 7, pos.Y + 8),  new Vector2(pos.X + 25, pos.Y + 14),
-                         new Color(0.30f, 0.22f, 0.10f), 0.8f);
-                DrawLine(new Vector2(pos.X + 7, pos.Y + 14), new Vector2(pos.X + 18, pos.Y + 20),
-                         new Color(0.30f, 0.22f, 0.10f), 0.8f);
-                DrawLine(new Vector2(pos.X + 18, pos.Y + 8), new Vector2(pos.X + 25, pos.Y + 22),
-                         new Color(0.30f, 0.22f, 0.10f), 0.8f);
-                DrawCircle(new Vector2(pos.X + 14, pos.Y + 16), 2.5f,
-                           new Color(0.75f, 0.15f, 0.10f));  // pin
+                DrawRect(new Rect2(pos.X + 3, pos.Y + 2, TileSize - 6, TileSize - 6), new Color(0.24f, 0.15f, 0.06f));
+                DrawRect(new Rect2(pos.X + 5, pos.Y + 4, TileSize - 10, TileSize - 10), new Color(0.65f, 0.60f, 0.46f));
+                DrawLine(new Vector2(pos.X + 7,  pos.Y + 8),  new Vector2(pos.X + 25, pos.Y + 14),
+                         new Color(0.20f, 0.14f, 0.06f), 0.8f);
+                DrawLine(new Vector2(pos.X + 7,  pos.Y + 14), new Vector2(pos.X + 18, pos.Y + 20),
+                         new Color(0.20f, 0.14f, 0.06f), 0.8f);
+                DrawLine(new Vector2(pos.X + 18, pos.Y + 8),  new Vector2(pos.X + 25, pos.Y + 22),
+                         new Color(0.20f, 0.14f, 0.06f), 0.8f);
+                DrawCircle(new Vector2(pos.X + 14, pos.Y + 16), 2.5f, new Color(0.68f, 0.10f, 0.08f));
                 break;
 
             case 'X': // Chest / trunk
-                DrawRect(rect, _floorColor);
-                // Body
-                DrawRect(new Rect2(pos.X + 3, pos.Y + 8, TileSize - 6, TileSize - 12),
-                         new Color(0.38f, 0.24f, 0.10f));
-                // Lid
-                DrawRect(new Rect2(pos.X + 3, pos.Y + 4, TileSize - 6, 6),
-                         new Color(0.48f, 0.32f, 0.14f));
-                // Metal bands
-                DrawRect(new Rect2(pos.X + 3, pos.Y + 8, TileSize - 6, 2),
-                         new Color(0.48f, 0.38f, 0.20f));
-                DrawRect(new Rect2(pos.X + 3, pos.Y + TileSize - 6, TileSize - 6, 2),
-                         new Color(0.48f, 0.38f, 0.20f));
-                // Latch
-                DrawRect(new Rect2(cx - 3, pos.Y + 6, 6, 4), new Color(0.60f, 0.50f, 0.25f));
+                DrawRect(new Rect2(pos.X + 3, pos.Y + 8,  TileSize - 6, TileSize - 12), new Color(0.25f, 0.16f, 0.07f));
+                DrawRect(new Rect2(pos.X + 3, pos.Y + 4,  TileSize - 6, 6),             new Color(0.34f, 0.22f, 0.09f));
+                DrawRect(new Rect2(pos.X + 3, pos.Y + 8,  TileSize - 6, 2),             new Color(0.36f, 0.28f, 0.14f));
+                DrawRect(new Rect2(pos.X + 3, pos.Y + TileSize - 6, TileSize - 6, 2),   new Color(0.36f, 0.28f, 0.14f));
+                DrawRect(new Rect2(cx - 3, pos.Y + 6, 6, 4),                             new Color(0.48f, 0.40f, 0.18f));
                 break;
 
-            case 'A': // Anchor (docklands)
-                DrawRect(rect, _floorColor);
-                // Ring
-                DrawCircle(new Vector2(cx, pos.Y + 6), 5f, new Color(0.48f, 0.50f, 0.52f));
+            case 'A': // Anchor
+                DrawCircle(new Vector2(cx, pos.Y + 6), 5f, new Color(0.35f, 0.37f, 0.39f));
                 DrawCircle(new Vector2(cx, pos.Y + 6), 3f, _floorColor);
-                // Shaft
-                DrawRect(new Rect2(cx - 2, pos.Y + 6, 4, TileSize - 12), new Color(0.42f, 0.44f, 0.46f));
-                // Flukes
+                DrawRect(new Rect2(cx - 2, pos.Y + 6, 4, TileSize - 12), new Color(0.32f, 0.34f, 0.36f));
                 DrawLine(new Vector2(cx, pos.Y + TileSize - 8),
                          new Vector2(pos.X + 6, pos.Y + TileSize - 3),
-                         new Color(0.42f, 0.44f, 0.46f), 3f);
+                         new Color(0.32f, 0.34f, 0.36f), 3f);
                 DrawLine(new Vector2(cx, pos.Y + TileSize - 8),
                          new Vector2(pos.X + TileSize - 6, pos.Y + TileSize - 3),
-                         new Color(0.42f, 0.44f, 0.46f), 3f);
-                // Stock (crossbar)
-                DrawRect(new Rect2(pos.X + 5, pos.Y + 10, TileSize - 10, 3), new Color(0.42f, 0.44f, 0.46f));
+                         new Color(0.32f, 0.34f, 0.36f), 3f);
+                DrawRect(new Rect2(pos.X + 5, pos.Y + 10, TileSize - 10, 3), new Color(0.32f, 0.34f, 0.36f));
                 break;
 
             case 'G': // Railing / fence
-                DrawRect(rect, _floorColor);
-                DrawRect(new Rect2(pos.X, pos.Y + TileSize / 2 - 2, TileSize, 4),
-                         new Color(0.32f, 0.28f, 0.20f));
+                DrawRect(new Rect2(pos.X, pos.Y + TileSize / 2 - 2, TileSize, 4), new Color(0.22f, 0.18f, 0.12f));
                 for (int i = 0; i < 4; i++)
-                    DrawRect(new Rect2(pos.X + 3 + i * 8, pos.Y + 4, 3, TileSize - 8),
-                             new Color(0.28f, 0.24f, 0.16f));
+                    DrawRect(new Rect2(pos.X + 3 + i * 8, pos.Y + 4, 3, TileSize - 8), new Color(0.18f, 0.15f, 0.10f));
                 break;
 
-            case 'r': // Rug (non-collidable floor)
-                DrawRect(rect, _floorColor);
-                var rugBase = _accentColor * 0.55f;
-                rugBase.A = 1f;
-                DrawRect(new Rect2(pos.X + 2, pos.Y + 2, TileSize - 4, TileSize - 4), rugBase);
-                // Border
-                DrawRect(new Rect2(pos.X + 2, pos.Y + 2, TileSize - 4, 2), _accentColor * 0.80f);
-                DrawRect(new Rect2(pos.X + 2, pos.Y + TileSize - 4, TileSize - 4, 2), _accentColor * 0.80f);
-                DrawRect(new Rect2(pos.X + 2, pos.Y + 2, 2, TileSize - 4), _accentColor * 0.80f);
-                DrawRect(new Rect2(pos.X + TileSize - 4, pos.Y + 2, 2, TileSize - 4), _accentColor * 0.80f);
-                // Inner diamond
-                DrawCircle(new Vector2(cx, cy), 4f, _accentColor * 0.90f);
+            case 'r': // Rug
+            {
+                var rb = new Color(_accentColor.R * 0.38f, _accentColor.G * 0.28f, _accentColor.B * 0.20f, 1f);
+                DrawRect(new Rect2(pos.X + 2, pos.Y + 2, TileSize - 4, TileSize - 4), rb);
+                var rborder = new Color(_accentColor.R * 0.60f, _accentColor.G * 0.45f, _accentColor.B * 0.28f, 1f);
+                DrawRect(new Rect2(pos.X + 2, pos.Y + 2,           TileSize - 4, 2),  rborder);
+                DrawRect(new Rect2(pos.X + 2, pos.Y + TileSize - 4, TileSize - 4, 2), rborder);
+                DrawRect(new Rect2(pos.X + 2, pos.Y + 2, 2, TileSize - 4),              rborder);
+                DrawRect(new Rect2(pos.X + TileSize - 4, pos.Y + 2, 2, TileSize - 4),  rborder);
+                DrawCircle(new Vector2(cx, cy), 4f, rborder);
                 break;
+            }
 
-            case 'v': // Rubble / crack (non-collidable)
-                DrawRect(rect, _floorColor);
+            case 'v': // Rubble / crack
                 DrawLine(new Vector2(pos.X + 6,  pos.Y + 12), new Vector2(pos.X + 14, pos.Y + 22),
-                         new Color(0.06f, 0.05f, 0.08f, 0.7f), 1.2f);
+                         new Color(0.03f, 0.02f, 0.04f, 0.78f), 1.2f);
                 DrawLine(new Vector2(pos.X + 14, pos.Y + 22), new Vector2(pos.X + 22, pos.Y + 18),
-                         new Color(0.06f, 0.05f, 0.08f, 0.7f), 1.2f);
+                         new Color(0.03f, 0.02f, 0.04f, 0.78f), 1.2f);
                 DrawLine(new Vector2(pos.X + 10, pos.Y + 8),  new Vector2(pos.X + 18, pos.Y + 16),
-                         new Color(0.06f, 0.05f, 0.08f, 0.5f), 0.8f);
+                         new Color(0.03f, 0.02f, 0.04f, 0.50f), 0.8f);
                 break;
 
             default:
-                DrawRect(rect, _floorColor);
                 break;
         }
     }

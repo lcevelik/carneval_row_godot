@@ -234,6 +234,15 @@ public partial class SceneDirector : Node2D
         _fadeOverlay.MouseFilter = Control.MouseFilterEnum.Ignore;
         fadeLayer.AddChild(_fadeOverlay);
 
+        // Atmospheric overlay: vignette + coal-smoke fog
+        var atmosLayer = new CanvasLayer();
+        atmosLayer.Layer = 5;
+        atmosLayer.Name  = "AtmosphereLayer";
+        AddChild(atmosLayer);
+        var atmos = new AtmosphereUI();
+        atmos.Name = "Atmosphere";
+        atmosLayer.AddChild(atmos);
+
         // Minimap — live top-right overlay (GameUI node has DialogueUI script, use Node base)
         _miniMap = new MiniMapUI();
         _miniMap.Name = "MiniMap";

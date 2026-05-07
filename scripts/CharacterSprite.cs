@@ -15,6 +15,7 @@ public partial class CharacterSprite : Node2D
     public Dir   Facing     = Dir.Down;
 
     private float _walk;
+    private float _time;
     private bool  _moving;
 
     public void SetMoving(bool v)
@@ -26,9 +27,23 @@ public partial class CharacterSprite : Node2D
 
     public override void _Process(double delta)
     {
-        if (!_moving || !IsInsideTree()) return;
-        _walk += (float)delta * 8f;
+        _time += (float)delta;
+        if (!IsInsideTree()) return;
+        // Pix wings shimmer even while standing still
+        bool needDraw = _moving || CharacterRace == Race.Pix;
+        if (!needDraw) return;
+        if (_moving) _walk += (float)delta * 8f;
         QueueRedraw();
+    }
+
+    // Iridescent wing colour that cycles through cyan → blue-violet → magenta
+    private Color WingShimmer(float phase)
+    {
+        float t = _time * 1.55f + phase;
+        float r = Mathf.Sin(t)          * 0.18f + 0.48f;
+        float g = Mathf.Sin(t + 2.094f) * 0.18f + 0.58f;
+        float b = Mathf.Sin(t + 4.189f) * 0.12f + 0.85f;
+        return new Color(r, g, b, 0.50f);
     }
 
     public override void _Draw()
@@ -173,10 +188,13 @@ public partial class CharacterSprite : Node2D
 
     private void DrawPixSide(float bob, float legA, float legB, float armA, float armB, int sign)
     {
-        var wing = new Color(ClothColor.R, ClothColor.G, ClothColor.B + 0.25f, 0.42f);
-        // Side wing (single)
-        DrawRect(new Rect2(-sign * 14f, -28f + bob, 10f, 16f), wing);
-        DrawCircle(new Vector2(-sign * 9f, -28f + bob), 5f, wing);
+        var wUp = WingShimmer(0f);
+        var wLo = WingShimmer(Mathf.Pi);
+        // Side wing — two overlapping lobes visible in profile
+        DrawRect(new Rect2(-sign * 18f, -38f + bob, 14f, 18f), wUp);
+        DrawCircle(new Vector2(-sign * 13f, -36f + bob), 8f, wUp);
+        DrawRect(new Rect2(-sign * 16f, -22f + bob, 10f, 13f), wLo);
+        DrawCircle(new Vector2(-sign * 11f, -18f + bob), 5f, wLo);
         // Legs
         DrawRect(new Rect2(-2f, -13f + legB, 3f, 13f), LegColor * 0.70f);
         DrawRect(new Rect2(-2f, -13f + legA, 3f, 13f), LegColor);
@@ -191,12 +209,24 @@ public partial class CharacterSprite : Node2D
         DrawCircle(new Vector2(sx + sign * 3f, -36f + bob), 2f, new Color(0.05f, 0.02f, 0.18f));
     }
 
-    private void DrawWingsFront(float bob, Color col)
+    private void DrawWingsFront(float bob, Color _ignored)
     {
-        DrawRect(new Rect2(-20f, -28f + bob, 11f, 18f), col);
-        DrawRect(new Rect2(  9f, -28f + bob, 11f, 18f), col);
-        DrawCircle(new Vector2(-15f, -28f + bob), 6f, col);
-        DrawCircle(new Vector2( 15f, -28f + bob), 6f, col);
+        // Upper lobes — large iridescent dragonfly wings
+        var wUp = WingShimmer(0f);
+        DrawRect(new Rect2(-26f, -38f + bob, 16f, 16f), wUp);
+        DrawCircle(new Vector2(-20f, -38f + bob), 9f, wUp);
+        DrawRect(new Rect2(10f, -38f + bob, 16f, 16f), wUp);
+        DrawCircle(new Vector2(20f, -38f + bob), 9f, wUp);
+        // Lower lobes — smaller
+        var wLo = WingShimmer(Mathf.Pi);
+        DrawRect(new Rect2(-22f, -24f + bob, 11f, 12f), wLo);
+        DrawCircle(new Vector2(-16f, -20f + bob), 6f, wLo);
+        DrawRect(new Rect2(11f, -24f + bob, 11f, 12f), wLo);
+        DrawCircle(new Vector2(17f, -20f + bob), 6f, wLo);
+        // Wing veins — gossamer lines
+        var vein = new Color(0.60f, 0.85f, 0.95f, 0.22f);
+        DrawLine(new Vector2(-20f, -38f + bob), new Vector2(-5f, -16f + bob), vein, 0.7f);
+        DrawLine(new Vector2( 20f, -38f + bob), new Vector2( 5f, -16f + bob), vein, 0.7f);
     }
 
     // ════════════════════════════════════════════════════════
