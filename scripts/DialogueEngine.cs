@@ -6,7 +6,7 @@ using System.Linq;
 public partial class DialogueEngine : Node
 {
     [Signal] public delegate void NodeChangedEventHandler(string nodeId, string speaker, string text, string portrait);
-    [Signal] public delegate void ChoicesAvailableEventHandler(string[] texts);
+    [Signal] public delegate void ChoicesAvailableEventHandler();   // UI fetches texts via GetCurrentChoiceTexts()
     [Signal] public delegate void DialogueEndedEventHandler();
     [Signal] public delegate void SceneChangeRequestedEventHandler(string locationKey);
 
@@ -93,9 +93,13 @@ public partial class DialogueEngine : Node
         if (choices.Count > 0)
         {
             _waitingForChoice = true;
-            EmitSignal(SignalName.ChoicesAvailable, choices.Select(c => c.Text).ToArray());
+            EmitSignal(SignalName.ChoicesAvailable);  // UI calls GetCurrentChoiceTexts() to get data
         }
     }
+
+    /// Called by DialogueUI to fetch choice texts — avoids string[] signal marshaling issues.
+    public string[] GetCurrentChoiceTexts() =>
+        _waitingForChoice ? GetAvailableChoices().Select(c => c.Text).ToArray() : System.Array.Empty<string>();
 
     private List<DialogueChoice> GetAvailableChoices()
     {

@@ -1,56 +1,49 @@
-# Game Plan: Carnival Row — The Cartographer's Daughter
+# Carnival Row — Top-Down RPG (Current State)
 
-## Risk Tasks
+## Completed ✓
+- [x] CharacterSprite.cs — Human/Pix/Trow with 4-dir walk animation
+- [x] PlayerCharacter.cs — WASD movement, Camera2D, E-key NPC interact
+- [x] NpcCharacter.cs — Area2D proximity, "[E] Talk" prompt, dialogue signal
+- [x] RoomScene.cs — 5 rooms (Apartment/CarnivalRow/Docklands/BlackRow/Underneath) with tile collision
+- [x] SceneDirector.cs — room management, NPC placement, dialogue lock/unlock, scene key mapping fixed
+- [x] BuildMain.cs — top-down scene structure with World/Room/NPCs/Player
+- [x] Scene key mapping fixed: "carnival_row"→CarnivalRow, "docklands"→Docklands, etc.
+- [x] Entry dialogue IDs fixed: market_arrive, dock_arrive, blackrow_arrive, underneath_enter
+- [x] NPC RequireFlags fixed: game_started, at_carnival_row, at_docklands, at_black_row, at_underneath
+- [x] Duplicate node ID bug fixed (epilogue_krill_arrives)
+- [x] Choice buttons working (_UnhandledInput + 1-4 keyboard)
 
-*(None — no procedural generation, no character animation, no physics, no shaders, no dynamic nav. Straight to main build.)*
+## Architecture
+```
+Main (Node2D) [SceneDirector]
+├── World (Node2D)
+│   ├── Room (Node2D) [RoomScene]      ← 32px tiles, procedural
+│   ├── NPCs (Node2D)                   ← NpcCharacter nodes, flag-gated
+│   └── Player (CharacterBody2D) [PlayerCharacter]
+├── GameUI (CanvasLayer 10) [DialogueUI]
+└── JournalLayer (CanvasLayer 20) [JournalUI]
+```
 
-## Main Build
+## Controls
+- WASD / Arrow keys — move Mira
+- E or F — talk to nearby NPC
+- SPACE / Click — advance dialogue
+- 1/2/3/4 or A/B/C/D — choose dialogue options
+- J — journal, ESC — close
 
-A 2.5D pixel-art visual novel set in The Burgue. Player controls MIRA VANE, a cartographer's apprentice who discovers her late father secretly built an underground refugee network. Four major branching choices produce 16+ unique path combinations across 3 acts and 5 locations.
+## Story Flow (per room)
+| Room | Entry dialogue | NPCs |
+|------|---------------|------|
+| Apartment | "intro" (auto, once) | Krill (RequireFlag: game_started) |
+| CarnivalRow | "market_arrive" (auto, once) | Torin (at_carnival_row), Verity (met_verity), ambient crowd |
+| Docklands | "dock_arrive" (auto, once) | Torin (at_docklands), ambient workers |
+| BlackRow | "blackrow_arrive" (auto, once) | Verity (at_black_row), Krill (krill_ally) |
+| Underneath | "underneath_enter" (auto, once) | Verity (at_underneath), Crane (at_underneath) |
 
-### Systems
-- **GameState** autoload: story flags, journal entries, current scene tracking
-- **DialogueEngine** autoload: node graph traversal, flag evaluation, signal emission
-- **StoryContent** static class: ~55 dialogue nodes with full branching story text
-- **SceneDirector**: fade transitions, scene switching, journal toggle
-- **DialogueUI**: dialogue box, typewriter text effect, choice buttons, portrait rendering
-- **LocationScene**: per-location parallax background drawing (_Draw + mouse parallax)
-- **JournalUI**: scrollable journal overlay with all collected entries
-
-### Locations (5)
-1. Mira's Apartment — warm interior, Act 1 opening
-2. Carnival Row Market — night market, Act 1 second half
-3. The Docklands — grey fogscape, Act 2 first half
-4. The Black Row — cramped ghetto, Act 2 second half
-5. The Underneath — dark tunnels, Act 3 climax
-
-### Story Structure
-- Act 1 (~20 nodes): Find the map, meet Krill, meet Verity
-- Act 2 (~20 nodes): Raided safe house, Torin alliance, community choice
-- Act 3 (~15 nodes): Underground confrontation, final choice, 3 epilogues
-
-### Characters (6 portraits)
-NARRATOR, MIRA, VERITY (Pix elder), TORIN (Trow dock worker), KRILL (human constable), CRANE (Pact operative)
-
-### Verify
-- Dialogue advances on Space/Enter
-- Choice buttons appear and are keyboard-navigable
-- Flags set correctly (map_shown, torin_helped, etc.) and gate future nodes
-- All 3 epilogues reachable through valid flag paths
-- Scene transitions fade smoothly between all 5 locations
-- Journal accumulates entries throughout playthrough
-- Parallax backgrounds respond to mouse movement
-- No missing resources, no compiler errors
-- Gameplay flow matches game description
-- reference.png consistency: dark palette, storybook geometric art, VN layout
-- **Presentation proof bundle:** `screenshots/result/1/` with `video.mp4` and raw frames
-
-## Status
-- [x] TASK-01: Scaffold (project.godot, .csproj, stubs, BuildMain)
-- [x] TASK-02: GameState + DialogueEngine systems
-- [x] TASK-03: StoryContent full text (55+ nodes, 3 acts, 4 branching choices, 3 epilogues)
-- [x] TASK-04: SceneDirector + LocationScene (5 backgrounds)
-- [x] TASK-05: DialogueUI (box, portrait, choices, typewriter)
-- [x] TASK-06: JournalUI overlay
-- [x] TASK-07: Integration + scene transitions
-- [x] TASK-08: Final proof bundle — screenshots/result/1/video.mp4 (15s, 30fps, 450 frames)
+## Possible Next Improvements
+- [x] Exit zone objects — ExitZone.cs: animated archway portal, Area2D detect, flag-gated per room
+- [x] Fade transition between rooms — black ColorRect on CanvasLayer 99, 0.25s out / 0.4s in via Tween
+- [x] Player walk animation direction sprites — front/back/side profiles per race, arm swing, leg alternation
+- [x] Background music / ambient sfx per room — AudioManager.cs: procedural synth (AudioStreamGenerator), 5-oscillator + pink noise per room, 1.5 s cross-fade on room change
+- [x] Room decoration pass — 7 new tiles (H hearth, O brazier, M map board, X chest, A anchor, G railing, r rug, v rubble, q dock edge); all 5 rooms redesigned with story-relevant props; row widths validated to pixel-perfect 24/26/28
+- [x] Minimap or location indicator — MiniMapUI.cs: live top-right overlay, 3px tiles, blinking player dot, gold exit markers, cyan/grey NPC dots, room label

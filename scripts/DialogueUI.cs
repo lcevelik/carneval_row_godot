@@ -18,8 +18,9 @@ public partial class DialogueUI : Node
     private int _visibleChars;
     private bool _textComplete;
     private bool _waitingForChoice;
+    private string[]? _pendingChoices;
 
-    private const float TypeSpeed = 0.025f;
+    private const float TypeSpeed = 0.008f;  // ~125 chars/sec — snappy but still readable
 
     private static readonly Dictionary<string, (Color bg, Color fg, string symbol)> Portraits = new()
     {
@@ -42,12 +43,14 @@ public partial class DialogueUI : Node
         _choicePanel  = GetNode<Panel>("ChoicePanel");
         _choiceList   = GetNode<VBoxContainer>("ChoicePanel/ChoiceList");
 
+        _dialogueBox.Visible = false;
         _choicePanel.Visible = false;
         _advanceLabel.Visible = false;
 
         DialogueEngine.Instance.NodeChanged += OnNodeChanged;
-        DialogueEngine.Instance.ChoicesAvailable += OnChoicesAvailable;
+        DialogueEngine.Instance.ChoicesAvailable += OnChoicesAvailable;  // no-arg — fetches data via GetCurrentChoiceTexts()
         DialogueEngine.Instance.DialogueEnded += OnDialogueEnded;
+        DialogueEngine.Instance.SceneChangeRequested += _ => OnDialogueEnded();
     }
 
     public override void _Process(double delta)
@@ -64,25 +67,71 @@ public partial class DialogueUI : Node
         if (_visibleChars >= _fullText.Length)
         {
             _textComplete = true;
-            if (!_waitingForChoice)
+            if (_pendingChoices != null)
+            {
+                ShowChoices(_pendingChoices);
+                _pendingChoices = null;
+            }
+            else if (!_waitingForChoice)
+            {
                 _advanceLabel.Visible = true;
+            }
         }
     }
 
-    public override void _Input(InputEvent @event)
+    public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event.IsActionPressed("ui_advance"))
+        // Keyboard shortcuts for choices: 1-4 or A-D
+        if (_waitingForChoice)
+        {
+            int choiceIdx = -1;
+            if (@event is InputEventKey key && key.Pressed && !key.Echo)
+            {
+                choiceIdx = key.Keycode switch
+                {
+                    Key.Key1 or Key.A => 0,
+                    Key.Key2 or Key.B => 1,
+                    Key.Key3 or Key.C => 2,
+                    Key.Key4 or Key.D => 3,
+                    _ => -1
+                };
+            }
+            if (choiceIdx >= 0)
+            {
+                var btns = _choiceList.GetChildren();
+                if (choiceIdx < btns.Count)
+                {
+                    OnChoicePressed(choiceIdx);
+                    GetViewport().SetInputAsHandled();
+                }
+            }
+            return;
+        }
+
+        if (!DialogueEngine.Instance.IsActive) return;
+
+        bool isAdvance = @event.IsActionPressed("ui_advance") ||
+                         (@event is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left && mb.Pressed);
+
+        if (isAdvance)
         {
             if (!_textComplete)
             {
-                // Skip typewriter
+                // First press: skip typewriter
                 _visibleChars = _fullText.Length;
                 _dialogueText.VisibleCharacters = -1;
                 _textComplete = true;
-                if (!_waitingForChoice)
+                if (_pendingChoices != null)
+                {
+                    ShowChoices(_pendingChoices);
+                    _pendingChoices = null;
+                }
+                else
+                {
                     _advanceLabel.Visible = true;
+                }
             }
-            else if (!_waitingForChoice)
+            else
             {
                 DialogueEngine.Instance.Advance();
             }
@@ -92,7 +141,9 @@ public partial class DialogueUI : Node
 
     private void OnNodeChanged(string nodeId, string speaker, string text, string portrait)
     {
+        _dialogueBox.Visible = true;
         _waitingForChoice = false;
+        _pendingChoices = null;
         _choicePanel.Visible = false;
         ClearChoices();
 
@@ -117,25 +168,17 @@ public partial class DialogueUI : Node
         }
     }
 
-    private void OnChoicesAvailable(string[] texts)
+    private void OnChoicesAvailable()
     {
+        // Fetch texts directly from engine — avoids string[] Godot signal marshaling issues
+        var texts = DialogueEngine.Instance.GetCurrentChoiceTexts();
         _waitingForChoice = true;
         _advanceLabel.Visible = false;
 
-        // Wait for typewriter to finish, then show choices
         if (_textComplete)
             ShowChoices(texts);
         else
-            CallDeferred(MethodName.DeferredShowChoices, texts);
-    }
-
-    private void DeferredShowChoices(string[] texts)
-    {
-        // Instant-complete text then show choices
-        _visibleChars = _fullText.Length;
-        _dialogueText.VisibleCharacters = -1;
-        _textComplete = true;
-        ShowChoices(texts);
+            _pendingChoices = texts;
     }
 
     private void ShowChoices(string[] texts)
@@ -165,8 +208,10 @@ public partial class DialogueUI : Node
 
     private void OnDialogueEnded()
     {
-        _advanceLabel.Text = "▶ JOURNAL [J] to review your notes";
-        _advanceLabel.Visible = true;
+        _dialogueBox.Visible = false;
+        _choicePanel.Visible = false;
+        ClearChoices();
+        _waitingForChoice = false;
     }
 
     private void ClearChoices()

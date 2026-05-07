@@ -11,6 +11,17 @@ public static class StoryContent
         // ACT 1 — MIRA'S APARTMENT
         // ─────────────────────────────────────────────
 
+        // Short standalone entry — sets game_started, then EndDialogue so player can walk
+        Add(d, new DialogueNode
+        {
+            Id = "apt_narration",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "The Burgue. Three years since the guns fell silent. Your father's study. The locked drawer, now open. A journal bound in faerie-silk. A map folded sixteen times. Tonight, everything changes.\n\n— Walk to the constable at the door. —",
+            SetFlags = new[] { "game_started" }
+            // No AutoNext — EndDialogue fires, player can walk
+        });
+
         Add(d, new DialogueNode
         {
             Id = "intro",
@@ -939,7 +950,7 @@ public static class StoryContent
                 new DialogueChoice
                 {
                     Text = "Hand the map to Krill for official protection, if she's here.",
-                    NextId = "choice_krill_map",
+                    NextId = "epilogue_krill_arrives",
                     SetFlags = new[] { "map_to_krill" },
                     RequireFlag = "krill_ally",
                     JournalEntry = "I gave the map to Krill. The law protects it now. What that means for the people who need it, I'm not sure.",
@@ -1013,7 +1024,7 @@ public static class StoryContent
         // Epilogue C — Map to Krill
         Add(d, new DialogueNode
         {
-            Id = "choice_krill_map",
+            Id = "epilogue_krill_arrives",
             Speaker = "Krill",
             Portrait = "krill",
             RequireFlag = "map_to_krill",

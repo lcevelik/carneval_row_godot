@@ -1,11 +1,12 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
-[ext_resource type="Script" path="res://scripts/SceneDirector.cs" id="1_nqhk0"]
-[ext_resource type="Script" path="res://scripts/LocationScene.cs" id="2_nmwdg"]
-[ext_resource type="Script" path="res://scripts/DialogueUI.cs" id="3_c1oni"]
-[ext_resource type="Script" path="res://scripts/JournalUI.cs" id="4_quyw6"]
+[ext_resource type="Script" path="res://scripts/SceneDirector.cs" id="1_t4sgg"]
+[ext_resource type="Script" path="res://scripts/RoomScene.cs" id="2_xx4lf"]
+[ext_resource type="Script" path="res://scripts/PlayerCharacter.cs" id="3_r5pnv"]
+[ext_resource type="Script" path="res://scripts/DialogueUI.cs" id="4_h8fkl"]
+[ext_resource type="Script" path="res://scripts/JournalUI.cs" id="5_fwqh8"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n557w"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5ytye"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
@@ -17,7 +18,7 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.35, 0.26, 0.5, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_epge2"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6yglv"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
@@ -29,12 +30,12 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.55, 0.42, 0.75, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m4olv"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u33b0"]
 bg_color = Color(0.05, 0.03, 0.1, 0.93)
 border_width_top = 2
 border_color = Color(0.3, 0.22, 0.45, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mt7ln"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wy1h7"]
 bg_color = Color(0.08, 0.05, 0.15, 1)
 border_width_left = 2
 border_width_top = 2
@@ -42,9 +43,9 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.35, 0.25, 0.5, 1)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_38j5u"]
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_r8kjy"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1ywyi"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_igbss"]
 content_margin_left = 12.0
 content_margin_top = 12.0
 content_margin_right = 12.0
@@ -56,10 +57,10 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.35, 0.25, 0.5, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cqs05"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mruu1"]
 bg_color = Color(0.04, 0.03, 0.08, 0.96)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bbudu"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5uwwf"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
@@ -71,7 +72,7 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.35, 0.26, 0.5, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kfusm"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dsfux"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
@@ -84,26 +85,21 @@ border_width_bottom = 1
 border_color = Color(0.55, 0.42, 0.75, 1)
 
 [node name="Main" type="Node2D"]
-script = ExtResource("1_nqhk0")
+script = ExtResource("1_t4sgg")
 
-[node name="Background" type="Node2D" parent="."]
-script = ExtResource("2_nmwdg")
+[node name="World" type="Node2D" parent="."]
 
-[node name="FarLayer" type="Node2D" parent="Background"]
+[node name="Room" type="Node2D" parent="World"]
+script = ExtResource("2_xx4lf")
 
-[node name="MidLayer" type="Node2D" parent="Background"]
+[node name="NPCs" type="Node" parent="World"]
 
-[node name="NearLayer" type="Node2D" parent="Background"]
-
-[node name="FadeRect" type="ColorRect" parent="."]
-offset_right = 1280.0
-offset_bottom = 720.0
-mouse_filter = 2
-color = Color(0, 0, 0, 0)
+[node name="Player" type="CharacterBody2D" parent="World"]
+script = ExtResource("3_r5pnv")
 
 [node name="GameUI" type="CanvasLayer" parent="."]
 layer = 10
-script = ExtResource("3_c1oni")
+script = ExtResource("4_h8fkl")
 
 [node name="LocationLabel" type="Label" parent="GameUI"]
 offset_left = 16.0
@@ -117,8 +113,8 @@ offset_left = 1080.0
 offset_top = 8.0
 offset_right = 1265.0
 offset_bottom = 44.0
-theme_override_styles/normal = SubResource("StyleBoxFlat_n557w")
-theme_override_styles/hover = SubResource("StyleBoxFlat_epge2")
+theme_override_styles/normal = SubResource("StyleBoxFlat_5ytye")
+theme_override_styles/hover = SubResource("StyleBoxFlat_6yglv")
 theme_override_colors/font_color = Color(0.75, 0.7, 0.85, 1)
 theme_override_colors/font_hover_color = Color(0.95, 0.9, 1, 1)
 text = "JOURNAL  [J]"
@@ -127,7 +123,7 @@ text = "JOURNAL  [J]"
 offset_top = 520.0
 offset_right = 1280.0
 offset_bottom = 720.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_m4olv")
+theme_override_styles/panel = SubResource("StyleBoxFlat_u33b0")
 
 [node name="PortraitBox" type="Panel" parent="GameUI/DialogueBox"]
 layout_mode = 0
@@ -135,7 +131,7 @@ offset_left = 10.0
 offset_top = 10.0
 offset_right = 185.0
 offset_bottom = 185.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_mt7ln")
+theme_override_styles/panel = SubResource("StyleBoxFlat_wy1h7")
 
 [node name="PortraitLabel" type="Label" parent="GameUI/DialogueBox/PortraitBox"]
 layout_mode = 0
@@ -153,7 +149,7 @@ offset_left = 196.0
 offset_top = 10.0
 offset_right = 1266.0
 offset_bottom = 185.0
-theme_override_styles/panel = SubResource("StyleBoxEmpty_38j5u")
+theme_override_styles/panel = SubResource("StyleBoxEmpty_r8kjy")
 
 [node name="SpeakerLabel" type="Label" parent="GameUI/DialogueBox/TextBox"]
 layout_mode = 0
@@ -176,14 +172,13 @@ scroll_active = false
 
 [node name="AdvanceLabel" type="Label" parent="GameUI/DialogueBox/TextBox"]
 layout_mode = 0
-offset_left = 900.0
-offset_top = 148.0
-offset_right = 1065.0
-offset_bottom = 172.0
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.5, 0.45, 0.6, 1)
-text = "▶  SPACE"
-horizontal_alignment = 2
+offset_top = 145.0
+offset_right = 1060.0
+offset_bottom = 173.0
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.7, 0.62, 0.85, 1)
+text = "▼  Click or press SPACE to continue  ▼"
+horizontal_alignment = 1
 
 [node name="ChoicePanel" type="Panel" parent="GameUI"]
 visible = false
@@ -191,7 +186,7 @@ offset_left = 290.0
 offset_top = 220.0
 offset_right = 990.0
 offset_bottom = 500.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_1ywyi")
+theme_override_styles/panel = SubResource("StyleBoxFlat_igbss")
 
 [node name="ChoiceList" type="VBoxContainer" parent="GameUI/ChoicePanel"]
 layout_mode = 0
@@ -208,8 +203,8 @@ visible = false
 [node name="JournalPanel" type="Panel" parent="JournalLayer"]
 offset_right = 1280.0
 offset_bottom = 720.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_cqs05")
-script = ExtResource("4_quyw6")
+theme_override_styles/panel = SubResource("StyleBoxFlat_mruu1")
+script = ExtResource("5_fwqh8")
 
 [node name="JournalTitle" type="Label" parent="JournalLayer/JournalPanel"]
 layout_mode = 0
@@ -230,6 +225,17 @@ offset_right = 1200.0
 offset_bottom = 74.0
 color = Color(0.3, 0.22, 0.4, 1)
 
+[node name="JournalHint" type="Label" parent="JournalLayer/JournalPanel"]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 56.0
+offset_right = 1120.0
+offset_bottom = 79.0
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.45, 0.4, 0.55, 1)
+text = "Press J or ESC to close"
+horizontal_alignment = 1
+
 [node name="JournalScroll" type="ScrollContainer" parent="JournalLayer/JournalPanel"]
 layout_mode = 0
 offset_left = 80.0
@@ -243,12 +249,12 @@ theme_override_constants/separation = 8
 
 [node name="JournalClose" type="Button" parent="JournalLayer/JournalPanel"]
 layout_mode = 0
-offset_left = 1120.0
-offset_top = 16.0
-offset_right = 1265.0
-offset_bottom = 52.0
-theme_override_styles/normal = SubResource("StyleBoxFlat_bbudu")
-theme_override_styles/hover = SubResource("StyleBoxFlat_kfusm")
+offset_left = 1100.0
+offset_top = 14.0
+offset_right = 1245.0
+offset_bottom = 50.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_5uwwf")
+theme_override_styles/hover = SubResource("StyleBoxFlat_dsfux")
 theme_override_colors/font_color = Color(0.75, 0.7, 0.85, 1)
 theme_override_colors/font_hover_color = Color(0.95, 0.9, 1, 1)
 text = "CLOSE  [ESC]"

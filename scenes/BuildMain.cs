@@ -1,50 +1,45 @@
 using Godot;
 
-/// Scene builder — run: dotnet build && timeout 90 godot --headless --script scenes/BuildMain.cs
+/// Builds main.tscn — top-down RPG scene.
+/// Run: dotnet build && godot --headless --script scenes/BuildMain.cs
 public partial class BuildMain : SceneBuilderBase
 {
     public override void _Initialize()
     {
-        GD.Print("Building main.tscn...");
+        GD.Print("Building main.tscn (top-down)...");
 
         var temp = new Node();
         var root = new Node2D();
         root.Name = "Main";
         temp.AddChild(root);
 
-        // ── Background (parallax layers, managed by LocationScene) ──
-        var background = new Node2D();
-        background.Name = "Background";
-        root.AddChild(background);
+        // ── World node (contains room + npcs + player) ──
+        var world = new Node2D();
+        world.Name = "World";
+        root.AddChild(world);
 
-        var farLayer = new Node2D();
-        farLayer.Name = "FarLayer";
-        background.AddChild(farLayer);
+        // Room (RoomScene script applied below)
+        var room = new Node2D();
+        room.Name = "Room";
+        world.AddChild(room);
 
-        var midLayer = new Node2D();
-        midLayer.Name = "MidLayer";
-        background.AddChild(midLayer);
+        // NPC container
+        var npcs = new Node();
+        npcs.Name = "NPCs";
+        world.AddChild(npcs);
 
-        var nearLayer = new Node2D();
-        nearLayer.Name = "NearLayer";
-        background.AddChild(nearLayer);
+        // Player (PlayerCharacter script applied below)
+        var player = new CharacterBody2D();
+        player.Name = "Player";
+        world.AddChild(player);
 
-        // ── Fade overlay for transitions ──
-        var fadeRect = new ColorRect();
-        fadeRect.Name = "FadeRect";
-        fadeRect.Position = Vector2.Zero;
-        fadeRect.Size = new Vector2(1280, 720);
-        fadeRect.Color = new Color(0, 0, 0, 0);
-        fadeRect.MouseFilter = Control.MouseFilterEnum.Ignore;
-        root.AddChild(fadeRect);
-
-        // ── Game UI CanvasLayer ──
+        // ── Game UI (CanvasLayer 10 — dialogue overlay) ──
         var gameUI = new CanvasLayer();
         gameUI.Name = "GameUI";
         gameUI.Layer = 10;
         root.AddChild(gameUI);
 
-        // Location label (top left)
+        // Location label (top-left)
         var locationLabel = new Label();
         locationLabel.Name = "LocationLabel";
         locationLabel.Position = new Vector2(16, 12);
@@ -52,7 +47,7 @@ public partial class BuildMain : SceneBuilderBase
         locationLabel.AddThemeColorOverride("font_color", new Color(0.65f, 0.60f, 0.55f));
         gameUI.AddChild(locationLabel);
 
-        // Journal button (top right)
+        // Journal button (top-right)
         var journalBtn = new Button();
         journalBtn.Name = "JournalBtn";
         journalBtn.Position = new Vector2(1080, 8);
@@ -61,7 +56,7 @@ public partial class BuildMain : SceneBuilderBase
         ApplyButtonStyle(journalBtn);
         gameUI.AddChild(journalBtn);
 
-        // ── Dialogue Box (bottom strip) ──
+        // Dialogue Box (bottom strip)
         var dialogueBox = new Panel();
         dialogueBox.Name = "DialogueBox";
         dialogueBox.Position = new Vector2(0, 520);
@@ -73,7 +68,7 @@ public partial class BuildMain : SceneBuilderBase
         dialogueBox.AddThemeStyleboxOverride("panel", dbStyle);
         gameUI.AddChild(dialogueBox);
 
-        // Portrait box (left side of dialogue)
+        // Portrait box
         var portraitBox = new Panel();
         portraitBox.Name = "PortraitBox";
         portraitBox.Position = new Vector2(10, 10);
@@ -85,7 +80,6 @@ public partial class BuildMain : SceneBuilderBase
         portraitBox.AddThemeStyleboxOverride("panel", pbStyle);
         dialogueBox.AddChild(portraitBox);
 
-        // Portrait character symbol label
         var portraitLabel = new Label();
         portraitLabel.Name = "PortraitLabel";
         portraitLabel.Position = new Vector2(0, 0);
@@ -97,26 +91,22 @@ public partial class BuildMain : SceneBuilderBase
         portraitLabel.AddThemeFontSizeOverride("font_size", 48);
         portraitBox.AddChild(portraitLabel);
 
-        // Text box (right of portrait)
+        // Text box
         var textBox = new Panel();
         textBox.Name = "TextBox";
         textBox.Position = new Vector2(196, 10);
         textBox.Size = new Vector2(1070, 175);
-        var tbStyle = new StyleBoxEmpty();
-        textBox.AddThemeStyleboxOverride("panel", tbStyle);
+        textBox.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
         dialogueBox.AddChild(textBox);
 
-        // Speaker name
         var speakerLabel = new Label();
         speakerLabel.Name = "SpeakerLabel";
         speakerLabel.Position = new Vector2(4, 4);
         speakerLabel.Size = new Vector2(1060, 28);
-        speakerLabel.Text = "";
         speakerLabel.AddThemeColorOverride("font_color", new Color(0.85f, 0.75f, 0.55f));
         speakerLabel.AddThemeFontSizeOverride("font_size", 18);
         textBox.AddChild(speakerLabel);
 
-        // Dialogue text (rich text label with word wrap)
         var dialogueText = new RichTextLabel();
         dialogueText.Name = "DialogueText";
         dialogueText.Position = new Vector2(4, 36);
@@ -127,18 +117,17 @@ public partial class BuildMain : SceneBuilderBase
         dialogueText.AddThemeFontSizeOverride("normal_font_size", 17);
         textBox.AddChild(dialogueText);
 
-        // Advance hint label
         var advanceLabel = new Label();
         advanceLabel.Name = "AdvanceLabel";
-        advanceLabel.Position = new Vector2(900, 148);
-        advanceLabel.Size = new Vector2(165, 24);
-        advanceLabel.Text = "▶  SPACE";
-        advanceLabel.HorizontalAlignment = HorizontalAlignment.Right;
-        advanceLabel.AddThemeColorOverride("font_color", new Color(0.50f, 0.45f, 0.60f));
-        advanceLabel.AddThemeFontSizeOverride("font_size", 14);
+        advanceLabel.Position = new Vector2(0, 145);
+        advanceLabel.Size = new Vector2(1060, 28);
+        advanceLabel.Text = "▼  Click or press SPACE to continue  ▼";
+        advanceLabel.HorizontalAlignment = HorizontalAlignment.Center;
+        advanceLabel.AddThemeColorOverride("font_color", new Color(0.70f, 0.62f, 0.85f));
+        advanceLabel.AddThemeFontSizeOverride("font_size", 15);
         textBox.AddChild(advanceLabel);
 
-        // ── Choice Panel (center screen, hidden by default) ──
+        // Choice Panel
         var choicePanel = new Panel();
         choicePanel.Name = "ChoicePanel";
         choicePanel.Position = new Vector2(290, 220);
@@ -159,14 +148,13 @@ public partial class BuildMain : SceneBuilderBase
         choiceList.AddThemeConstantOverride("separation", 10);
         choicePanel.AddChild(choiceList);
 
-        // ── Journal Layer (CanvasLayer, hidden by default) ──
+        // ── Journal Layer (CanvasLayer 20) ──
         var journalLayer = new CanvasLayer();
         journalLayer.Name = "JournalLayer";
         journalLayer.Layer = 20;
         journalLayer.Visible = false;
         root.AddChild(journalLayer);
 
-        // Journal Panel (full screen overlay)
         var journalPanel = new Panel();
         journalPanel.Name = "JournalPanel";
         journalPanel.Position = new Vector2(0, 0);
@@ -176,7 +164,6 @@ public partial class BuildMain : SceneBuilderBase
         journalPanel.AddThemeStyleboxOverride("panel", jpStyle);
         journalLayer.AddChild(journalPanel);
 
-        // Journal title
         var journalTitle = new Label();
         journalTitle.Name = "JournalTitle";
         journalTitle.Position = new Vector2(160, 24);
@@ -187,7 +174,6 @@ public partial class BuildMain : SceneBuilderBase
         journalTitle.AddThemeFontSizeOverride("font_size", 24);
         journalPanel.AddChild(journalTitle);
 
-        // Divider
         var divider = new ColorRect();
         divider.Name = "Divider";
         divider.Position = new Vector2(80, 72);
@@ -195,37 +181,43 @@ public partial class BuildMain : SceneBuilderBase
         divider.Color = new Color(0.30f, 0.22f, 0.40f);
         journalPanel.AddChild(divider);
 
-        // Scroll container
+        var journalHint = new Label();
+        journalHint.Name = "JournalHint";
+        journalHint.Position = new Vector2(160, 56);
+        journalHint.Size = new Vector2(960, 20);
+        journalHint.Text = "Press J or ESC to close";
+        journalHint.HorizontalAlignment = HorizontalAlignment.Center;
+        journalHint.AddThemeColorOverride("font_color", new Color(0.45f, 0.40f, 0.55f));
+        journalHint.AddThemeFontSizeOverride("font_size", 13);
+        journalPanel.AddChild(journalHint);
+
         var journalScroll = new ScrollContainer();
         journalScroll.Name = "JournalScroll";
         journalScroll.Position = new Vector2(80, 84);
         journalScroll.Size = new Vector2(1120, 570);
         journalPanel.AddChild(journalScroll);
 
-        // Journal entries container
         var journalEntries = new VBoxContainer();
         journalEntries.Name = "JournalEntries";
         journalEntries.AddThemeConstantOverride("separation", 8);
         journalScroll.AddChild(journalEntries);
 
-        // Close button
         var journalClose = new Button();
         journalClose.Name = "JournalClose";
-        journalClose.Position = new Vector2(1120, 16);
+        journalClose.Position = new Vector2(1100, 14);
         journalClose.Size = new Vector2(145, 36);
         journalClose.Text = "CLOSE  [ESC]";
         ApplyButtonStyle(journalClose);
         journalPanel.AddChild(journalClose);
 
-        // ── Attach scripts LAST (SetScript disposes C# wrappers — see quirks.md) ──
-        // Child scripts first; their wrappers die but PackAndSave gets fresh refs via GetChildren()
-        background.SetScript(GD.Load("res://scripts/LocationScene.cs"));
+        // ── Attach scripts (SetScript disposes C# wrappers) ──
+        room.SetScript(GD.Load("res://scripts/RoomScene.cs"));
+        player.SetScript(GD.Load("res://scripts/PlayerCharacter.cs"));
         gameUI.SetScript(GD.Load("res://scripts/DialogueUI.cs"));
         journalPanel.SetScript(GD.Load("res://scripts/JournalUI.cs"));
 
-        // Root script: call WHILE root is still in temp, then re-obtain fresh wrapper
-        root.SetScript(GD.Load("res://scripts/SceneDirector.cs")); // root wrapper dies here
-        var rootNode = temp.GetChild(0);   // fresh wrapper for the same Godot object
+        root.SetScript(GD.Load("res://scripts/SceneDirector.cs"));
+        var rootNode = temp.GetChild(0);
         temp.RemoveChild(rootNode);
         temp.Free();
 

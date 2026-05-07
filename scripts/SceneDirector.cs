@@ -1,108 +1,414 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 
-/// Root script for main.tscn — orchestrates scene transitions, journal toggle, and game start.
+/// Root script. Manages rooms, NPC placement, dialogue lock/unlock, journal, exit zones, fade.
 public partial class SceneDirector : Node2D
 {
-    private ColorRect _fadeRect = null!;
-    private CanvasLayer _journalLayer = null!;
-    private Label _locationLabel = null!;
-    private Node2D _farLayer = null!, _midLayer = null!, _nearLayer = null!;
+    // ── Node references ───────────────────────────────────────
+    private RoomScene       _room   = null!;
+    private Node            _npcs   = null!;
+    private Node            _exits  = null!;
+    private PlayerCharacter _player = null!;
+    private CanvasLayer     _journalLayer  = null!;
+    private Label           _locationLabel = null!;
+    private ColorRect       _fadeOverlay   = null!;
+    private MiniMapUI       _miniMap       = null!;
+    private bool            _fading;
 
-    private LocationScene? _locationScene;
-    private DialogueUI? _dialogueUI;
-    private JournalUI? _journalUI;
+    private RoomScene.RoomId _currentRoom = RoomScene.RoomId.Apartment;
 
-    private static readonly Dictionary<string, string> LocationNames = new()
+    private static readonly Dictionary<string, RoomScene.RoomId> SceneKeyMap = new()
     {
-        ["mira_apartment"] = "Mira's Apartment — Evening",
-        ["carnival_row"] = "Carnival Row — The Market",
-        ["docklands"] = "The Docklands — Dawn",
-        ["black_row"] = "The Black Row",
-        ["underneath"] = "The Underneath"
+        ["carnival_row"] = RoomScene.RoomId.CarnivalRow,
+        ["docklands"]    = RoomScene.RoomId.Docklands,
+        ["black_row"]    = RoomScene.RoomId.BlackRow,
+        ["underneath"]   = RoomScene.RoomId.Underneath,
+        ["apartment"]    = RoomScene.RoomId.Apartment,
     };
 
+    private static readonly Random _rng = new();
+
+    // ── NPC definitions ───────────────────────────────────────
+    private record NpcDef(
+        string DisplayName, string DialogueId,
+        CharacterSprite.Race Race, CharacterSprite.Dir Facing,
+        Color Skin, Color Hair, Color Cloth, Color Legs,
+        Vector2 Position,
+        string RequireFlag = "", string RequireNotFlag = "",
+        bool Roam = false);
+
+    private static readonly Dictionary<RoomScene.RoomId, NpcDef[]> RoomNpcs = new()
+    {
+        [RoomScene.RoomId.Apartment] = new NpcDef[]
+        {
+            new("Constable Krill", "krill_knock",
+                CharacterSprite.Race.Human, CharacterSprite.Dir.Down,
+                new Color(0.72f, 0.50f, 0.36f), new Color(0.18f, 0.14f, 0.24f),
+                new Color(0.12f, 0.18f, 0.52f), new Color(0.08f, 0.10f, 0.28f),
+                new Vector2(10 * 32f, 4 * 32f), RequireFlag: "game_started"),
+        },
+        [RoomScene.RoomId.CarnivalRow] = new NpcDef[]
+        {
+            new("Torin", "market_torin",
+                CharacterSprite.Race.Trow, CharacterSprite.Dir.Down,
+                new Color(0.55f, 0.60f, 0.65f), new Color(0.35f, 0.38f, 0.42f),
+                new Color(0.28f, 0.30f, 0.32f), new Color(0.18f, 0.20f, 0.22f),
+                new Vector2(8 * 32f, 5 * 32f), RequireFlag: "at_carnival_row"),
+            new("Verity", "verity_intro",
+                CharacterSprite.Race.Pix, CharacterSprite.Dir.Down,
+                new Color(0.72f, 0.58f, 0.82f), new Color(0.42f, 0.20f, 0.60f),
+                new Color(0.50f, 0.20f, 0.72f), new Color(0.30f, 0.10f, 0.45f),
+                new Vector2(18 * 32f, 8 * 32f), RequireFlag: "met_verity"),
+            new("Pix Merchant", "",
+                CharacterSprite.Race.Pix, CharacterSprite.Dir.Left,
+                new Color(0.65f, 0.52f, 0.78f), new Color(0.30f, 0.15f, 0.50f),
+                new Color(0.40f, 0.15f, 0.55f), new Color(0.22f, 0.08f, 0.32f),
+                new Vector2(5 * 32f, 3 * 32f), Roam: true),
+            new("Worker", "",
+                CharacterSprite.Race.Human, CharacterSprite.Dir.Right,
+                new Color(0.78f, 0.62f, 0.48f), new Color(0.28f, 0.18f, 0.10f),
+                new Color(0.30f, 0.26f, 0.22f), new Color(0.18f, 0.14f, 0.10f),
+                new Vector2(14 * 32f, 10 * 32f), Roam: true),
+        },
+        [RoomScene.RoomId.Docklands] = new NpcDef[]
+        {
+            new("Torin", "dock_torin_check",
+                CharacterSprite.Race.Trow, CharacterSprite.Dir.Right,
+                new Color(0.55f, 0.60f, 0.65f), new Color(0.35f, 0.38f, 0.42f),
+                new Color(0.25f, 0.28f, 0.30f), new Color(0.15f, 0.17f, 0.19f),
+                new Vector2(14 * 32f, 5 * 32f), RequireFlag: "at_docklands"),
+            new("Dock Worker", "",
+                CharacterSprite.Race.Trow, CharacterSprite.Dir.Down,
+                new Color(0.50f, 0.55f, 0.58f), new Color(0.30f, 0.33f, 0.36f),
+                new Color(0.22f, 0.24f, 0.26f), new Color(0.12f, 0.13f, 0.14f),
+                new Vector2(6 * 32f, 4 * 32f), Roam: true),
+            new("Sailor", "",
+                CharacterSprite.Race.Human, CharacterSprite.Dir.Left,
+                new Color(0.80f, 0.65f, 0.50f), new Color(0.22f, 0.16f, 0.10f),
+                new Color(0.20f, 0.28f, 0.38f), new Color(0.12f, 0.18f, 0.24f),
+                new Vector2(18 * 32f, 7 * 32f), Roam: true),
+        },
+        [RoomScene.RoomId.BlackRow] = new NpcDef[]
+        {
+            new("Verity", "verity_blackrow",
+                CharacterSprite.Race.Pix, CharacterSprite.Dir.Down,
+                new Color(0.72f, 0.58f, 0.82f), new Color(0.42f, 0.20f, 0.60f),
+                new Color(0.50f, 0.20f, 0.72f), new Color(0.30f, 0.10f, 0.45f),
+                new Vector2(8 * 32f, 6 * 32f), RequireFlag: "at_black_row"),
+            new("Constable Krill", "krill_arrives",
+                CharacterSprite.Race.Human, CharacterSprite.Dir.Left,
+                new Color(0.72f, 0.50f, 0.36f), new Color(0.18f, 0.14f, 0.24f),
+                new Color(0.12f, 0.18f, 0.52f), new Color(0.08f, 0.10f, 0.28f),
+                new Vector2(16 * 32f, 8 * 32f), RequireFlag: "krill_ally"),
+            new("Pix Child", "",
+                CharacterSprite.Race.Pix, CharacterSprite.Dir.Down,
+                new Color(0.68f, 0.55f, 0.78f), new Color(0.40f, 0.20f, 0.58f),
+                new Color(0.35f, 0.18f, 0.48f), new Color(0.20f, 0.10f, 0.28f),
+                new Vector2(12 * 32f, 4 * 32f), Roam: true),
+        },
+        [RoomScene.RoomId.Underneath] = new NpcDef[]
+        {
+            new("Verity", "verity_underneath",
+                CharacterSprite.Race.Pix, CharacterSprite.Dir.Right,
+                new Color(0.72f, 0.58f, 0.82f), new Color(0.42f, 0.20f, 0.60f),
+                new Color(0.50f, 0.20f, 0.72f), new Color(0.30f, 0.10f, 0.45f),
+                new Vector2(5 * 32f, 9 * 32f), RequireFlag: "at_underneath"),
+            new("Crane", "crane_confrontation",
+                CharacterSprite.Race.Human, CharacterSprite.Dir.Left,
+                new Color(0.68f, 0.42f, 0.30f), new Color(0.25f, 0.08f, 0.06f),
+                new Color(0.60f, 0.08f, 0.06f), new Color(0.30f, 0.04f, 0.04f),
+                new Vector2(16 * 32f, 9 * 32f), RequireFlag: "at_underneath",
+                RequireNotFlag: "confronted_crane"),
+        },
+    };
+
+    // ── Exit zone definitions ─────────────────────────────────
+    // World-space position (centre of archway), target room, flag required to use exit
+    private record ExitDef(
+        Vector2 Position,
+        RoomScene.RoomId Target,
+        string Label,
+        string RequireFlag = "");
+
+    private static readonly Dictionary<RoomScene.RoomId, ExitDef[]> RoomExits = new()
+    {
+        [RoomScene.RoomId.Apartment] = new[]
+        {
+            // Door to the Row — unlocks after Krill scene sets act1_complete
+            new ExitDef(new Vector2(21 * 32f, 8 * 32f), RoomScene.RoomId.CarnivalRow,
+                        "→ Carnival Row", "act1_complete"),
+        },
+        [RoomScene.RoomId.CarnivalRow] = new[]
+        {
+            // Back to apartment (always once you've been there)
+            new ExitDef(new Vector2(1 * 32f, 7 * 32f), RoomScene.RoomId.Apartment,
+                        "← Apartment", "game_started"),
+            // Docks exit — only after story sends you there
+            new ExitDef(new Vector2(26 * 32f, 5 * 32f), RoomScene.RoomId.Docklands,
+                        "→ Docklands", "at_docklands"),
+            // Black Row alley exit
+            new ExitDef(new Vector2(14 * 32f, 14 * 32f), RoomScene.RoomId.BlackRow,
+                        "↓ Black Row", "at_black_row"),
+        },
+        [RoomScene.RoomId.Docklands] = new[]
+        {
+            new ExitDef(new Vector2(1 * 32f, 5 * 32f), RoomScene.RoomId.CarnivalRow,
+                        "← Carnival Row", "at_docklands"),
+        },
+        [RoomScene.RoomId.BlackRow] = new[]
+        {
+            new ExitDef(new Vector2(12 * 32f, 1 * 32f), RoomScene.RoomId.CarnivalRow,
+                        "↑ Carnival Row", "at_black_row"),
+            new ExitDef(new Vector2(21 * 32f, 7 * 32f), RoomScene.RoomId.Underneath,
+                        "→ The Underneath", "at_underneath"),
+        },
+        [RoomScene.RoomId.Underneath] = new[]
+        {
+            new ExitDef(new Vector2(1 * 32f, 8 * 32f), RoomScene.RoomId.BlackRow,
+                        "← Black Row", "at_underneath"),
+        },
+    };
+
+    // ── Arrival flags ─────────────────────────────────────────
+    private static readonly Dictionary<RoomScene.RoomId, string> EntryDialogue = new()
+    {
+        [RoomScene.RoomId.Apartment] = "apt_narration",
+    };
+
+    private static readonly Dictionary<RoomScene.RoomId, string> ArrivalFlag = new()
+    {
+        [RoomScene.RoomId.CarnivalRow] = "at_carnival_row",
+        [RoomScene.RoomId.Docklands]   = "at_docklands",
+        [RoomScene.RoomId.BlackRow]    = "at_black_row",
+        [RoomScene.RoomId.Underneath]  = "at_underneath",
+    };
+
+    private static readonly Dictionary<RoomScene.RoomId, string> RoomDisplayName = new()
+    {
+        [RoomScene.RoomId.Apartment]   = "Mira's Apartment — Evening",
+        [RoomScene.RoomId.CarnivalRow] = "Carnival Row — Night Market",
+        [RoomScene.RoomId.Docklands]   = "The Docklands — Before Dawn",
+        [RoomScene.RoomId.BlackRow]    = "Black Row — The Tenements",
+        [RoomScene.RoomId.Underneath]  = "The Underneath",
+    };
+
+    // ── Lifecycle ─────────────────────────────────────────────
     public override void _Ready()
     {
-        _fadeRect = GetNode<ColorRect>("FadeRect");
-        _journalLayer = GetNode<CanvasLayer>("JournalLayer");
+        _room   = GetNode<RoomScene>("World/Room");
+        _npcs   = GetNode<Node>("World/NPCs");
+        _player = GetNode<PlayerCharacter>("World/Player");
+        _journalLayer  = GetNode<CanvasLayer>("JournalLayer");
         _locationLabel = GetNode<Label>("GameUI/LocationLabel");
-        _farLayer = GetNode<Node2D>("Background/FarLayer");
-        _midLayer = GetNode<Node2D>("Background/MidLayer");
-        _nearLayer = GetNode<Node2D>("Background/NearLayer");
 
-        _locationScene = GetNode<LocationScene>("Background");
-        _dialogueUI = GetNode<DialogueUI>("GameUI");
-        _journalUI = GetNode<JournalUI>("JournalLayer/JournalPanel");
+        // Ambient audio manager (procedural synthesis, no files needed)
+        var audio = new AudioManager();
+        audio.Name = "AudioManager";
+        AddChild(audio);
 
-        DialogueEngine.Instance.SceneChangeRequested += OnSceneChangeRequested;
-        DialogueEngine.Instance.DialogueEnded += OnDialogueEnded;
+        // Exit zone container (sibling of NPCs under World)
+        _exits = new Node();
+        _exits.Name = "Exits";
+        GetNode<Node>("World").AddChild(_exits);
+
+        // Full-screen fade overlay on a top canvas layer
+        var fadeLayer = new CanvasLayer();
+        fadeLayer.Layer = 99;
+        AddChild(fadeLayer);
+        _fadeOverlay = new ColorRect();
+        _fadeOverlay.Color = new Color(0f, 0f, 0f, 1f);
+        _fadeOverlay.Modulate = new Color(1f, 1f, 1f, 0f); // start transparent
+        _fadeOverlay.AnchorRight  = 1f;
+        _fadeOverlay.AnchorBottom = 1f;
+        _fadeOverlay.MouseFilter = Control.MouseFilterEnum.Ignore;
+        fadeLayer.AddChild(_fadeOverlay);
+
+        // Minimap — live top-right overlay (GameUI node has DialogueUI script, use Node base)
+        _miniMap = new MiniMapUI();
+        _miniMap.Name = "MiniMap";
+        GetNode<Node>("GameUI").CallDeferred(Node.MethodName.AddChild, _miniMap);
 
         GetNode<Button>("GameUI/JournalBtn").Pressed += OnJournalToggle;
         GetNode<Button>("JournalLayer/JournalPanel/JournalClose").Pressed += OnJournalClose;
 
-        _fadeRect.Color = new Color(0, 0, 0, 1);
-        LoadScene("mira_apartment", startDialogue: "intro");
-        FadeIn();
+        DialogueEngine.Instance.DialogueEnded        += OnDialogueEnded;
+        DialogueEngine.Instance.SceneChangeRequested += OnSceneChangeRequested;
+
+        // Fade in from black on game start
+        _fadeOverlay.Modulate = new Color(1f, 1f, 1f, 1f);
+        LoadRoom(RoomScene.RoomId.Apartment);
+        var t = CreateTween();
+        t.TweenProperty(_fadeOverlay, "modulate:a", 0f, 0.5f);
     }
 
     public override void _Input(InputEvent @event)
     {
-        if (@event.IsActionPressed("journal_toggle"))
+        if (_journalLayer.Visible)
         {
-            if (_journalLayer.Visible)
+            if (@event.IsActionPressed("ui_cancel") || @event.IsActionPressed("journal_toggle"))
+            {
                 OnJournalClose();
-            else
-                OnJournalToggle();
+                GetViewport().SetInputAsHandled();
+            }
+        }
+        else if (@event.IsActionPressed("journal_toggle"))
+        {
+            OnJournalToggle();
+            GetViewport().SetInputAsHandled();
         }
     }
 
-    private void LoadScene(string locationKey, string? startDialogue = null)
+    // ── Room management ───────────────────────────────────────
+    private void LoadRoom(RoomScene.RoomId id)
     {
-        GameState.Instance.CurrentLocation = locationKey;
-        _locationLabel.Text = LocationNames.GetValueOrDefault(locationKey, locationKey);
-        _locationScene?.SetLocation(locationKey);
+        _currentRoom = id;
+        _room.LoadRoom(id);
 
-        if (startDialogue != null)
-            DialogueEngine.Instance.StartDialogue(startDialogue);
+        _player.Camera.LimitLeft   = 0;
+        _player.Camera.LimitTop    = 0;
+        _player.Camera.LimitRight  = _room.RoomWidthPx;
+        _player.Camera.LimitBottom = _room.RoomHeightPx;
+
+        _player.GlobalPosition = RoomScene.PlayerStart[id];
+        _player.NearbyNpc = null;
+
+        if (ArrivalFlag.TryGetValue(id, out var arrFlag))
+            GameState.Instance.SetFlag(arrFlag);
+
+        AudioManager.Instance.SetRoom(id);
+
+        PlaceNpcs(id);
+        PlaceExits(id);
+
+        _locationLabel.Text = RoomDisplayName.TryGetValue(id, out var label) ? label : "";
+        _miniMap.SetRoom(_room.GetGrid(),
+                         RoomDisplayName.TryGetValue(id, out var rn) ? rn : "",
+                         _player, _npcs, _exits);
+
+        string seenFlag = $"visited_{id}";
+        if (!GameState.Instance.HasFlag(seenFlag) && EntryDialogue.TryGetValue(id, out var dlgId))
+        {
+            GameState.Instance.SetFlag(seenFlag);
+            StartAndLock(dlgId);
+        }
     }
 
-    private void OnSceneChangeRequested(string locationKey)
+    private void FadeToRoom(RoomScene.RoomId id)
     {
+        if (_fading) return;
+        _fading = true;
+        _player.DialogueLocked = true;
+
         var tween = CreateTween();
-        tween.TweenProperty(_fadeRect, "color:a", 1.0f, 0.6f);
-        tween.TweenCallback(Callable.From(() => {
-            string nextDialogue = locationKey switch {
-                "carnival_row" => "market_arrive",
-                "docklands" => "dock_arrive",
-                "black_row" => "blackrow_arrive",
-                "underneath" => "underneath_enter",
-                _ => ""
-            };
-            LoadScene(locationKey, nextDialogue.Length > 0 ? nextDialogue : null);
-            FadeIn();
+        tween.TweenProperty(_fadeOverlay, "modulate:a", 1f, 0.25f);
+        tween.TweenCallback(Callable.From(() => LoadRoom(id)));
+        tween.TweenProperty(_fadeOverlay, "modulate:a", 0f, 0.40f);
+        tween.TweenCallback(Callable.From(() =>
+        {
+            _fading = false;
+            if (!DialogueEngine.Instance.IsActive)
+                _player.DialogueLocked = false;
         }));
+    }
+
+    private void PlaceNpcs(RoomScene.RoomId id)
+    {
+        foreach (Node child in _npcs.GetChildren()) child.QueueFree();
+
+        if (!RoomNpcs.TryGetValue(id, out var defs)) return;
+
+        foreach (var def in defs)
+        {
+            if (!string.IsNullOrEmpty(def.RequireFlag) && !GameState.Instance.HasFlag(def.RequireFlag))
+                continue;
+            if (!string.IsNullOrEmpty(def.RequireNotFlag) && GameState.Instance.HasFlag(def.RequireNotFlag))
+                continue;
+
+            var npc = new NpcCharacter();
+            npc.DisplayName = def.DisplayName;
+            npc.DialogueId  = def.DialogueId;
+            npc.Race        = def.Race;
+            npc.FacingDir   = def.Facing;
+            npc.SkinColor   = def.Skin;
+            npc.HairColor   = def.Hair;
+            npc.ClothColor  = def.Cloth;
+            npc.LegColor    = def.Legs;
+
+            var pos = def.Position;
+            if (def.Roam)
+                pos += new Vector2(_rng.Next(-3, 4) * 32f, _rng.Next(-3, 4) * 32f);
+            npc.Position = pos;
+
+            if (!string.IsNullOrEmpty(def.DialogueId))
+                npc.DialogueRequested += StartAndLock;
+            _npcs.AddChild(npc);
+        }
+    }
+
+    private void PlaceExits(RoomScene.RoomId id)
+    {
+        foreach (Node child in _exits.GetChildren()) child.QueueFree();
+
+        if (!RoomExits.TryGetValue(id, out var defs)) return;
+
+        foreach (var def in defs)
+        {
+            if (!string.IsNullOrEmpty(def.RequireFlag) && !GameState.Instance.HasFlag(def.RequireFlag))
+                continue;
+
+            var zone = new ExitZone();
+            zone.TargetRoom = (int)def.Target;
+            zone.ExitLabel  = def.Label;
+            zone.Position   = def.Position;
+            zone.ExitTriggered += OnExitTriggered;
+            _exits.AddChild(zone);
+        }
+    }
+
+    private void OnExitTriggered(int roomId)
+    {
+        if (_fading || DialogueEngine.Instance.IsActive) return;
+        FadeToRoom((RoomScene.RoomId)roomId);
+    }
+
+    // ── Dialogue ──────────────────────────────────────────────
+    private void StartAndLock(string nodeId)
+    {
+        if (string.IsNullOrEmpty(nodeId)) return;
+        _player.DialogueLocked = true;
+        DialogueEngine.Instance.StartDialogue(nodeId);
     }
 
     private void OnDialogueEnded()
     {
-        // game_complete flag triggers restart hint — the credits node handles restart via AdvanceLabel
+        _player.DialogueLocked = false;
+        PlaceNpcs(_currentRoom);
+        PlaceExits(_currentRoom); // re-check flag-gated exits after dialogue
     }
 
+    private void OnSceneChangeRequested(string locationKey)
+    {
+        _player.DialogueLocked = false;
+        if (SceneKeyMap.TryGetValue(locationKey, out var id))
+            CallDeferred(MethodName.DeferredFadeToRoom, (int)id);
+        else
+            GD.PushWarning($"SceneDirector: unknown location key '{locationKey}'");
+    }
+
+    private void DeferredFadeToRoom(int roomId) => FadeToRoom((RoomScene.RoomId)roomId);
+
+    // ── Journal ───────────────────────────────────────────────
     private void OnJournalToggle()
     {
         _journalLayer.Visible = true;
-        _journalUI?.RefreshEntries();
+        _player.DialogueLocked = true;
+        GetNode<JournalUI>("JournalLayer/JournalPanel").RefreshEntries();
     }
 
     private void OnJournalClose()
     {
         _journalLayer.Visible = false;
-    }
-
-    private void FadeIn()
-    {
-        var tween = CreateTween();
-        tween.TweenProperty(_fadeRect, "color:a", 0.0f, 0.6f);
+        _player.DialogueLocked = false;
     }
 }
