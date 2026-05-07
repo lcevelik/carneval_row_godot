@@ -122,16 +122,19 @@ public partial class PlayerCharacter : CharacterBody2D
     {
         if (DialogueLocked) return;
 
-        // NPC interaction
-        if (@event.IsActionPressed("ui_interact") && NearbyNpc != null)
+        // E/F key — only interact if NPC has dialogue
+        if (@event.IsActionPressed("ui_interact")
+            && NearbyNpc != null
+            && !string.IsNullOrEmpty(NearbyNpc.DialogueId))
         {
             NearbyNpc.TriggerDialogue();
             GetViewport().SetInputAsHandled();
             return;
         }
 
-        // Left-click → talk to nearby NPC, or move to world position
-        if (@event is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left && mb.Pressed)
+        // Mouse click (left OR right) — talk to nearby NPC, or move to world position
+        if (@event is InputEventMouseButton mb && mb.Pressed
+            && (mb.ButtonIndex == MouseButton.Left || mb.ButtonIndex == MouseButton.Right))
         {
             if (NearbyNpc != null && !string.IsNullOrEmpty(NearbyNpc.DialogueId))
             {
@@ -139,9 +142,13 @@ public partial class PlayerCharacter : CharacterBody2D
                 GetViewport().SetInputAsHandled();
                 return;
             }
-            _moveTarget = GetGlobalMousePosition();
-            _clickMarker.GlobalPosition = _moveTarget.Value;
-            _clickMarker.Visible = true;
+            // Only left-click sets a move target; right-click just interacts (no move).
+            if (mb.ButtonIndex == MouseButton.Left)
+            {
+                _moveTarget = GetGlobalMousePosition();
+                _clickMarker.GlobalPosition = _moveTarget.Value;
+                _clickMarker.Visible = true;
+            }
             GetViewport().SetInputAsHandled();
         }
     }

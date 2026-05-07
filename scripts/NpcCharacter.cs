@@ -190,9 +190,16 @@ public partial class NpcCharacter : Node2D
     {
         if (body is PlayerCharacter p)
         {
-            p.NearbyNpc = this;
-            _interactLabel.Visible = !string.IsNullOrEmpty(DialogueId);
-            _showIndicator = false;
+            // Only register as interactive if this NPC actually has dialogue.
+            if (!string.IsNullOrEmpty(DialogueId))
+            {
+                p.NearbyNpc = this;
+                _interactLabel.Visible = true;
+                _showIndicator = false;
+            }
+            // Always stop wandering when player is adjacent — prevents physics jitter.
+            _wanderVel   = Vector2.Zero;
+            _wanderTimer = 2.0f; // brief pause before wandering again after player leaves
             if (IsInsideTree()) QueueRedraw();
         }
     }

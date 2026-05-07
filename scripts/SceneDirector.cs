@@ -305,6 +305,7 @@ public partial class SceneDirector : Node2D
 
     private static readonly Dictionary<RoomScene.RoomId, string> ArrivalFlag = new()
     {
+        [RoomScene.RoomId.Apartment]         = "game_started",   // needed so Krill spawns on first visit
         [RoomScene.RoomId.CarnivalRow]       = "at_carnival_row",
         [RoomScene.RoomId.Docklands]         = "at_docklands",
         [RoomScene.RoomId.BlackRow]          = "at_black_row",
@@ -506,18 +507,10 @@ public partial class SceneDirector : Node2D
 
         ShowWorld();
 
-        // Determine starting room and opening dialogue by archetype/race
         var (startRoom, openingNode) = GetStartingPath(race, archetype);
-        FadeToRoom(startRoom);
-
-        var t = CreateTween();
-        t.TweenInterval(0.9f);
-        t.TweenCallback(Callable.From(() =>
-        {
-            SaveGame();
-            if (!string.IsNullOrEmpty(openingNode))
-                StartAndLock(openingNode);
-        }));
+        // Pass openingNode so LoadRoom fires it instead of the generic EntryDialogue,
+        // avoiding the double-start that previously caused mid-sentence override.
+        FadeToRoom(startRoom, openingNode);
     }
 
     private static (RoomScene.RoomId room, string node) GetStartingPath(string race, string archetype)
@@ -580,7 +573,7 @@ public partial class SceneDirector : Node2D
     }
 
     // ── Room management ───────────────────────────────────────
-    private void LoadRoom(RoomScene.RoomId id)
+    private void LoadRoom(RoomScene.RoomId id, string? openingOverride = null)
     {
         _currentRoom = id;
         _room.LoadRoom(id);
@@ -593,6 +586,7 @@ public partial class SceneDirector : Node2D
         _player.GlobalPosition = RoomScene.PlayerStart[id];
         _player.NearbyNpc = null;
 
+        // Set arrival flag BEFORE placing NPCs so RequireFlag conditions evaluate correctly.
         if (ArrivalFlag.TryGetValue(id, out var arrFlag))
             GameState.Instance.SetFlag(arrFlag);
 
@@ -616,15 +610,24 @@ public partial class SceneDirector : Node2D
             _rain.Intensity = outdoor ? 1.0f : 0f;
         }
 
-        string seenFlag = $"visited_{id}";
-        if (!GameState.Instance.HasFlag(seenFlag) && EntryDialogue.TryGetValue(id, out var dlgId))
+        // Opening override (from character creation) takes priority over generic EntryDialogue.
+        if (!string.IsNullOrEmpty(openingOverride))
         {
-            GameState.Instance.SetFlag(seenFlag);
-            StartAndLock(dlgId);
+            GameState.Instance.SetFlag($"visited_{id}"); // mark as seen so entry dialogue won't double-fire
+            StartAndLock(openingOverride);
+        }
+        else
+        {
+            string seenFlag = $"visited_{id}";
+            if (!GameState.Instance.HasFlag(seenFlag) && EntryDialogue.TryGetValue(id, out var dlgId))
+            {
+                GameState.Instance.SetFlag(seenFlag);
+                StartAndLock(dlgId);
+            }
         }
     }
 
-    private void FadeToRoom(RoomScene.RoomId id)
+    private void FadeToRoom(RoomScene.RoomId id, string? openingOverride = null)
     {
         if (_fading) return;
         _fading = true;
@@ -632,7 +635,7 @@ public partial class SceneDirector : Node2D
 
         var tween = CreateTween();
         tween.TweenProperty(_fadeOverlay, "modulate:a", 1f, 0.25f);
-        tween.TweenCallback(Callable.From(() => LoadRoom(id)));
+        tween.TweenCallback(Callable.From(() => LoadRoom(id, openingOverride)));
         tween.TweenProperty(_fadeOverlay, "modulate:a", 0f, 0.40f);
         tween.TweenCallback(Callable.From(() =>
         {
