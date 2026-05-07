@@ -159,6 +159,7 @@ public partial class InventoryUI : Node2D
 
         items.RemoveAt(index);
         CombatManager.Instance?.ShowItemUsePopup(item.Name);
+        AudioManager.Instance?.PlaySfx(AudioManager.SfxType.ItemUse);
         QueueRedraw();
     }
 }

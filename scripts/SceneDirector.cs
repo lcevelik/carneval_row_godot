@@ -733,6 +733,27 @@ public partial class SceneDirector : Node2D
             new(EnemyCharacter.EnemyType.PactAgent,
                 new Vector2(200, 240), new Vector2(350, 240),
                 RequireNotFlag: "crane_confronted"),
+            // Vampire lurks in the tunnels
+            new(EnemyCharacter.EnemyType.Vampire,
+                new Vector2(420, 200), new Vector2(540, 200),
+                RequireNotFlag: "vampire_beneath_defeated"),
+        },
+        [RoomScene.RoomId.BlackRow] = new EnemyDef[]
+        {
+            // Marrok (werewolf) guards the alley at night
+            new(EnemyCharacter.EnemyType.Marrok,
+                new Vector2(300, 260), new Vector2(460, 260),
+                RequireNotFlag: "marrok_blackrow_defeated"),
+        },
+        [RoomScene.RoomId.FinistereCrossing] = new EnemyDef[]
+        {
+            // Dream Sallow haunts the wealthy crossing after dark
+            new(EnemyCharacter.EnemyType.DreamSallow,
+                new Vector2(260, 200), new Vector2(400, 200),
+                RequireNotFlag: "dreamsallow_finistere_defeated"),
+            new(EnemyCharacter.EnemyType.DreamSallow,
+                new Vector2(460, 240), new Vector2(580, 240),
+                RequireNotFlag: "dreamsallow_finistere_defeated"),
         },
     };
 
@@ -848,8 +869,9 @@ public partial class SceneDirector : Node2D
         int                 Room,
         float               Px,
         float               Py,
-        SaveStats?          Stats     = null,
-        SaveInventoryItem[]? Inventory = null);
+        SaveStats?          Stats      = null,
+        SaveInventoryItem[]? Inventory = null,
+        int[]?              FactionRep = null);
 
     private record SaveJournal(string Title, string Body);
 
@@ -869,6 +891,7 @@ public partial class SceneDirector : Node2D
                 Inventory: GameState.Instance.Inventory
                     .Select(i => new SaveInventoryItem(i.Name, i.Description, i.EffectType, i.EffectValue, i.TempSkill))
                     .ToArray(),
+                FactionRep: FactionSystem.Instance?.Snapshot(),
                 Stats: new SaveStats(
                     st.Race, st.Archetype,
                     st.MightMax, st.MightCurrent,
@@ -929,6 +952,9 @@ public partial class SceneDirector : Node2D
                 ps.Level  = ss.Level; ps.XP = ss.XP;
                 GameState.Instance.Stats = ps;
             }
+
+            if (data.FactionRep != null)
+                FactionSystem.Instance?.Restore(data.FactionRep);
 
             LoadRoom((RoomScene.RoomId)data.Room);
             _player.GlobalPosition = new Vector2(data.Px, data.Py);

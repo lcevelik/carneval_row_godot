@@ -1,12 +1,16 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 
 /// Procedural ambient audio — no audio files. Uses AudioStreamGenerator to push synthesised
 /// frames each _Process tick. Each room has its own oscillator + noise profile; transitions
 /// cross-fade over ~1.5 seconds.
+/// Also provides one-shot SFX (hit, player-hit, level-up, item-use) via pre-baked WAV data.
 public partial class AudioManager : Node
 {
     public static AudioManager Instance { get; private set; } = null!;
+
+    public enum SfxType { Hit, PlayerHit, LevelUp, ItemUse }
 
     private const int   SampleRate  = 22050;
     private const int   MaxOsc      = 5;
@@ -91,6 +95,11 @@ public partial class AudioManager : Node
         [RoomScene.RoomId.Precinct6]         = ProfPrecinct,
     };
 
+    // ── SFX pool ──────────────────────────────────────────────
+    private const int SfxPoolSize = 4;
+    private readonly AudioStreamPlayer[] _sfxPool = new AudioStreamPlayer[SfxPoolSize];
+    private readonly Dictionary<SfxType, AudioStreamWav> _sfxWav = new();
+
     // ── Runtime state ─────────────────────────────────────────
     private AudioStreamPlayer _player = null!;
     private AudioStreamGeneratorPlayback? _playback;
@@ -122,6 +131,135 @@ public partial class AudioManager : Node
         _player.VolumeDb = -4f;   // headroom; synthesis levels do the rest
         AddChild(_player);
         _player.Play();
+
+        // SFX pool
+        for (int i = 0; i < SfxPoolSize; i++)
+        {
+            _sfxPool[i] = new AudioStreamPlayer();
+            _sfxPool[i].VolumeDb = -6f;
+            AddChild(_sfxPool[i]);
+        }
+
+        // Pre-bake all SFX streams
+        _sfxWav[SfxType.Hit]       = BakeHit();
+        _sfxWav[SfxType.PlayerHit] = BakePlayerHit();
+        _sfxWav[SfxType.LevelUp]   = BakeLevelUp();
+        _sfxWav[SfxType.ItemUse]   = BakeItemUse();
+    }
+
+    public void PlaySfx(SfxType type)
+    {
+        if (!_sfxWav.TryGetValue(type, out var wav)) return;
+        // Find a free or stopped player in the pool
+        foreach (var p in _sfxPool)
+        {
+            if (!p.Playing)
+            {
+                p.Stream = wav;
+                p.Play();
+                return;
+            }
+        }
+        // All busy — steal first
+        _sfxPool[0].Stop();
+        _sfxPool[0].Stream = wav;
+        _sfxPool[0].Play();
+    }
+
+    // ── SFX bakers ────────────────────────────────────────────
+
+    // Short noise burst + sine drop — enemy taking a hit
+    private static AudioStreamWav BakeHit()
+    {
+        const int sr = SampleRate;
+        int len = (int)(sr * 0.14f);
+        var s = new short[len];
+        var rng = new Random(1);
+        for (int i = 0; i < len; i++)
+        {
+            float t   = (float)i / len;
+            float env = Mathf.Pow(1f - t, 2.5f);
+            float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+            float tone  = Mathf.Sin(Mathf.Tau * 220f * i / sr) * 0.35f;
+            s[i] = (short)Mathf.Clamp((noise * 0.65f + tone) * env * 28000f, -32767, 32767);
+        }
+        return MakeWav(s, sr);
+    }
+
+    // Low thud — player taking damage
+    private static AudioStreamWav BakePlayerHit()
+    {
+        const int sr = SampleRate;
+        int len = (int)(sr * 0.18f);
+        var s = new short[len];
+        var rng = new Random(2);
+        for (int i = 0; i < len; i++)
+        {
+            float t   = (float)i / len;
+            float env = Mathf.Pow(1f - t, 2.0f);
+            float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+            float tone  = Mathf.Sin(Mathf.Tau * 80f * i / sr) * 0.55f;
+            s[i] = (short)Mathf.Clamp((noise * 0.35f + tone) * env * 28000f, -32767, 32767);
+        }
+        return MakeWav(s, sr);
+    }
+
+    // C4-E4-G4-C5 arpeggio — level up
+    private static AudioStreamWav BakeLevelUp()
+    {
+        const int sr = SampleRate;
+        float[] freqs = { 261.6f, 329.6f, 392f, 523.3f };
+        int noteLen = (int)(sr * 0.10f);
+        int len     = noteLen * freqs.Length + (int)(sr * 0.20f);
+        var s       = new short[len];
+        for (int n = 0; n < freqs.Length; n++)
+        {
+            int start = n * noteLen;
+            for (int i = 0; i < noteLen * 2 && start + i < len; i++)
+            {
+                float t   = (float)i / (noteLen * 2);
+                float env = i < noteLen ? (float)i / noteLen : Mathf.Pow(1f - (t - 0.5f) * 2f, 1.2f);
+                float v   = Mathf.Sin(Mathf.Tau * freqs[n] * (start + i) / sr) * env * 22000f;
+                s[start + i] = (short)Mathf.Clamp(s[start + i] + (int)v, -32767, 32767);
+            }
+        }
+        return MakeWav(s, sr);
+    }
+
+    // Soft high chime — item used
+    private static AudioStreamWav BakeItemUse()
+    {
+        const int sr = SampleRate;
+        int len = (int)(sr * 0.30f);
+        var s   = new short[len];
+        float[] harmonics = { 880f, 1320f, 1760f };
+        float[] hAmps     = { 0.55f, 0.25f, 0.12f };
+        for (int i = 0; i < len; i++)
+        {
+            float t   = (float)i / len;
+            float env = Mathf.Exp(-t * 9f);
+            float v   = 0f;
+            for (int h = 0; h < harmonics.Length; h++)
+                v += Mathf.Sin(Mathf.Tau * harmonics[h] * i / sr) * hAmps[h];
+            s[i] = (short)Mathf.Clamp(v * env * 26000f, -32767, 32767);
+        }
+        return MakeWav(s, sr);
+    }
+
+    private static AudioStreamWav MakeWav(short[] samples, int sampleRate)
+    {
+        var data = new byte[samples.Length * 2];
+        for (int i = 0; i < samples.Length; i++)
+        {
+            data[i * 2]     = (byte)(samples[i] & 0xFF);
+            data[i * 2 + 1] = (byte)((samples[i] >> 8) & 0xFF);
+        }
+        var wav = new AudioStreamWav();
+        wav.Data      = data;
+        wav.Format    = AudioStreamWav.FormatEnum.Format16Bits;
+        wav.MixRate   = sampleRate;
+        wav.Stereo    = false;
+        return wav;
     }
 
     public override void _Process(double delta)

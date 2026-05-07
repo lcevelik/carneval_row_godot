@@ -66,6 +66,7 @@ public partial class CombatManager : Node
             _lastLevel = stats.Level;
             ShowPopup($"LEVEL UP!  Lv.{stats.Level}", 2.2f);
             EmitSignal(SignalName.LevelUp, stats.Level);
+            AudioManager.Instance?.PlaySfx(AudioManager.SfxType.LevelUp);
         }
 
         // Fade player flash
@@ -131,6 +132,7 @@ public partial class CombatManager : Node
         int speedBonus = Mathf.Max(0, (stats.SpeedCurrent - 10) / 5);
         nearest.TakeDamage(baseDmg + speedBonus);
         ShowPopup($"-{baseDmg + speedBonus}", 0.7f);
+        AudioManager.Instance?.PlaySfx(AudioManager.SfxType.Hit);
     }
 
     // ── Callbacks from enemies ────────────────────────────────
@@ -138,6 +140,7 @@ public partial class CombatManager : Node
     public void OnPlayerHit()
     {
         _playerFlashTimer = 0.22f;
+        AudioManager.Instance?.PlaySfx(AudioManager.SfxType.PlayerHit);
     }
 
     public void OnEnemyDied(int xpGained)

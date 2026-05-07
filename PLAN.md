@@ -195,8 +195,16 @@ New node chains: `inspector_opening`, `smuggler_opening`, etc.
 
 ## Possible Future Items
 - [ ] Gemini image generation — gen_assets.py ready; retry when quota resets
-- [ ] Sound effects for combat hits, item use, level up
+- [x] Sound effects for combat hits, item use, level up ✓ DONE
+  - AudioManager.PlaySfx(SfxType): Hit, PlayerHit, LevelUp, ItemUse
+  - Pre-baked AudioStreamWav data synthesized in _Ready() (no files)
+  - Wired: CombatManager (attack/hit/level-up), ItemSystem (use)
 - [ ] Inventory visual (drawn item icons using _Draw)
-- [ ] More enemy types from PDF: Vampire, Werewolf/Marrok, Dream Sallow
-- [ ] Faction reputation system (Constabulary / Black Ravens / Community)
+- [x] More enemy types from PDF: Vampire, Werewolf/Marrok, Dream Sallow ✓ DONE
+  - Vampire (ashen, fast, leeches 2hp/hit, 35XP) — spawns in Underneath
+  - Marrok (Trow-frame, high HP, periodic charge burst, 50XP) — spawns in BlackRow
+  - DreamSallow (Pix-frame, drains Intellect not Might, spectral aura, 30XP) — spawns in FinistereCrossing
+- [x] Faction reputation system (Constabulary / Black Ravens / Community) ✓ DONE
+  - FactionSystem.cs autoload, FlagMap reacts to story flags, tier colors
+  - StatsHUD shows C/R/F colored dots; save/load via SceneDirector
 - [ ] Steam achievements via GameState flags
