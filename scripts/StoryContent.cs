@@ -2042,6 +2042,82 @@ public static class StoryContent
             SetFlags = new[] { "torin_helped", "obj:Speak with Torin — share what you know about the pattern" }
         });
 
+        // ── Constable Opening ──────────────────────────────────
+        Add(d, new DialogueNode
+        {
+            Id = "constable_opening",
+            Speaker = "Narrator",
+            Portrait = "inspector",
+            Text = "Precinct 6. You came in early to finish the stack of incident reports from the Row — the usual: possession of unlicensed work permits, failure to register an address, three cases of 'suspected Pact sympathy' which translate to 'Pix family on the wrong street.' And then you found the file.",
+            AutoNext = "constable_file_found",
+            SetFlags = new[] { "game_started", "constable_path", "act1_complete", "visited_Apartment", "at_precinct6", "visited_Precinct6" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "constable_file_found",
+            Speaker = "Narrator",
+            Portrait = "inspector",
+            Text = "Misfiled under a property dispute from two years ago: an incident report for a witness statement regarding the Row murders. Filed by Officer Bottom. Marked 'resolved — no further action.' But the witness name is real. The statement is detailed and specific. And someone has written across the top — in handwriting that is not Bottom's — \"Do not pursue.\"",
+            AutoNext = "constable_recognition",
+            JournalEntry = "Found a suppressed witness statement about the Row murders — misfiled under a property case. Bottom filed it. Someone senior wrote 'Do not pursue.' This is not incompetence. This is interference.",
+            JournalEntryTitle = "The Suppressed File"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "constable_recognition",
+            Speaker = "Narrator",
+            Portrait = "inspector",
+            Text = "You wear this badge because you believed it meant something. You believed in the law the way some people believe in a god — not perfectly, but with conviction. Someone has been using your institution as a cover. That is not an inconvenience. That is a personal matter.",
+            AutoNext = "constable_choice",
+            SetFlags = new[] { "bottom_gave_intel", "knows_crane_name" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "constable_choice",
+            Speaker = "Narrator",
+            Portrait = "inspector",
+            Text = "You have options. File the file back where you found it and let it stay buried — career intact, conscience a problem for later. Or take the file and walk out of the precinct and find the witness yourself. The handwriting on the coversheet is the Duty Sergeant's. He'll notice the file is missing within the hour.",
+            Choices = new List<DialogueChoice>
+            {
+                new DialogueChoice
+                {
+                    Text = "Take the file. Go find the witness.",
+                    NextId = "constable_takes_file",
+                    SetFlags = new[] { "constable_took_file" },
+                    JournalEntry = "Took the file. The moment I walked out of the precinct with it I stopped being a reliable constable and started being something else. Not sure what yet.",
+                    JournalEntryTitle = "The Decision"
+                },
+                new DialogueChoice
+                {
+                    Text = "Photograph the file in your memory — then file it back. Move quietly.",
+                    NextId = "constable_silent",
+                    JournalEntry = "Filed it back. Memorised the witness name: Mabel Sulleypond. And the location: Tetterby Hotel. I'll find her without the paper trail.",
+                    JournalEntryTitle = "The Quiet Way"
+                }
+            }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "constable_takes_file",
+            Speaker = "Narrator",
+            Portrait = "inspector",
+            Text = "You take the file. You put it inside your uniform, next to the badge you're no longer sure you're serving correctly. Outside, the Row is just beginning its morning — cart-wheels on cobblestones, the smell of tea and coal smoke, someone's child laughing. The city does not notice you have changed.",
+            SetFlags = new[] { "obj:Find the witness — Mabel Sulleypond, Tetterby Hotel" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "constable_silent",
+            Speaker = "Narrator",
+            Portrait = "inspector",
+            Text = "You put the file back. You walk out of the precinct in full uniform, badge visible, nothing suspicious. In your pocket: a name. Mabel Sulleypond. Tetterby Hotel. You won't need the paper to find her. You've spent ten years finding people who don't want to be found.",
+            SetFlags = new[] { "obj:Find the witness — Mabel Sulleypond, Tetterby Hotel" }
+        });
+
         // ── Mabel testimony — Inspector investigation hook ────
 
         Add(d, new DialogueNode

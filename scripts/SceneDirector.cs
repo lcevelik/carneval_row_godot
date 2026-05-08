@@ -560,9 +560,10 @@ public partial class SceneDirector : Node2D
     {
         return archetype switch
         {
-            "Inspector" => (RoomScene.RoomId.Precinct6,   "inspector_opening"),
-            "Smuggler"  => (RoomScene.RoomId.Docklands,   "smuggler_opening"),
-            "Soldier"   => (RoomScene.RoomId.CarnivalRow, "soldier_opening"),
+            "Inspector"  => (RoomScene.RoomId.Precinct6,   "inspector_opening"),
+            "Smuggler"   => (RoomScene.RoomId.Docklands,   "smuggler_opening"),
+            "Soldier"    => (RoomScene.RoomId.CarnivalRow, "soldier_opening"),
+            "Constable"  => (RoomScene.RoomId.Precinct6,   "constable_opening"),
             _ => race switch
             {
                 "Faerie" => (RoomScene.RoomId.BlackRow,   "faerie_opening"),

@@ -61,6 +61,7 @@ public partial class FactionSystem : Node
         ["smuggler_intel_given"]     = new[] { (Faction.BlackRavens, +5), (Faction.Community, +5) },
         ["faerie_pact_seen"]         = new[] { (Faction.Community, +8) },
         ["crane_investigated"]       = new[] { (Faction.Constabulary, +5) },
+        ["constable_took_file"]      = new[] { (Faction.Constabulary, -5), (Faction.Community, +10) },
 
         // Combat — room clearing
         ["market_thugs_defeated"]       = new[] { (Faction.Community,     +8) },
