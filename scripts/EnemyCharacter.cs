@@ -37,7 +37,7 @@ public partial class EnemyCharacter : CharacterBody2D
     private float _detectRadius;
     private float _attackRadius;
 
-    private enum State { Patrol, Chase, Attack, Dead }
+    private enum State { Patrol, Chase, Attack, Dead, Stunned }
     private State _state = State.Patrol;
 
     private bool _patrolRight = true; // moving toward PatrolRight?
@@ -46,6 +46,8 @@ public partial class EnemyCharacter : CharacterBody2D
     private bool  _flashWhite;
     private float _chargeTimer;   // Marrok charge burst cooldown
     private bool  _charging;
+    private float _stunTimer;
+    private State _preStunState = State.Patrol;
 
     private CharacterSprite _sprite = null!;
     private PlayerCharacter? _player;
@@ -174,6 +176,17 @@ public partial class EnemyCharacter : CharacterBody2D
             if (ft.Life <= 0f) _floatTexts.RemoveAt(i);
         }
 
+        // Stun countdown
+        if (_state == State.Stunned)
+        {
+            _stunTimer -= dt;
+            Velocity = Vector2.Zero;
+            QueueRedraw();
+            if (_stunTimer <= 0f)
+                _state = _preStunState == State.Dead ? State.Patrol : _preStunState;
+            return;
+        }
+
         UpdateSprite();
         ApplyFlash();
 
@@ -261,6 +274,16 @@ public partial class EnemyCharacter : CharacterBody2D
     }
 
     // ── Public interface ──────────────────────────────────────
+
+    public void Stun(float duration)
+    {
+        if (_state == State.Dead || _state == State.Stunned) return;
+        _preStunState = _state;
+        _stunTimer    = duration;
+        _state        = State.Stunned;
+        Velocity      = Vector2.Zero;
+        QueueRedraw();
+    }
 
     public void TakeDamage(int amount)
     {
@@ -393,6 +416,26 @@ public partial class EnemyCharacter : CharacterBody2D
             float pulse = Mathf.Sin((float)Time.GetTicksMsec() * 0.004f) * 0.15f + 0.25f;
             DrawArc(Vector2.Zero, 18f, 0f, Mathf.Tau, 32,
                     new Color(0.40f, 0.30f, 0.90f, pulse), 2.5f);
+        }
+
+        // ── Stun indicator: grey smoke swirl above head ───────
+        if (_state == State.Stunned)
+        {
+            float t   = (float)Time.GetTicksMsec() * 0.003f;
+            float rem = Mathf.Clamp(_stunTimer / 3.0f, 0f, 1f);
+            Color sc  = new Color(0.65f, 0.65f, 0.70f, 0.85f * rem);
+            // Three revolving smoke circles
+            for (int k = 0; k < 3; k++)
+            {
+                float ang = t + k * Mathf.Tau / 3f;
+                float ox  = Mathf.Cos(ang) * 8f;
+                float oy  = Mathf.Sin(ang) * 4f - 50f;
+                DrawCircle(new Vector2(ox, oy), 4.5f, sc);
+            }
+            // "zz" text
+            DrawString(ThemeDB.FallbackFont, new Vector2(-6f, -60f),
+                       "zz", HorizontalAlignment.Left, -1, 10,
+                       new Color(0.75f, 0.75f, 0.80f, rem));
         }
 
         // ── Alert dot when chasing / attacking ───────────────

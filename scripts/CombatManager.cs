@@ -207,6 +207,27 @@ public partial class CombatManager : Node
 
     public void ShowItemUsePopup(string itemName) => ShowPopup($"Used: {itemName}", 1.4f);
 
+    /// Stun all enemies within <c>radius</c> pixels of the player for <c>duration</c> seconds.
+    public int UseSmokeBomb(float radius = 160f, float duration = 3.0f)
+    {
+        if (_enemyContainer == null || !IsInstanceValid(_enemyContainer)) return 0;
+        Vector2 origin = _player != null && IsInstanceValid(_player) ? _player.GlobalPosition : Vector2.Zero;
+        int hit = 0;
+        foreach (Node child in _enemyContainer.GetChildren())
+        {
+            if (child is EnemyCharacter enemy && IsInstanceValid(enemy))
+            {
+                if ((enemy.GlobalPosition - origin).Length() <= radius)
+                {
+                    enemy.Stun(duration);
+                    hit++;
+                }
+            }
+        }
+        ShowPopup(hit > 0 ? $"STUNNED {hit} enem{(hit == 1 ? "y" : "ies")}!" : "Smoke cloud deployed!", 2.2f);
+        return hit;
+    }
+
     // ── Helpers ───────────────────────────────────────────────
 
     private void ShowPopup(string text, float duration)

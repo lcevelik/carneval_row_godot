@@ -39,9 +39,9 @@ public class CypherItem
     public static readonly CypherItem CoalSmokeBomb = new()
     {
         Name = "Coal Smoke Bomb",
-        Description = "Covers escape. Restores 4 Speed.",
-        EffectType  = "speed",
-        EffectValue = 4,
+        Description = "Iron-cased smoke charge. Stuns all nearby enemies for 3 seconds.",
+        EffectType  = "smoke",
+        EffectValue = 3,
     };
 
     public static CypherItem Clone(CypherItem src) => new()
@@ -410,6 +410,7 @@ public partial class InventoryUI : Node2D
         "speed"     => $"▲ +{item.EffectValue} Speed",
         "intellect" => $"▲ +{item.EffectValue} Intellect",
         "skill"     => $"★ Temp Skill: {item.TempSkill}",
+        "smoke"     => $"⊕ Stun nearby enemies {item.EffectValue}s",
         _           => "",
     };
 
@@ -419,6 +420,7 @@ public partial class InventoryUI : Node2D
         "speed"     => new Color(0.32f, 0.88f, 0.42f),
         "intellect" => new Color(0.40f, 0.62f, 0.95f),
         "skill"     => new Color(0.90f, 0.82f, 0.35f),
+        "smoke"     => new Color(0.65f, 0.65f, 0.70f),
         _           => new Color(0.55f, 0.50f, 0.35f),
     };
 
@@ -490,12 +492,15 @@ public partial class InventoryUI : Node2D
                     GameState.Instance.SetFlag($"temp_skill_{item.TempSkill}");
                 }
                 break;
+            case "smoke":
+                CombatManager.Instance?.UseSmokeBomb(160f, item.EffectValue);
+                break;
         }
 
         items.RemoveAt(index);
         _hoverSlot = -1;
         GameState.Instance.SetFlag("item_used");
-        CombatManager.Instance?.ShowItemUsePopup(item.Name);
+        if (item.EffectType != "smoke") CombatManager.Instance?.ShowItemUsePopup(item.Name);
         AudioManager.Instance?.PlaySfx(AudioManager.SfxType.ItemUse);
         QueueRedraw();
     }

@@ -1312,6 +1312,13 @@ public static class StoryContent
                     RequireFlag = "philo_murders_discussed",
                     RequireNotFlag = "aofie_charm_given"
                 },
+                new DialogueChoice
+                {
+                    Text = "I need a Coal Smoke Bomb — for crowd control.",
+                    NextId = "aofie_smokebomb",
+                    RequireFlag = "at_black_row",
+                    RequireNotFlag = "aofie_smokebomb_given"
+                },
                 new DialogueChoice { Text = "Read the auspices — tell me what you see.",      NextId = "aofie_reading" },
                 new DialogueChoice { Text = "I'm looking for information about the murders.", NextId = "aofie_murders" },
                 new DialogueChoice { Text = "Just browsing.",                                 NextId = "aofie_browse" },
@@ -1405,6 +1412,15 @@ public static class StoryContent
             Portrait = "aofie",
             Text = "She places a medallion on the counter — an eye in a sunburst, old Haruspex design. \"Words are one kind of truth. This helps the other kind reach people.\" A pause. \"It does not make you more persuasive. It makes you easier to trust. There is a difference.\"",
             SetFlags = new[] { "aofie_charm_given" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "aofie_smokebomb",
+            Speaker = "Aofie Tsigani",
+            Portrait = "aofie",
+            Text = "She lifts a dark iron sphere from the shelf behind her, wrapped in a square of oilcloth. \"Coal-packed smoke charge. Old constabulary surplus — they stopped using them when they decided they preferred their quarry to see what was coming.\" She sets it on the counter. \"For you, it might be the opposite.\"",
+            SetFlags = new[] { "aofie_smokebomb_given" }
         });
 
         // ── Tourmaline Larou — Poet & Safe House ─────────────
