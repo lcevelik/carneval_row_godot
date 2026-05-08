@@ -564,6 +564,7 @@ public partial class SceneDirector : Node2D
             "Smuggler"   => (RoomScene.RoomId.Docklands,   "smuggler_opening"),
             "Soldier"    => (RoomScene.RoomId.CarnivalRow, "soldier_opening"),
             "Constable"  => (RoomScene.RoomId.Precinct6,   "constable_opening"),
+            "Mima"       => (RoomScene.RoomId.Apothecary,  "mima_opening"),
             _ => race switch
             {
                 "Faerie" => (RoomScene.RoomId.BlackRow,   "faerie_opening"),

@@ -1095,7 +1095,7 @@ public static class StoryContent
         });
 
         // ─── FINAL MONOLOGUE — dispatches by archetype path ───
-        // Chain: smuggler_path → faerie_path → soldier_path → Mira default
+        // Chain: smuggler_path → faerie_path → soldier_path → mima_path → Mira default
         Add(d, new DialogueNode
         {
             Id = "final_monologue",
@@ -1142,7 +1142,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "soldier",
             RequireFlag = "soldier_path",
-            FallbackId = "final_monologue_mira",
+            FallbackId = "final_monologue_check_mima",
             Text = "Three years since the guns. You thought you were done with tactics. Instead you found a different kind of front — not lines in the dirt but lines in the city, the boundary between who the Burgue decided mattered and who it decided to forget. Crane saw those lines as fortifications to hold. You saw them as trenches to cross.",
             AutoNext = "final_monologue_soldier_2"
         });
@@ -1153,6 +1153,26 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "soldier",
             Text = "Torin asked you once what you intended to do. You said: act. You didn't know what you meant then. You know now. You go home. You sleep without dreaming of Tirnanoc for the first time in three years. In the morning you go back to the Row. There is still work.",
+            AutoNext = "credits"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "final_monologue_check_mima",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            RequireFlag = "mima_path",
+            FallbackId = "final_monologue_mira",
+            Text = "The dead man's vials are in the evidence room at Precinct 6 now, properly tagged. The family knows. They will not stop using the network — they have nowhere else to go. That is the difficult fact of care: you cannot make people safe by keeping them afraid. All you can do is keep showing up.",
+            AutoNext = "final_monologue_mima_2"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "final_monologue_mima_2",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "You go back to the Apothecary. Aofie has made tea. There are three names on the workbench — people who need remedies today. You begin. The city heals badly. It heals anyway. So do you.",
             AutoNext = "credits"
         });
 
@@ -2040,6 +2060,84 @@ public static class StoryContent
             JournalEntry = "Torin — Trow veteran, Third Heavy. He's seen the same tactical pattern. He's been watching it for weeks. He'll talk, but wants to know I intend to act, not just investigate.",
             JournalEntryTitle = "Torin",
             SetFlags = new[] { "torin_helped", "obj:Speak with Torin — share what you know about the pattern" }
+        });
+
+        // ── Mima Opening ──────────────────────────────────────
+        Add(d, new DialogueNode
+        {
+            Id = "mima_opening",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "The Apothecary at dawn. You have been preparing remedies since before sunrise — fever-breaks for the family in the flat above Wren's Passage, a sleep tincture for the Kobold elder whose dreams have turned bad, a wound wash for three names you don't know because they were brought to your door in the dark and you didn't ask.",
+            AutoNext = "mima_opening_2",
+            SetFlags = new[] { "game_started", "mima_path", "act1_complete", "visited_Apartment", "at_apothecary", "visited_Apothecary", "aofie_talked" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "mima_opening_2",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "Aofie comes in at half past six, earlier than usual. She sets down a cloth bundle on the workbench without explanation. Inside: three crushed vials of your own making, recovered from a dead man's coat pocket. A Pix man. One of three who have died near the Row in the past two weeks. She met the family yesterday.",
+            AutoNext = "mima_aofie_explains"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "mima_aofie_explains",
+            Speaker = "Aofie Tsigani",
+            Portrait = "aofie",
+            Text = "\"He was coming to us,\" she says. \"The family says he was frightened. He bought the compounds — fever prevention, wound wash — because he expected trouble. He knew something was coming.\" She presses the bundle flat. \"Someone is using the Row murders to send a message to the community. The message is: you are not safe, even under protection.\"",
+            AutoNext = "mima_choice",
+            JournalEntry = "Aofie brought vials from a dead man's coat — my vials. He came to us expecting violence. The Row murders are targeted: whoever is doing this knows who uses our network.",
+            JournalEntryTitle = "The Dead Man's Medicines"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "mima_choice",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "You have spent five years in this city being exactly useful enough to be tolerated. Healing the people the Burgue has decided are not worth healing. You know every family between here and Black Row. You know where people hide when they are frightened. You know what frightened looks like before it becomes desperate.",
+            Choices = new List<DialogueChoice>
+            {
+                new DialogueChoice
+                {
+                    Text = "Go to the Row. Find out who is targeting people who use our network.",
+                    NextId = "mima_active",
+                    SetFlags = new[] { "mima_investigating" },
+                    JournalEntry = "Going to the Row. I know these streets. I know who will talk to a healer who won't talk to a constable.",
+                    JournalEntryTitle = "The Decision"
+                },
+                new DialogueChoice
+                {
+                    Text = "Warn the network first. Give people a chance to go quiet.",
+                    NextId = "mima_warn_first",
+                    SetFlags = new[] { "mima_warned_community" },
+                    JournalEntry = "Sent word through three families to go quiet for now. Then I will go to the Row and find out what is happening.",
+                    JournalEntryTitle = "Warn First"
+                }
+            }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "mima_active",
+            Speaker = "Aofie Tsigani",
+            Portrait = "aofie",
+            RequireFlag = "mima_investigating",
+            Text = "\"Be careful,\" Aofie says. It is not a warning she gives lightly — she hasn't warned you to be careful since you first came here, because you have always been careful. She means: more careful than usual. She means: this is different.",
+            SetFlags = new[] { "obj:Go to Carnival Row — find who is targeting people who use the network" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "mima_warn_first",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            RequireFlag = "mima_warned_community",
+            Text = "The messages go out through the morning's herb deliveries — folded into the paper wrapping, readable only by people who know the folding pattern. By midday, twelve families will have gone to ground. It will buy them days, maybe a week. You will use the time.",
+            SetFlags = new[] { "obj:Go to Carnival Row — find who is targeting people who use the network" }
         });
 
         // ── Constable Opening ──────────────────────────────────
