@@ -265,3 +265,26 @@ New node chains: `inspector_opening`, `smuggler_opening`, etc.
   - smuggler_intel_given → +5 BlackRavens +5 Community
   - faerie_pact_seen → +8 Community; crane_investigated → +5 Constabulary
 - Total dialogue nodes: 183 (up from 168 at session start)
+
+## Session polish (2026-05-07, session 3)
+
+- [x] ComfyUI portrait generation — player_mima.png generated; all archetypes now have portraits ✓ DONE
+  - gen_assets_comfy.py updated with all 7 player portraits + npc_moonshadow definitions
+  - DialogueUI: constable + mima added to PortraitAsset + Portraits dicts
+  - Archetype substitution fixed: mima archetype now gets player_mima portrait
+- [x] Tourmaline safehouse quest chain ✓ DONE
+  - tourmaline_check2/check chain: quest_done, safehouse_known, else intro
+  - Quest: coded witness testimonies hidden as poetry, Crane's people came looking
+  - 3 choices: journalist (+12 Community), Underneath archive (+8 C/R), burn (+5 Community)
+  - tourmaline_loop_closed: return to Tourmaline after Verity receives testimony
+  - verity_testimony_delivery: full delivery scene with Verity receipt
+  - Moonshadow, Tourmaline holding_up + music_good ambient post-quest dialogue
+- [x] Moonshadow skill checks + dock route ✓ DONE
+  - Combat check (Trained): veteran bonding over Tirnanoc front
+  - moonshadow_veteran_bond: Tirnanoc recognition, Anoun retreat
+  - moonshadow_dock_cleared: flag-gated "you solved our internal problem" path
+  - moonshadow_war_bond → +15 BlackRavens; verity_testimony_received → +5 each
+- [x] 2 new achievements (19 total) ✓ DONE
+  - archivist "The Record Keeper": Tourmaline testimonies preserved (any outcome)
+  - all_archetypes "Every Path Walked": all 5 archetype openings encountered
+- Total dialogue nodes: 215 (up from 200 at session start)
