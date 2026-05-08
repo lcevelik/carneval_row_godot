@@ -118,6 +118,36 @@ public partial class FactionSystem : Node
     {
         _rep[(int)f] = Mathf.Clamp(_rep[(int)f] + delta, -100, 100);
         EmitSignal(SignalName.ReputationChanged, (int)f, _rep[(int)f]);
+        UpdateDominantFlags();
+    }
+
+    // Keep GameState faction-dominant flags in sync with current rep so
+    // StoryContent can route the faction epilogue with RequireFlag.
+    private void UpdateDominantFlags()
+    {
+        if (GameState.Instance == null) return;
+        const int MinRep = 20; // must be at least Neutral-positive to lead
+
+        int c = _rep[(int)Faction.Constabulary];
+        int r = _rep[(int)Faction.BlackRavens];
+        int m = _rep[(int)Faction.Community];
+
+        // Community wins ties
+        Faction? dominant = null;
+        if (m >= MinRep && m >= c && m >= r)          dominant = Faction.Community;
+        else if (r >= MinRep && r > c && r > m)       dominant = Faction.BlackRavens;
+        else if (c >= MinRep && c > r && c > m)       dominant = Faction.Constabulary;
+
+        GameState.Instance.ClearFlag("faction_constabulary_dominant");
+        GameState.Instance.ClearFlag("faction_ravens_dominant");
+        GameState.Instance.ClearFlag("faction_community_dominant");
+
+        if (dominant == Faction.Constabulary)
+            GameState.Instance.SetFlag("faction_constabulary_dominant");
+        else if (dominant == Faction.BlackRavens)
+            GameState.Instance.SetFlag("faction_ravens_dominant");
+        else if (dominant == Faction.Community)
+            GameState.Instance.SetFlag("faction_community_dominant");
     }
 
     public string GetTier(Faction f)
@@ -150,5 +180,6 @@ public partial class FactionSystem : Node
     {
         for (int i = 0; i < 3 && i < saved.Length; i++)
             _rep[i] = Mathf.Clamp(saved[i], -100, 100);
+        UpdateDominantFlags();
     }
 }

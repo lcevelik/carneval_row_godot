@@ -1113,7 +1113,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "smuggler",
             Text = "The route still runs. Different pick-up point, different drop. Sireen sends you a coded letter six weeks later — three sentences, no names. She made it. They all made it. The pay is still terrible. The risks are still exceptional. You do it anyway.",
-            AutoNext = "credits"
+            AutoNext = "faction_epilogue"
         });
 
         Add(d, new DialogueNode
@@ -1133,7 +1133,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "smuggler",
             Text = "Orin deserved better. So did the forty-seven who came with you, and the thousands who came before. The city doesn't owe you grief or ceremony. It owes you nothing. But the Underneath — the Underneath is yours now too. You learned your way through the dark. That is not nothing. That is everything.",
-            AutoNext = "credits"
+            AutoNext = "faction_epilogue"
         });
 
         Add(d, new DialogueNode
@@ -1153,7 +1153,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "soldier",
             Text = "Torin asked you once what you intended to do. You said: act. You didn't know what you meant then. You know now. You go home. You sleep without dreaming of Tirnanoc for the first time in three years. In the morning you go back to the Row. There is still work.",
-            AutoNext = "credits"
+            AutoNext = "faction_epilogue"
         });
 
         Add(d, new DialogueNode
@@ -1173,7 +1173,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "constable",
             Text = "Krill gets the commendation. The paperwork does not mention the Underneath or the testimonies or any of the reasons why the case actually broke. That is how institutions survive. You sign the report without adding the missing pages, because you already put the missing pages somewhere safe. The record keeper is not always the one who writes the record.",
-            AutoNext = "credits"
+            AutoNext = "faction_epilogue"
         });
 
         Add(d, new DialogueNode
@@ -1193,7 +1193,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "narrator",
             Text = "You go back to the Apothecary. Aofie has made tea. There are three names on the workbench — people who need remedies today. You begin. The city heals badly. It heals anyway. So do you.",
-            AutoNext = "credits"
+            AutoNext = "faction_epilogue"
         });
 
         Add(d, new DialogueNode
@@ -1213,7 +1213,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "inspector",
             Text = "The Row did not thank you. The Row does not trust Inspectors enough for that — and you have spent the last week understanding exactly why. Trust is earned with a different currency than rank. You paid something toward it today. You will keep paying. The investigation never really ends — it just finds a new thread to pull.",
-            AutoNext = "credits"
+            AutoNext = "faction_epilogue"
         });
 
         Add(d, new DialogueNode
@@ -1231,6 +1231,88 @@ public static class StoryContent
             Speaker = "Mira",
             Portrait = "mira",
             Text = "The Burgue is still broken. The war is still not over. Crane was right that the reckoning will come — he was wrong about what form it should take. Hope is not a delusion. Sometimes hope is the most radical map you can draw: a line from here to somewhere better, through the dark, one careful step at a time.",
+            AutoNext = "faction_epilogue"
+        });
+
+        // ── Faction epilogue chain ────────────────────────────
+        // Dispatch: constabulary → ravens → community → balanced → credits
+        // FactionSystem.UpdateDominantFlags() keeps the relevant GameState flag current.
+
+        Add(d, new DialogueNode
+        {
+            Id = "faction_epilogue",
+            RequireFlag = "faction_constabulary_dominant",
+            FallbackId = "faction_epilogue_ravens",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "The Burgue's institutions remember this season as the one when order was restored. The name Crane disappears from the official record — redacted, archived, filed under RESOLVED. In its place: a commendation to Precinct Six. The inquest is closed. The law found its footing.",
+            AutoNext = "faction_epilogue_constabulary_2"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "faction_epilogue_constabulary_2",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "Whether that is the same as justice depends on who you ask. On Carnival Row, people are still asking. They will not stop. The law, for once, is listening — or at least pretending to. In The Burgue, pretending is sometimes where it starts.",
+            AutoNext = "credits"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "faction_epilogue_ravens",
+            RequireFlag = "faction_ravens_dominant",
+            FallbackId = "faction_epilogue_community",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "The Black Ravens do not disappear after Crane — they grow quieter and larger, the way a river does when it finally finds its bed. Moonshadow sends you a message three weeks later: one line, no signature. 'The route is clear.' The Burgue's institutions will not notice for six months.",
+            AutoNext = "faction_epilogue_ravens_2"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "faction_epilogue_ravens_2",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "By then the network will be part of the city the way the canals are — invisible until you need it, and then completely obvious that it was always there. You made that possible. Not alone. But you were one of the threads.",
+            AutoNext = "credits"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "faction_epilogue_community",
+            RequireFlag = "faction_community_dominant",
+            FallbackId = "faction_epilogue_balanced",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "Carnival Row does not transform overnight. That is not how transformation works in a city like this. What changes is the texture of the days — the number of people who say good morning and mean it, the length of the market hours, the way the lamp-lighter pauses when he reaches the Row now, as though he is reading something there.",
+            AutoNext = "faction_epilogue_community_2"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "faction_epilogue_community_2",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "Small things. Enormous things. The difference between them is time, and how much of it you are willing to keep showing up for. You have proven willing. The Row has noticed.",
+            AutoNext = "credits"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "faction_epilogue_balanced",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "No single version of The Burgue won. The constables patrol; the Ravens organize; the Row endures. You moved between them like a needle through cloth — not choosing a thread but pulling them, briefly, closer. The tension will return. It always does.",
+            AutoNext = "faction_epilogue_balanced_2"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "faction_epilogue_balanced_2",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "The city is still broken. The fractures run differently now. You held the center, which is harder than picking a side and requires the kind of courage that is rarely recognised as such. It is recognised here.",
             AutoNext = "credits"
         });
 
