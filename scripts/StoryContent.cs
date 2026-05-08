@@ -1142,7 +1142,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "soldier",
             RequireFlag = "soldier_path",
-            FallbackId = "final_monologue_check_mima",
+            FallbackId = "final_monologue_check_constable",
             Text = "Three years since the guns. You thought you were done with tactics. Instead you found a different kind of front — not lines in the dirt but lines in the city, the boundary between who the Burgue decided mattered and who it decided to forget. Crane saw those lines as fortifications to hold. You saw them as trenches to cross.",
             AutoNext = "final_monologue_soldier_2"
         });
@@ -1153,6 +1153,26 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "soldier",
             Text = "Torin asked you once what you intended to do. You said: act. You didn't know what you meant then. You know now. You go home. You sleep without dreaming of Tirnanoc for the first time in three years. In the morning you go back to the Row. There is still work.",
+            AutoNext = "credits"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "final_monologue_check_constable",
+            Speaker = "Narrator",
+            Portrait = "inspector",
+            RequireFlag = "constable_path",
+            FallbackId = "final_monologue_check_mima",
+            Text = "You put the badge back in your pocket. Not because you resigned — because you stopped needing to hold it in your hand to know what it was supposed to mean. The institution didn't fail. The institution was used by people who understood it better than they should have. That distinction matters. It is the only reason you did not walk away.",
+            AutoNext = "final_monologue_constable_2"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "final_monologue_constable_2",
+            Speaker = "Narrator",
+            Portrait = "inspector",
+            Text = "Krill gets the commendation. The paperwork does not mention the Underneath or the testimonies or any of the reasons why the case actually broke. That is how institutions survive. You sign the report without adding the missing pages, because you already put the missing pages somewhere safe. The record keeper is not always the one who writes the record.",
             AutoNext = "credits"
         });
 
