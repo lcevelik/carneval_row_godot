@@ -113,7 +113,7 @@ public partial class SceneDirector : Node2D
         },
         [RoomScene.RoomId.BlackRow] = new NpcDef[]
         {
-            new("Verity", "verity_blackrow_check",
+            new("Verity", "verity_testimony_delivery",
                 CharacterSprite.Race.Pix, CharacterSprite.Dir.Down,
                 new Color(0.72f, 0.58f, 0.82f), new Color(0.42f, 0.20f, 0.60f),
                 new Color(0.50f, 0.20f, 0.72f), new Color(0.30f, 0.10f, 0.45f),

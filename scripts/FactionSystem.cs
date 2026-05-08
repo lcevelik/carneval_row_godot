@@ -65,6 +65,8 @@ public partial class FactionSystem : Node
         ["tourmaline_testimony_sent"]    = new[] { (Faction.Community, +12), (Faction.BlackRavens, +5) },
         ["tourmaline_testimony_hidden"]  = new[] { (Faction.Community, +8), (Faction.BlackRavens, +8) },
         ["tourmaline_testimony_burned"]  = new[] { (Faction.Community, +5) },
+        ["moonshadow_war_bond"]          = new[] { (Faction.BlackRavens, +15) },
+        ["verity_testimony_received"]    = new[] { (Faction.Community, +5), (Faction.BlackRavens, +5) },
 
         // Combat — room clearing
         ["market_thugs_defeated"]       = new[] { (Faction.Community,     +8) },

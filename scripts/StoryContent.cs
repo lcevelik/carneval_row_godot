@@ -1369,10 +1369,33 @@ public static class StoryContent
 
         // ── Tourmaline Larou — Poet & Safe House ─────────────
 
-        // Entry check: chain — quest_done → after_quest, else safehouse_known → quest, else intro
+        // Entry check: chain — testimony_delivered → closure; quest_done → after_quest; safehouse_known → quest; intro
         Add(d, new DialogueNode
         {
             Id = "tourmaline_check",
+            RequireFlag = "verity_testimony_received",
+            FallbackId = "tourmaline_check_quest",
+            Speaker = "Tourmaline Larou",
+            Portrait = "tourmaline",
+            Text = "She is playing when you come back in. When she sees your expression she stops mid-phrase and closes her eyes. Then: \"Safe.\" Not a question. She breathes out slowly. \"She kept it safe.\" She sits quietly for a moment, then opens the piano lid again. \"Thank you. Now let me play you something that deserves to be played in a city that still has a chance.\"",
+            SetFlags = new[] { "tourmaline_loop_closed" },
+            Choices = new List<DialogueChoice>
+            {
+                new DialogueChoice
+                {
+                    Text = "I need to rest.",
+                    NextId = "tourmaline_rest_offer",
+                    RequireFlag = "tetterby_safehouse_known",
+                    RequireNotFlag = "safehouse_rested_session"
+                },
+                new DialogueChoice { Text = "How are you holding up?",              NextId = "tourmaline_holding_up" },
+                new DialogueChoice { Text = "Just listening. The music is good.",   NextId = "tourmaline_music_good" },
+            }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_check_quest",
             RequireFlag = "tourmaline_quest_done",
             FallbackId = "tourmaline_check2",
             Speaker = "Tourmaline Larou",
@@ -1801,7 +1824,53 @@ public static class StoryContent
                 new DialogueChoice { Text = "Solve them. I want to work with the Ravens.",         NextId = "moonshadow_alliance" },
                 new DialogueChoice { Text = "I have information you need about the killings.",    NextId = "moonshadow_intel" },
                 new DialogueChoice { Text = "I am looking for someone the constabulary arrested.", NextId = "moonshadow_prisoner" },
+                new DialogueChoice
+                {
+                    Text = "I fought on the eastern Tirnanoc front. I know what your people lost there.",
+                    NextId = "moonshadow_veteran_bond",
+                    FailNextId = "moonshadow_alliance",
+                    RequireSkill = "Combat",
+                    SkillCheckDifficulty = "Trained"
+                },
+                new DialogueChoice
+                {
+                    Text = "I've already cleared the dock ravens. They came at me first.",
+                    NextId = "moonshadow_dock_cleared",
+                    RequireFlag = "dock_ravens_defeated",
+                    RequireNotFlag = "moonshadow_contacted"
+                },
             }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "moonshadow_veteran_bond",
+            Speaker = "Moonshadow Foxglove",
+            Portrait = "moonshadow",
+            Text = "Something in her posture shifts. Not softening — just recalibrating. \"Third Pact Campaign, eastern front. I lost four of my unit there.\" A beat that could mean anything. \"You fought us.\" Not a question. \"And now you're here asking to work beside us.\" She considers you with the particular attention of someone deciding whether a paradox is interesting or just annoying. \"Tell me what you saw on that front and I'll decide if you're worth the effort.\"",
+            AutoNext = "moonshadow_veteran_bond_2",
+            SetFlags = new[] { "moonshadow_contacted" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "moonshadow_veteran_bond_2",
+            Speaker = "Narrator",
+            Portrait = "soldier",
+            Text = "You tell her. Not the official account — the real one. What the orders actually were. What you refused. What you couldn't refuse. By the end she is very still in a way that is different from her usual stillness. \"So you were there for the retreat from Anoun.\" A very long pause. \"My unit was part of that retreat. You are the reason three of my people got out.\"",
+            SetFlags = new[] { "moonshadow_war_bond",
+                               "obj:Prove worth to the Ravens — Moonshadow is watching" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "moonshadow_dock_cleared",
+            Speaker = "Moonshadow Foxglove",
+            Portrait = "moonshadow",
+            RequireFlag = "dock_ravens_defeated",
+            Text = "She goes very still. \"The dock team.\" Not anger — something more controlled than anger. \"They were unauthorized. Running their own operation on the side. I told Crane's contact three times: the docks are not our territory.\" She meets your eyes. \"You solved a problem I could not solve without it becoming a civil war in our own ranks. That is worth something.\"",
+            SetFlags = new[] { "moonshadow_contacted",
+                               "obj:Prove worth to the Ravens — Moonshadow is watching" }
         });
 
         Add(d, new DialogueNode
@@ -2444,6 +2513,29 @@ public static class StoryContent
             Portrait = "torin",
             Text = "He meets your eyes. \"There are things a dock worker sees and things a dock worker does not see. I have practiced the second skill longer than the first. It has its uses.\"",
             SetFlags = new[] { "dock_torin_post_combat_talked" }
+        });
+
+        // Verity — testimony delivery (tourmaline_testimony_hidden path)
+        Add(d, new DialogueNode
+        {
+            Id = "verity_testimony_delivery",
+            RequireFlag = "tourmaline_testimony_hidden",
+            FallbackId = "verity_blackrow_check",
+            RequireNotFlag = "verity_testimony_received",
+            Speaker = "Verity",
+            Portrait = "verity",
+            Text = "She takes the oilcloth bundle without asking what it is. She unwraps it partway, reads a single line, re-wraps it. \"Tourmaline's hand,\" she says simply. A long pause. \"Three years of this city's grief in a notebook.\" She tucks it inside her coat. \"I know where to put it. No one will find it who isn't supposed to.\"",
+            AutoNext = "verity_testimony_delivery_2",
+            SetFlags = new[] { "verity_testimony_received" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "verity_testimony_delivery_2",
+            Speaker = "Verity",
+            Portrait = "verity",
+            Text = "\"Tell Tourmaline: it is safe. She can stop being afraid in that particular direction.\" She pauses. \"The other directions — those I cannot help with. But this one, yes.\"",
+            SetFlags = new[] { "obj:Return to Tourmaline — the testimonies are safe" }
         });
 
         // Verity — after Marrok cleared from BlackRow
