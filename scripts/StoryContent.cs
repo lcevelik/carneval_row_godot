@@ -1136,7 +1136,26 @@ public static class StoryContent
             Text = "\"I see it in your hands. You have been holding something that is not yours to carry alone.\" She does not look up from the copper bowl she stirs. \"Most people come to me for physick. Some come for other things. What do you need, traveller?\"",
             Choices = new List<DialogueChoice>
             {
-                new DialogueChoice { Text = "I need medicine. Something for wounds.",         NextId = "aofie_medicine" },
+                new DialogueChoice
+                {
+                    Text = "I need medicine. Something for wounds.",
+                    NextId = "aofie_medicine",
+                    RequireNotFlag = "aofie_item_given"
+                },
+                new DialogueChoice
+                {
+                    Text = "I need Pix Dust — for speed.",
+                    NextId = "aofie_pixdust",
+                    RequireFlag = "trusts_verity",
+                    RequireNotFlag = "aofie_pixdust_given"
+                },
+                new DialogueChoice
+                {
+                    Text = "I need a Haruspex Charm — for persuasion.",
+                    NextId = "aofie_charm",
+                    RequireFlag = "philo_murders_discussed",
+                    RequireNotFlag = "aofie_charm_given"
+                },
                 new DialogueChoice { Text = "Read the auspices — tell me what you see.",      NextId = "aofie_reading" },
                 new DialogueChoice { Text = "I'm looking for information about the murders.", NextId = "aofie_murders" },
                 new DialogueChoice { Text = "Just browsing.",                                 NextId = "aofie_browse" },
@@ -1174,6 +1193,24 @@ public static class StoryContent
             Speaker = "Aofie Tsigani",
             Portrait = "aofie",
             Text = "\"Then browse. But if anything calls to you from the shelves — listen. Things here have their own opinions about who should carry them.\" She turns back to her work. The shop breathes around you, patient and old."
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "aofie_pixdust",
+            Speaker = "Aofie Tsigani",
+            Portrait = "aofie",
+            Text = "She draws a small iridescent vial from beneath the counter — Pix Dust, the real kind, not the market forgeries. \"Speed is not just movement,\" she says. \"It is clarity. Reaction. The moment between thought and action. Use it wisely.\"",
+            SetFlags = new[] { "aofie_pixdust_given" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "aofie_charm",
+            Speaker = "Aofie Tsigani",
+            Portrait = "aofie",
+            Text = "She places a medallion on the counter — an eye in a sunburst, old Haruspex design. \"Words are one kind of truth. This helps the other kind reach people.\" A pause. \"It does not make you more persuasive. It makes you easier to trust. There is a difference.\"",
+            SetFlags = new[] { "aofie_charm_given" }
         });
 
         // ── Tourmaline Larou — Poet & Safe House ─────────────
@@ -1648,6 +1685,7 @@ public static class StoryContent
             Portrait = "narrator",
             RequireFlag = "smuggler_refugees_warned",
             Text = "The eldest among them — a Pix woman with clipped wings, one of the Anoun survivors — speaks for the group. \"We know what it costs to help us.\" She says it without sentiment. \"We have always known. Lead us. We will keep up.\"",
+            AutoNext = "smuggler_elder_name",
             SetFlags = new[] { "obj:Lead the refugees through the docks to safety" }
         });
 
@@ -1658,7 +1696,29 @@ public static class StoryContent
             Portrait = "narrator",
             RequireFlag = "smuggler_truth_delayed",
             Text = "They follow without question. The Pix elder watches your face for the whole of the walk and says nothing. She knows. She has known since you climbed down. She's giving you the space to tell them yourself, eventually. She is more generous than you deserve.",
+            AutoNext = "smuggler_elder_name",
             SetFlags = new[] { "obj:Lead the refugees through the docks to safety" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "smuggler_elder_name",
+            Speaker = "Refugee Elder",
+            Portrait = "narrator",
+            Text = "As you reach the safehouse entrance the elder pauses, turns. \"My name is Sireen. I will not forget yours.\" She presses something small and cold into your palm — a brass disc, stamped with a sun and eight rays. \"Senna carried this. She would want you to have it. She trusted you, even before she knew you.\"\n\nYou look down at the disc. You have seen this symbol before. In the constabulary reports. At the murder scenes.",
+            AutoNext = "smuggler_pact_recognition",
+            JournalEntry = "Sireen gave me a disc Senna was carrying — a sun-and-rays symbol. I've seen that symbol in the constabulary reports. The same mark found at the murder scenes. Senna knew something. Someone killed her for it.",
+            JournalEntryTitle = "The Disc",
+            SetFlags = new[] { "smuggler_intel_given", "pact_symbol_seen" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "smuggler_pact_recognition",
+            Speaker = "Narrator",
+            Portrait = "smuggler",
+            Text = "The symbol is a Haruspex mark — a religious sect from the eastern Pact territories, technically disbanded after the armistice. Technically. The murders, Senna's death, the Kobold way-marker — someone is running an operation in The Burgue under the cover of a dead religion. You need to find out who is financing it.",
+            SetFlags = new[] { "obj:Investigate who is financing the Pact cell in The Burgue" }
         });
 
         // ── Faerie / Pix Opening ───────────────────────────────
@@ -1710,9 +1770,43 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "narrator",
             Text = "You find a note slipped under your own door: Verity's handwriting, three words — 'Come. Now. Alone.' The building around you breathes, full of people who are also afraid, also quiet, also trying to be too small to be noticed. You are done being small.",
+            AutoNext = "faerie_verity_meeting",
             JournalEntry = "Verity has called an emergency meeting. Something has broken open. Going to find her — she knows more than the constables closed in their report.",
             JournalEntryTitle = "Verity's Summons",
             SetFlags = new[] { "obj:Find Verity — she knows what happened to Orin" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "faerie_verity_meeting",
+            Speaker = "Verity",
+            Portrait = "verity",
+            Text = "She meets you in the alley behind the building, wings pulled close, voice just above a murmur. \"You found it. In his room.\" Not a question. \"The brass disc with the sun mark.\" She takes it from you before you can offer it. Turns it in her fingers. Closes her eyes.\n\n\"I have seen this mark on a man who visited this street three times in the past month. Each time, someone from our building disappeared. Orin was the third.\"",
+            AutoNext = "faerie_verity_crane",
+            SetFlags = new[] { "met_verity", "pact_symbol_seen" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "faerie_verity_crane",
+            Speaker = "Verity",
+            Portrait = "verity",
+            Text = "\"The man with the disc — I know his face. He is not from the Pact. He is from here. From The Burgue. A human. Old money, old cruelties.\" She lets the silence sit. \"He came to Councilman Crane's private entrance on Row and Wick. I have watched that building for thirty years. I know every face that enters it. This one — this one should not be there.\"",
+            AutoNext = "faerie_crane_revelation",
+            JournalEntry = "Verity has seen the man with the Pact disc entering Councilman Crane's private entrance. A human. Old money. Three visits — three disappearances from our building.",
+            JournalEntryTitle = "The Man at Crane's Door",
+            SetFlags = new[] { "faerie_pact_seen", "crane_investigated" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "faerie_crane_revelation",
+            Speaker = "Narrator",
+            Portrait = "smuggler",
+            Text = "Crane. The Councilman who pushed through the anti-fae residency laws. The man whose name appears in every constabulary report about 'Pix community disturbances' — always as complainant, never as suspect. You have been living a block from his constituency office for two years without knowing what moves through his back door.\n\nNow you know to look.",
+            JournalEntry = "Crane is connected. Not just politically — operationally. Whatever is happening in this city, it leads to him. I need proof.",
+            JournalEntryTitle = "Crane",
+            SetFlags = new[] { "obj:Find proof of Crane's connection to the Pact cell" }
         });
 
         // ── Soldier Opening ────────────────────────────────────

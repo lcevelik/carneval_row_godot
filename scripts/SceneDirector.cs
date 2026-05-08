@@ -905,6 +905,16 @@ public partial class SceneDirector : Node2D
             GameState.Instance.SetFlag("bottom_item_given");
             GameState.Instance.TryAddItem(CypherItem.CoalSmokeBomb);
         }
+        if (GameState.Instance.HasFlag("aofie_pixdust_given") && !GameState.Instance.HasFlag("aofie_pixdust_granted"))
+        {
+            GameState.Instance.SetFlag("aofie_pixdust_granted");
+            GameState.Instance.TryAddItem(CypherItem.PixDust);
+        }
+        if (GameState.Instance.HasFlag("aofie_charm_given") && !GameState.Instance.HasFlag("aofie_charm_granted"))
+        {
+            GameState.Instance.SetFlag("aofie_charm_granted");
+            GameState.Instance.TryAddItem(CypherItem.HaruspexCharm);
+        }
 
         // Safehouse rest — restore all stats then clear the one-shot trigger flag
         if (GameState.Instance.HasFlag("safehouse_needs_rest"))

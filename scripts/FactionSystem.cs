@@ -58,6 +58,9 @@ public partial class FactionSystem : Node
         ["philo_murders_discussed"]  = new[] { (Faction.Constabulary, +5) },
         ["philo_knows_crane"]        = new[] { (Faction.Constabulary, +10), (Faction.Community, +5) },
         ["mabel_testimony_given"]    = new[] { (Faction.Community, +10), (Faction.Constabulary, +5) },
+        ["smuggler_intel_given"]     = new[] { (Faction.BlackRavens, +5), (Faction.Community, +5) },
+        ["faerie_pact_seen"]         = new[] { (Faction.Community, +8) },
+        ["crane_investigated"]       = new[] { (Faction.Constabulary, +5) },
 
         // Combat — room clearing
         ["market_thugs_defeated"]       = new[] { (Faction.Community,     +8) },
