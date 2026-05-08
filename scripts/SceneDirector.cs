@@ -8,6 +8,9 @@ using System.Text.Json;
 /// Root script. Manages rooms, NPC placement, dialogue lock/unlock, journal, exit zones, fade.
 public partial class SceneDirector : Node2D
 {
+    public static SceneDirector Instance { get; private set; } = null!;
+    public RoomScene.RoomId CurrentRoom => _currentRoom;
+
     // ── Node references ───────────────────────────────────────
     private RoomScene       _room   = null!;
     private Node            _npcs   = null!;
@@ -28,6 +31,7 @@ public partial class SceneDirector : Node2D
     private CharacterCreateScene  _charCreate       = null!;
     private CanvasLayer           _charCreateLayer  = null!;
     private CanvasLayer           _statsHudLayer    = null!;
+    private CanvasLayer           _minimapLayer     = null!;
     private bool            _fading;
     private bool            _newGameConfirm;
     private bool            _screenshotTaken;
@@ -353,6 +357,7 @@ public partial class SceneDirector : Node2D
     // ── Lifecycle ─────────────────────────────────────────────
     public override void _Ready()
     {
+        Instance = this;
         _room   = GetNode<RoomScene>("World/Room");
         _npcs   = GetNode<Node>("World/NPCs");
         _player = GetNode<PlayerCharacter>("World/Player");
@@ -453,6 +458,17 @@ public partial class SceneDirector : Node2D
         statsHud.Name = "StatsHUDNode";
         _statsHudLayer.AddChild(statsHud);
 
+        // World map UI (CanvasLayer 12) — hidden until gameplay starts, shares visibility toggle with StatsHUD
+        var worldMapLayer = new CanvasLayer();
+        worldMapLayer.Layer   = 12;
+        worldMapLayer.Name    = "WorldMapLayer";
+        worldMapLayer.Visible = false;
+        AddChild(worldMapLayer);
+        var worldMapUI = new WorldMapUI();
+        worldMapUI.Name = "WorldMapUI";
+        worldMapLayer.AddChild(worldMapUI);
+        _minimapLayer = worldMapLayer;
+
         // Achievement system (CanvasLayer 150)
         var achSystem = new AchievementSystem();
         achSystem.Name = "AchievementSystem";
@@ -512,6 +528,7 @@ public partial class SceneDirector : Node2D
         _player.SetProcess(true);
         _player.SetPhysicsProcess(true);
         if (_statsHudLayer != null) _statsHudLayer.Visible = true;
+        if (_minimapLayer  != null) _minimapLayer.Visible  = true;
     }
 
     private void HideMainMenu()

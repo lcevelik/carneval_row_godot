@@ -1160,7 +1160,7 @@ public static class StoryContent
         {
             Id = "final_monologue_check_constable",
             Speaker = "Narrator",
-            Portrait = "inspector",
+            Portrait = "constable",
             RequireFlag = "constable_path",
             FallbackId = "final_monologue_check_mima",
             Text = "You put the badge back in your pocket. Not because you resigned — because you stopped needing to hold it in your hand to know what it was supposed to mean. The institution didn't fail. The institution was used by people who understood it better than they should have. That distinction matters. It is the only reason you did not walk away.",
@@ -1171,7 +1171,7 @@ public static class StoryContent
         {
             Id = "final_monologue_constable_2",
             Speaker = "Narrator",
-            Portrait = "inspector",
+            Portrait = "constable",
             Text = "Krill gets the commendation. The paperwork does not mention the Underneath or the testimonies or any of the reasons why the case actually broke. That is how institutions survive. You sign the report without adding the missing pages, because you already put the missing pages somewhere safe. The record keeper is not always the one who writes the record.",
             AutoNext = "credits"
         });
@@ -1182,7 +1182,7 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "narrator",
             RequireFlag = "mima_path",
-            FallbackId = "final_monologue_mira",
+            FallbackId = "final_monologue_check_inspector",
             Text = "The dead man's vials are in the evidence room at Precinct 6 now, properly tagged. The family knows. They will not stop using the network — they have nowhere else to go. That is the difficult fact of care: you cannot make people safe by keeping them afraid. All you can do is keep showing up.",
             AutoNext = "final_monologue_mima_2"
         });
@@ -1193,6 +1193,26 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "narrator",
             Text = "You go back to the Apothecary. Aofie has made tea. There are three names on the workbench — people who need remedies today. You begin. The city heals badly. It heals anyway. So do you.",
+            AutoNext = "credits"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "final_monologue_check_inspector",
+            Speaker = "Narrator",
+            Portrait = "inspector",
+            RequireFlag = "inspector_path",
+            FallbackId = "final_monologue_mira",
+            Text = "The case is closed. That is what the paperwork says. The arrest of Crane's financial network, the exposure of the node-site activity — it goes into a file marked RESOLVED, with three pages of evidence and forty pages of procedure. You know which pages matter. So does Philo.",
+            AutoNext = "final_monologue_inspector_2"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "final_monologue_inspector_2",
+            Speaker = "Narrator",
+            Portrait = "inspector",
+            Text = "The Row did not thank you. The Row does not trust Inspectors enough for that — and you have spent the last week understanding exactly why. Trust is earned with a different currency than rank. You paid something toward it today. You will keep paying. The investigation never really ends — it just finds a new thread to pull.",
             AutoNext = "credits"
         });
 
