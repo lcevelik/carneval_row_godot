@@ -872,7 +872,21 @@ public static class StoryContent
             Speaker = "Narrator",
             Portrait = "narrator",
             Text = "At intervals, amber lanterns hang on iron hooks — the same style as the one at Verity's stall. Someone has been maintaining these. The walls bear markings: direction signs in Pix script, Trow pictographs, human letters, Kobold touch-marks. Every language in the city, mapped onto stone.",
-            AutoNext = "underneath_torin_or_alone"
+            AutoNext = "underneath_lore_check"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "underneath_lore_check",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            RequireFlag = "aofie_lore_known",
+            FallbackId = "underneath_torin_or_alone",
+            Text = "The Pix script on the walls is old — older than the city above by two centuries. You can read it. Warning signs: 'strangers came south junction,' 'tread soft,' 'lights in the crow passage.' Recent. Someone has been using the old script as a live warning system — the network is already alerted, already watching. You are not walking into an ambush. You are walking into a coordinated defense.",
+            AutoNext = "underneath_torin_or_alone",
+            SetFlags = new[] { "underneath_lore_read" },
+            JournalEntry = "Read the old Pix warning signs in the Underneath walls — recent markings warning of intruders in the south junction. The network is already active and defending. We are not alone down here.",
+            JournalEntryTitle = "The Warning Walls"
         });
 
         Add(d, new DialogueNode
@@ -1241,6 +1255,22 @@ public static class StoryContent
                 new DialogueChoice { Text = "Read the auspices — tell me what you see.",      NextId = "aofie_reading" },
                 new DialogueChoice { Text = "I'm looking for information about the murders.", NextId = "aofie_murders" },
                 new DialogueChoice { Text = "Just browsing.",                                 NextId = "aofie_browse" },
+                new DialogueChoice
+                {
+                    Text = "That is moonbloom and lichen-wort in the bowl — nightshade compound. You're preparing a sleep draught.",
+                    NextId = "aofie_healer_exchange",
+                    FailNextId = "aofie_browse",
+                    RequireSkill = "Healing",
+                    SkillCheckDifficulty = "Trained"
+                },
+                new DialogueChoice
+                {
+                    Text = "The pattern on that copper bowl is old Tirnanoc — pre-war ceremonial ware.",
+                    NextId = "aofie_lore_exchange",
+                    FailNextId = "aofie_browse",
+                    RequireSkill = "Lore",
+                    SkillCheckDifficulty = "Trained"
+                },
             }
         });
 
@@ -1251,6 +1281,28 @@ public static class StoryContent
             Portrait = "aofie",
             Text = "\"Then you are fortunate. I have a restorative prepared — moonbloom and iron-root, good for what steel leaves behind. Take it. If you find more trouble than it can mend, come back.\" She presses a small vial into your hands.",
             SetFlags = new[] { "aofie_gave_medicine" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "aofie_healer_exchange",
+            Speaker = "Aofie Tsigani",
+            Portrait = "aofie",
+            Text = "She looks up for the first time. Really looks. \"You know your plants.\" Not a question. She sets down the bowl. \"The nightshade is not for sleep. It is for pain suppression — post-injury, controlled dosage. I've been making it for the families in the Row who cannot afford Burgue physick.\" She selects three vials without hesitation. \"Take these. You know how to use them.\"",
+            SetFlags = new[] { "aofie_gave_medicine", "aofie_healer_known" },
+            JournalEntry = "Aofie recognized me as a healer. She's been providing free physick to Row families. The Burgue's formal medicine doesn't reach them — she fills the gap.",
+            JournalEntryTitle = "Aofie's Practice"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "aofie_lore_exchange",
+            Speaker = "Aofie Tsigani",
+            Portrait = "aofie",
+            Text = "She goes still. Then she sets down the bowl very carefully. \"Forty years I have had that bowl and no one from The Burgue has ever known what it was.\" She studies your face. \"You know the Tirnanoc ceremonies. Then you understand what it means that they are burning.\" She reaches under the counter. \"I was saving this for someone who would understand what it is. I think that is you.\"",
+            SetFlags = new[] { "aofie_charm_given", "aofie_lore_known" },
+            JournalEntry = "Aofie gave me the Haruspex Charm because I recognized the Tirnanoc bowl. She said she was 'saving it for someone who would understand what it is.' Whatever it does — it was meant to find the right hands.",
+            JournalEntryTitle = "The Charm's Origin"
         });
 
         Add(d, new DialogueNode
