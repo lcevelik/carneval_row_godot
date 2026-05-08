@@ -288,3 +288,24 @@ New node chains: `inspector_opening`, `smuggler_opening`, etc.
   - archivist "The Record Keeper": Tourmaline testimonies preserved (any outcome)
   - all_archetypes "Every Path Walked": all 5 archetype openings encountered
 - Total dialogue nodes: 215 (up from 200 at session start)
+
+## Session polish (2026-05-07, session 4)
+
+- [x] Brannagh journalist NPC at Finistere Crossing ✓ DONE
+  - Appears when tourmaline_testimony_sent; accepts delivery of coded testimonies
+  - FallbackId chain: brannagh_check (post-run) → brannagh_pre_delivery (delivery) → brannagh_idle
+  - brannagh_receives/brannagh_aftermath close the journalist arc; press_contact_made flag set
+  - brannagh_idle: ambient journalist scene for players who visit without the quest
+- [x] Inspector archetype closing monologue ✓ DONE
+  - final_monologue_check_inspector inserted into FallbackId chain (after mima, before Mira)
+  - 2-node closing: case closed → trust-earning reflection on investigation vs. institution
+  - Inspector no longer gets the Cartographer's Daughter (Mira) speech
+- [x] Constable closing monologue portrait fix ✓ DONE
+  - final_monologue_check_constable and constable_2 now use portrait "constable" not "inspector"
+- [x] World map navigator UI ✓ DONE
+  - WorldMapUI.cs: bottom-right CanvasLayer 12 panel, 148×148px
+  - 9 rooms shown as labeled boxes; connection lines between rooms
+  - Visited rooms lit amber, current room highlighted gold with dot, unknowns dimmed
+  - Reads at_* visit flags from GameState + CurrentRoom from SceneDirector.Instance
+  - SceneDirector.Instance (public static) + CurrentRoom (public property) added
+- Total dialogue nodes: 227 (Brannagh arc: 12 new nodes)

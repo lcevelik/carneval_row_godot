@@ -633,6 +633,14 @@ public partial class SceneDirector : Node2D
             return;
         }
 
+        if (@event is InputEventKey keyM && keyM.Pressed && !keyM.Echo
+            && keyM.Keycode == Key.M && _statsHudLayer?.Visible == true)
+        {
+            if (_minimapLayer != null) _minimapLayer.Visible = !_minimapLayer.Visible;
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (_journalLayer.Visible)
         {
             if (@event.IsActionPressed("ui_cancel") || @event.IsActionPressed("journal_toggle"))

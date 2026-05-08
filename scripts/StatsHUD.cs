@@ -111,7 +111,7 @@ public partial class StatsHUD : Node2D
         // Controls hint — dim, at bottom of panel
         float hy = StartY + RowGap * 3 + (hasObj ? 70f : 50f);
         DrawString(ThemeDB.FallbackFont, new Vector2(BarX, hy),
-                   "E Talk  Q Atk  I Items  Esc Pause",
+                   "E Talk  Q Atk  I Items  M Map  Esc Pause",
                    HorizontalAlignment.Left, panelW - BarX - 4f,
                    8, new Color(0.45f, 0.38f, 0.22f, 0.75f));
     }
