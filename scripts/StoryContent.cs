@@ -776,8 +776,29 @@ public static class StoryContent
                     Text = "Refuse Krill's official involvement — this stays inside the community.",
                     NextId = "krill_refused",
                     SetFlags = new[] { "krill_refused" }
+                },
+                new DialogueChoice
+                {
+                    Text = "Work with Krill — but as a private person, not as constabulary.",
+                    NextId = "krill_persuaded",
+                    FailNextId = "krill_refused",
+                    RequireSkill = "Persuasion",
+                    SkillCheckDifficulty = "Trained",
+                    SetFlags = new[] { "krill_ally", "krill_unofficial" },
+                    JournalEntry = "Persuaded Krill to act outside her official capacity. Verity accepted this. 'What you are asking her to risk,' Verity said quietly, 'is the same thing we risk every day.' Krill took that without argument.",
+                    JournalEntryTitle = "The Unofficial Bargain"
                 }
             }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "krill_persuaded",
+            Speaker = "Krill",
+            Portrait = "krill",
+            RequireFlag = "krill_unofficial",
+            Text = "She is quiet for a moment. Then: \"As a private citizen I have no authority, no backup, and no protection if this goes wrong.\" A beat. \"But I also have no obligation to file a report afterward.\" She removes her badge and puts it in her pocket. \"Private citizen Krill. Tell me what you need.\"",
+            AutoNext = "krill_allied"
         });
 
         Add(d, new DialogueNode
@@ -1415,7 +1436,27 @@ public static class StoryContent
                 new DialogueChoice { Text = "I am investigating the killings. So are you, I think.",    NextId = "philo_murders" },
                 new DialogueChoice { Text = "I heard you are someone who can be trusted.",              NextId = "philo_trust" },
                 new DialogueChoice { Text = "Just passing through.",                                    NextId = "philo_passing" },
+                new DialogueChoice
+                {
+                    Text = "That dossier under your coat — you're not supposed to have that.",
+                    NextId = "philo_detected",
+                    FailNextId = "philo_trust",
+                    RequireSkill = "Detection",
+                    SkillCheckDifficulty = "Trained"
+                },
             }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "philo_detected",
+            Speaker = "Philo Philostrate",
+            Portrait = "philo",
+            Text = "His hand moves to his coat front before he can stop it. Then he breathes out, slowly. \"So. You have eyes.\" He glances left and right, satisfied no one is watching. \"The dossier is on a man named Orach — who the official record calls Crane. He's not Pact. He's ours. Burgue-trained, Burgue-funded, doing to the Row what we did abroad.\" He holds the dossier out. \"You should have this more than I should.\"",
+            JournalEntry = "Philo was carrying Orach/Crane's dossier. Crane is not Pact — he's domestic intelligence, Burgue-funded. He's running a domestic suppression operation against the Underneath network.",
+            JournalEntryTitle = "The Dossier",
+            SetFlags = new[] { "philo_murders_discussed", "philo_knows_crane", "knows_crane_name",
+                               "obj:Find the Underneath — Crane is moving on the network. Go through Black Row." }
         });
 
         Add(d, new DialogueNode
@@ -1485,6 +1526,14 @@ public static class StoryContent
                 new DialogueChoice { Text = "Unofficial. I need a prisoner released.",               NextId = "bottom_unofficial" },
                 new DialogueChoice { Text = "I am here about the murders on the Row.",               NextId = "bottom_murders" },
                 new DialogueChoice { Text = "I know you take bribes on Tuesdays. Today is Tuesday.", NextId = "bottom_bribe" },
+                new DialogueChoice
+                {
+                    Text = "I know the law well enough to make your life very complicated.",
+                    NextId = "bottom_law_passed",
+                    FailNextId = "bottom_law_failed",
+                    RequireSkill = "Law",
+                    SkillCheckDifficulty = "Trained"
+                },
             }
         });
 
@@ -1519,6 +1568,25 @@ public static class StoryContent
             Portrait = "bottom",
             Text = "He looks at you for a long time. Then he slides a key across the desk. \"Evidence room is downstairs. You have ten minutes. You were never here. I was in the privy. Nobody's business what I do in the privy.\" He picks up a newspaper with exaggerated unconcern.",
             SetFlags = new[] { "bottom_bribed" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "bottom_law_passed",
+            Speaker = "Officer Bottom",
+            Portrait = "bottom",
+            Text = "He goes very still. You name the specific subsections — the ones about suppressed witness statements, mandatory reporting obligations, the penalties for dereliction that attach to the ranking officer. His expression does not change, but something behind it does. He opens a drawer and removes a dossier without being asked.",
+            SetFlags = new[] { "bottom_bribed", "bottom_gave_intel" },
+            JournalEntry = "Cited the right statutes. Bottom handed over Orach's dossier without the bribe payment. He knows I could bury him with the paperwork.",
+            JournalEntryTitle = "Bottom's Dossier (Legal)"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "bottom_law_failed",
+            Speaker = "Officer Bottom",
+            Portrait = "bottom",
+            Text = "He listens to your statutory argument with an expression of professional appreciation. Then he reaches under the counter and produces a pamphlet. \"Law Society offices are at Parliament Crossing, number nine. They do walk-ins on Wednesdays.\" He returns to his newspaper. \"Good afternoon.\""
         });
 
         // ── Moonshadow Foxglove — Black Ravens ───────────────
