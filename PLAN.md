@@ -321,9 +321,23 @@ New node chains: `inspector_opening`, `smuggler_opening`, etc.
   - Still obtainable via bottom_bribed path (already granted CoalSmokeBomb there)
 - Total dialogue nodes: 228 (aofie_smokebomb node)
 
+## Session polish (2026-05-08, session 6)
+
+- [x] Faction ending variations ✓ DONE
+  - FactionSystem.UpdateDominantFlags(): called on every ChangeReputation() + Restore()
+  - Community wins ties; requires rep >= 20 to be considered dominant
+  - Sets exactly one of: faction_constabulary_dominant / faction_ravens_dominant / faction_community_dominant
+  - StoryContent: all 7 closing-monologue _2 nodes redirected from credits to faction_epilogue
+  - 4-way FallbackId chain: constabulary → ravens → community → balanced → credits
+  - Each ending is 2 nodes; balanced fires when no faction is dominant enough
+- [x] Godot 4.6 compatibility upgrade ✓ DONE
+  - CarnivalRowVN.csproj: Godot.NET.Sdk 4.3.0 → 4.6.2
+  - project.godot config/features: "4.3" → "4.6"
+  - All C# API calls unchanged; build clean with 0 warnings
+
 ## Possible future work
 - Room background variety — currently 9 generated images, could vary per mood/time
 - Day/night cycle affecting NPC availability or room tone
-- Faction ending variations — different epilogue based on dominant faction rep
 - New quest: Philo asks for help following the second murder (uses philo_knows_crane flag)
 - Difficulty setting at character creation (affects enemy damage/HP)
+- Second playthrough awareness — if game_complete flag exists, prologue acknowledges prior run
