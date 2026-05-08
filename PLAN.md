@@ -238,3 +238,30 @@ New node chains: `inspector_opening`, `smuggler_opening`, etc.
   - NPC "talked" flags on intro nodes: philo_talked, aofie_talked, mabel_talked, tourmaline_talked, bottom_talked, foxglove_talked
   - Skill check passes set skill_check_passed; item use sets item_used
   - Popup: 3.8s display, 0.8s fade-out, queued for back-to-back unlocks
+
+## Session polish (2026-05-07, continued session)
+
+- [x] Aofie shop expansion ✓ DONE
+  - aofie_pixdust: Pix Dust item (RequireFlag: trusts_verity, RequireNotFlag: aofie_pixdust_given)
+  - aofie_charm: Haruspex Charm item (RequireFlag: philo_murders_discussed, RequireNotFlag: aofie_charm_given)
+  - SceneDirector item grants: aofie_pixdust_granted / aofie_charm_granted one-shot guard pattern
+- [x] Smuggler convergence arc ✓ DONE
+  - smuggler_elder_name: Sireen gives Senna's Pact disc → sets pact_symbol_seen + smuggler_intel_given
+  - smuggler_pact_recognition: identifies Haruspex symbol from murder reports → new investigation objective
+- [x] Faerie convergence arc ✓ DONE
+  - faerie_verity_meeting: Verity recognizes disc from Orin's room → sets pact_symbol_seen
+  - faerie_verity_crane: Verity places Pact courier at Crane's private entrance → crane_investigated
+  - faerie_crane_revelation: player resolves to find proof → new investigation objective
+- [x] Archetype-specific closing monologues ✓ DONE
+  - Chain dispatch via RequireFlag+FallbackId: smuggler → faerie → soldier → Mira default
+  - Each path has 2-node closing that reflects that character's arc and themes
+  - All converge on shared credits node
+- [x] Skill checks wired into three key dialogue moments ✓ DONE
+  - Bottom (Law, Trained): success = free dossier + bottom_gave_intel; fail = Law Society redirect
+  - Philo (Detection, Trained): success = spotted hidden dossier → full crane intel path; fail = polite chat
+  - Krill (Persuasion, Trained): success = unofficial alliance (krill_unofficial); fail = standard refusal
+  - silver_tongue achievement now actually earnable
+- [x] Faction hooks for new story flags ✓ DONE
+  - smuggler_intel_given → +5 BlackRavens +5 Community
+  - faerie_pact_seen → +8 Community; crane_investigated → +5 Constabulary
+- Total dialogue nodes: 183 (up from 168 at session start)
