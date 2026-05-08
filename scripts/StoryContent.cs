@@ -1131,7 +1131,7 @@ public static class StoryContent
         {
             Id = "aofie_intro",
             Speaker = "Aofie Tsigani",
-            Portrait = "narrator",
+            Portrait = "aofie",
             SetFlags = new[] { "aofie_talked" },
             Text = "\"I see it in your hands. You have been holding something that is not yours to carry alone.\" She does not look up from the copper bowl she stirs. \"Most people come to me for physick. Some come for other things. What do you need, traveller?\"",
             Choices = new List<DialogueChoice>
@@ -1147,7 +1147,7 @@ public static class StoryContent
         {
             Id = "aofie_medicine",
             Speaker = "Aofie Tsigani",
-            Portrait = "narrator",
+            Portrait = "aofie",
             Text = "\"Then you are fortunate. I have a restorative prepared — moonbloom and iron-root, good for what steel leaves behind. Take it. If you find more trouble than it can mend, come back.\" She presses a small vial into your hands.",
             SetFlags = new[] { "aofie_gave_medicine" }
         });
@@ -1156,7 +1156,7 @@ public static class StoryContent
         {
             Id = "aofie_reading",
             Speaker = "Aofie Tsigani",
-            Portrait = "narrator",
+            Portrait = "aofie",
             Text = "She tilts the bowl and studies the patterns the herbs leave against copper. A long silence. \"The city is a wound,\" she says finally. \"You are not its cause. But you could be — if you choose wrong at the moment that matters. Someone close to you is keeping a secret that will cost you everything. I cannot tell you who. The smoke does not name names.\""
         });
 
@@ -1164,7 +1164,7 @@ public static class StoryContent
         {
             Id = "aofie_murders",
             Speaker = "Aofie Tsigani",
-            Portrait = "narrator",
+            Portrait = "aofie",
             Text = "Her hands still. \"The killings. Yes.\" She turns to face you properly. \"There is a pattern in them — not random violence but ritual. Old Pact war magic, adapted. Someone is trying to open a door that was closed for very good reason. I have seen what comes through such doors.\" She meets your eyes. \"Be careful who you trust with this knowledge. Some of them already know.\""
         });
 
@@ -1172,7 +1172,7 @@ public static class StoryContent
         {
             Id = "aofie_browse",
             Speaker = "Aofie Tsigani",
-            Portrait = "narrator",
+            Portrait = "aofie",
             Text = "\"Then browse. But if anything calls to you from the shelves — listen. Things here have their own opinions about who should carry them.\" She turns back to her work. The shop breathes around you, patient and old."
         });
 
@@ -1182,7 +1182,7 @@ public static class StoryContent
         {
             Id = "tourmaline_intro",
             Speaker = "Tourmaline Larou",
-            Portrait = "narrator",
+            Portrait = "tourmaline",
             SetFlags = new[] { "tourmaline_talked" },
             Text = "She is sitting on the edge of the stage, feet dangling, scribbling in a notebook. Pix iridescence catches what little light there is. She looks up without surprise. \"You have that look,\" she says, \"of someone who needs somewhere to be that isn't anywhere official.\"",
             Choices = new List<DialogueChoice>
@@ -1197,7 +1197,7 @@ public static class StoryContent
         {
             Id = "tourmaline_safehouse",
             Speaker = "Tourmaline Larou",
-            Portrait = "narrator",
+            Portrait = "tourmaline",
             Text = "\"The Tetterby has a back room that doesn't appear on the constabulary's map. I maintain that oversight deliberately.\" She pauses. \"I can make it available. For the right cause. Tell me something about your cause that would make it worth the risk.\"",
             SetFlags = new[] { "tetterby_safehouse_known" }
         });
@@ -1206,7 +1206,7 @@ public static class StoryContent
         {
             Id = "tourmaline_intel",
             Speaker = "Tourmaline Larou",
-            Portrait = "narrator",
+            Portrait = "tourmaline",
             Text = "\"The Row is three things at once: a market, a prison, and a pressure cooker. What people say to poets they won't say to journalists or constables.\" She closes her notebook. \"I know where the tension is highest. I know which pubs are fronts. And I know Officer Bottom takes bribes on alternating Tuesdays. That last one is free. Use it wisely.\""
         });
 
@@ -1214,7 +1214,7 @@ public static class StoryContent
         {
             Id = "tourmaline_poetry",
             Speaker = "Tourmaline Larou",
-            Portrait = "narrator",
+            Portrait = "tourmaline",
             Text = "She holds up the notebook. The page is covered in what looks like weather patterns, not words. \"Elegy for a city that doesn't know it's dying,\" she says. \"I've been working on it since the war ended. I keep hoping I'll be wrong enough to stop.\" A beat. \"Are you staying for the set? The band is terrible but honest. That counts for something.\""
         });
 
@@ -1224,7 +1224,7 @@ public static class StoryContent
         {
             Id = "mabel_intro",
             Speaker = "Mabel Sulleypond",
-            Portrait = "narrator",
+            Portrait = "mabel",
             SetFlags = new[] { "mabel_talked" },
             Text = "She is nursing a drink and watching the room with the calm attention of someone cataloguing exits. She glances at you. \"Sit down before someone notices you hovering. In this city, the thing that looks most innocent is the one counting the doors.\"",
             Choices = new List<DialogueChoice>
@@ -1239,7 +1239,7 @@ public static class StoryContent
         {
             Id = "mabel_ravens",
             Speaker = "Mabel Sulleypond",
-            Portrait = "narrator",
+            Portrait = "mabel",
             Text = "\"Moonshadow runs them. Smarter than she looks, which is saying something because she looks very smart indeed.\" Mabel sips her drink. \"The Ravens protect fae who fall through the constabulary's gaps — which is most fae, most of the time. Whether that makes them heroic or simply necessary depends entirely on where you sit at dinner.\""
         });
 
@@ -1247,7 +1247,7 @@ public static class StoryContent
         {
             Id = "mabel_network",
             Speaker = "Mabel Sulleypond",
-            Portrait = "narrator",
+            Portrait = "mabel",
             Text = "\"Tell me the name and I'll tell you if they're findable.\" She waits. The calculation behind her eyes is precise and unhurried. \"My network reaches into places the constabulary doesn't look. Which is most places, if we are being honest about the constabulary.\""
         });
 
@@ -1255,7 +1255,7 @@ public static class StoryContent
         {
             Id = "mabel_identity",
             Speaker = "Mabel Sulleypond",
-            Portrait = "narrator",
+            Portrait = "mabel",
             Text = "\"I am a nanny, officially. I look after children.\" A small smile. \"And I keep track of who in this city is using those children as leverage, which side they're playing, and what they're afraid of. Information is the only currency that holds its value when everything else collapses.\" She tilts her head. \"Now. Why are you asking?\""
         });
 
@@ -1265,7 +1265,7 @@ public static class StoryContent
         {
             Id = "philo_intro",
             Speaker = "Philo Philostrate",
-            Portrait = "narrator",
+            Portrait = "philo",
             SetFlags = new[] { "philo_talked" },
             Text = "He is standing at the fountain's edge, staring at the water as if it owes him something. He does not look like a constable — too tired, too careful. When he notices you, he makes the assessment quickly and files it. \"You're not from the Crossing. What brings you up here?\"",
             Choices = new List<DialogueChoice>
@@ -1280,7 +1280,7 @@ public static class StoryContent
         {
             Id = "philo_murders",
             Speaker = "Philo Philostrate",
-            Portrait = "narrator",
+            Portrait = "philo",
             Text = "He turns from the fountain. Something behind his expression shifts. \"Who told you I was working the killings?\" A pause. \"Don't answer. You found me by looking — that means you're either clever or desperate. Both groups are occasionally useful.\" He reaches into his coat. \"There's a pattern to the bodies. Someone is trying hard to make it look like fae ritual. I think they're wrong about what fae ritual looks like.\"",
             JournalEntry = "Philo Philostrate is investigating the Row killings independently. He believes the fae ritual staging is fabricated — the real killer understands fae culture well enough to fake it, which means they're educated. Possibly Pact-trained.",
             JournalEntryTitle = "Philo's Theory",
@@ -1294,7 +1294,7 @@ public static class StoryContent
             RequireFlag = "knows_crane_name",
             FallbackId = "philo_intro",
             Speaker = "Philo Philostrate",
-            Portrait = "narrator",
+            Portrait = "philo",
             Text = "He takes one look at you and straightens from the fountain. \"Inspector. I've been expecting someone to come to me eventually. What you know about the file closures — is Orach one of the names you found?\"",
             AutoNext = "philo_orach_connection"
         });
@@ -1303,7 +1303,7 @@ public static class StoryContent
         {
             Id = "philo_orach_connection",
             Speaker = "Philo Philostrate",
-            Portrait = "narrator",
+            Portrait = "philo",
             RequireFlag = "knows_crane_name",
             Text = "\"Orach trained in Republic intelligence during the war. He has a gift for making problems disappear — investigations, witnesses, entire files. The three fae deaths on the Row? They follow a pattern I've seen before: pre-operational scouting. Someone is mapping ground for something larger.\" He pauses. \"There's a network under the city. He wants it. If he gets it, the bodies won't be three.\"",
             JournalEntry = "Philo confirms Orach/Crane is Republic-trained, specialising in suppression. The killings are pre-operational scouting for access to the Underneath — a fae network Crane wants to control or destroy. Philo is heading for the Underneath junction tonight.",
@@ -1316,7 +1316,7 @@ public static class StoryContent
         {
             Id = "philo_trust",
             Speaker = "Philo Philostrate",
-            Portrait = "narrator",
+            Portrait = "philo",
             Text = "Something complicated crosses his face. \"People trust me for different reasons, and I have let most of those reasons down at least once.\" He looks back at the fountain. \"What I can offer is honesty about what I know and what I don't. That's rarer than you'd think in uniform. Ask your question.\""
         });
 
@@ -1324,7 +1324,7 @@ public static class StoryContent
         {
             Id = "philo_passing",
             Speaker = "Philo Philostrate",
-            Portrait = "narrator",
+            Portrait = "philo",
             Text = "He studies you a moment. \"Then keep passing. And if anything you happen to see while passing seems worth reporting — you didn't see me here, and I wasn't listening.\" He turns back to the fountain. The unspoken offer hangs in the air."
         });
 
@@ -1334,7 +1334,7 @@ public static class StoryContent
         {
             Id = "bottom_intro",
             Speaker = "Officer Bottom",
-            Portrait = "narrator",
+            Portrait = "bottom",
             SetFlags = new[] { "bottom_talked" },
             Text = "He is the kind of man who has made an art of looking busy while doing nothing. He clocks you from across the booking desk and produces a practiced expression of bureaucratic welcome. \"Official business? Come to the desk. Unofficial?\" He drops his voice. \"That costs more.\"",
             Choices = new List<DialogueChoice>
@@ -1350,7 +1350,7 @@ public static class StoryContent
         {
             Id = "bottom_official",
             Speaker = "Officer Bottom",
-            Portrait = "narrator",
+            Portrait = "bottom",
             Text = "\"Records.\" He finds the word deeply unpleasant. \"Subject to the Records Act, section nine, subsection four. Authorisation required. Three to five working days.\" He produces a form from somewhere and slides it across. The form has forty-seven fields. Some of them appear to be in Latin."
         });
 
@@ -1358,7 +1358,7 @@ public static class StoryContent
         {
             Id = "bottom_unofficial",
             Speaker = "Officer Bottom",
-            Portrait = "narrator",
+            Portrait = "bottom",
             Text = "He names a price that is either a bribe or the lunch menu at the most expensive establishment in Finistere — it is not immediately clear which. \"Paid in advance. I don't do refunds. And if anyone asks, we never spoke, which should be easy because we're not speaking now.\""
         });
 
@@ -1366,7 +1366,7 @@ public static class StoryContent
         {
             Id = "bottom_murders",
             Speaker = "Officer Bottom",
-            Portrait = "narrator",
+            Portrait = "bottom",
             Text = "His expression shifts. For the first time, something real moves across it — not fear, but the careful rehearsed absence of fear. \"Murders on the Row. Investigated. Closed. Fae-on-fae, territorial. Nothing for Precinct Six to pursue.\" A beat. \"That is the official position. Which I hold. Officially.\""
         });
 
@@ -1374,7 +1374,7 @@ public static class StoryContent
         {
             Id = "bottom_bribe",
             Speaker = "Officer Bottom",
-            Portrait = "narrator",
+            Portrait = "bottom",
             Text = "He looks at you for a long time. Then he slides a key across the desk. \"Evidence room is downstairs. You have ten minutes. You were never here. I was in the privy. Nobody's business what I do in the privy.\" He picks up a newspaper with exaggerated unconcern.",
             SetFlags = new[] { "bottom_bribed" }
         });
@@ -1385,7 +1385,7 @@ public static class StoryContent
         {
             Id = "moonshadow_intro",
             Speaker = "Moonshadow Foxglove",
-            Portrait = "narrator",
+            Portrait = "moonshadow",
             SetFlags = new[] { "foxglove_talked" },
             Text = "She is leaning against the far wall in the way that only people who have made a study of walls can manage — every exit visible, every approach covered. Her wings are folded tight. When you approach, she does not move. \"I know why you're here,\" she says. \"I know most things that happen in Precinct Six before they happen. The question is whether you are here to cause problems or solve them.\"",
             Choices = new List<DialogueChoice>
@@ -1400,7 +1400,7 @@ public static class StoryContent
         {
             Id = "moonshadow_alliance",
             Speaker = "Moonshadow Foxglove",
-            Portrait = "narrator",
+            Portrait = "moonshadow",
             Text = "\"Working with the Ravens means accepting that our first loyalty is to our people. Not to the law. Not to the Burgue. Not to anyone's idea of how things should go.\" She watches you. \"If you can live with that — come back when you've done something that proves it. Words are cheap in this city. Deeds less so.\"",
             SetFlags = new[] { "moonshadow_contacted" }
         });
@@ -1409,7 +1409,7 @@ public static class StoryContent
         {
             Id = "moonshadow_intel",
             Speaker = "Moonshadow Foxglove",
-            Portrait = "narrator",
+            Portrait = "moonshadow",
             Text = "She is very still. \"Tell me.\" It is not a request. You sense that whatever you say will be evaluated with a precision that would embarrass most inspectors. She has survived in a city that does not want her to survive by being exactly this careful."
         });
 
@@ -1417,7 +1417,7 @@ public static class StoryContent
         {
             Id = "moonshadow_prisoner",
             Speaker = "Moonshadow Foxglove",
-            Portrait = "narrator",
+            Portrait = "moonshadow",
             Text = "\"Name.\" She waits. \"I track every fae that moves through this precinct. If they are here, I know it. If they are not here anymore —\" A pause. \"Then there are other questions. Who brought them in. What for. Where the paperwork went. Some of those questions have answers I would rather have found before the constabulary did.\""
         });
 
@@ -1431,7 +1431,7 @@ public static class StoryContent
         {
             Id = "inspector_opening",
             Speaker = "Narrator",
-            Portrait = "narrator",
+            Portrait = "inspector",
             Text = "Precinct Six. Three years since the armistice. You have been a constable's inspector for two of them — and in two years you have learned that the law is a tool, like any other, and tools reflect the hands that hold them. Tonight, a new case file lands on your desk. Three fae dead. No suspects. No leads. Just a pattern that someone very clever tried to obscure.",
             AutoNext = "inspector_opening_2",
             SetFlags = new[] { "game_started", "inspector_path", "act1_complete", "visited_Apartment" }
@@ -1441,7 +1441,7 @@ public static class StoryContent
         {
             Id = "inspector_opening_2",
             Speaker = "Narrator",
-            Portrait = "narrator",
+            Portrait = "inspector",
             Text = "You are an Inspector in The Burgue Constabulary. Your methods are your own. Your loyalties are still being decided. The Carnival Row file says: fae-on-fae, territorial, closed. You know that is a lie. Someone made sure it was closed quickly.",
             AutoNext = "inspector_case_file",
             SetFlags = new[] { "at_precinct6", "visited_Precinct6" }
@@ -1451,7 +1451,7 @@ public static class StoryContent
         {
             Id = "inspector_case_file",
             Speaker = "Narrator",
-            Portrait = "narrator",
+            Portrait = "inspector",
             Text = "The file is thin. Three fae dead in the Row over six weeks — Pix, Kobold, Trow. Each case marked 'territorial dispute, likely gang-related.' Closed within forty-eight hours. Someone worked fast. Someone who didn't want these examined.",
             AutoNext = "inspector_witness_note"
         });
@@ -1472,7 +1472,7 @@ public static class StoryContent
         {
             Id = "inspector_path_choice",
             Speaker = "Inspector",
-            Portrait = "narrator",
+            Portrait = "inspector",
             Text = "Six weeks. Three deaths. Forty-eight hours to close each. Someone in this building is either complicit or afraid. You are going to find out which.",
             Choices = new List<DialogueChoice>
             {
@@ -1495,7 +1495,7 @@ public static class StoryContent
         {
             Id = "inspector_confronts_bottom",
             Speaker = "Officer Bottom",
-            Portrait = "narrator",
+            Portrait = "bottom",
             RequireFlag = "inspector_confronted_bottom",
             Text = "You put the Mabel Sulleypond page on his blotter. Face-up. He looks at it. Looks at you. Something behind his eyes does a calculation. \"I was told that statement was unreliable.\" \"Who told you?\" He blinks. \"The duty Sergeant at the time.\" The duty Sergeant retired eight months ago.",
             AutoNext = "inspector_bottom_reveals",
@@ -1506,7 +1506,7 @@ public static class StoryContent
         {
             Id = "inspector_bottom_reveals",
             Speaker = "Officer Bottom",
-            Portrait = "narrator",
+            Portrait = "bottom",
             RequireFlag = "inspector_confronted_bottom",
             Text = "\"On record: I objected.\" He lowers his voice. \"A man named Orach came through. Republic-trained, spoke to the Sergeant privately for forty minutes. Two days later the files were closed. The Sergeant retired on a pension that doesn't quite add up.\" He meets your eyes. \"That is all I know. I would like to continue living.\"",
             JournalEntry = "Orach visited Precinct 6. Met privately with the Sergeant. Files closed 48 hours later. Sergeant retired on an unexplained pension. Orach is the name I'm looking for.",
@@ -1532,7 +1532,7 @@ public static class StoryContent
         {
             Id = "smuggler_opening",
             Speaker = "Narrator",
-            Portrait = "narrator",
+            Portrait = "smuggler",
             Text = "The docks before dawn. The last refugees from the Tirnanoc passage should have been here an hour ago. They aren't. You have run this route seventeen times without incident. Tonight feels different. The water smells wrong and one of the Black Ravens who was supposed to meet you is dead in an alley off Chandler's Wharf.",
             AutoNext = "smuggler_opening_2",
             SetFlags = new[] { "game_started", "smuggler_path", "act1_complete", "visited_Apartment" }
@@ -1542,7 +1542,7 @@ public static class StoryContent
         {
             Id = "smuggler_opening_2",
             Speaker = "Narrator",
-            Portrait = "narrator",
+            Portrait = "smuggler",
             Text = "You run the Row's underground passages. You move people who the Burgue wants to forget. The pay is terrible and the risks are exceptional. You do it anyway. Tonight, someone wants you to stop.",
             AutoNext = "smuggler_body_scene",
             SetFlags = new[] { "at_docklands", "visited_Docklands" }
@@ -1552,7 +1552,7 @@ public static class StoryContent
         {
             Id = "smuggler_body_scene",
             Speaker = "Narrator",
-            Portrait = "narrator",
+            Portrait = "smuggler",
             Text = "The Raven's body is in an alley off Chandler's Wharf. She's been there two hours — you can tell by the cold. She wasn't ambushed here; there's no sign of a struggle. She was moved. Arranged. Someone wanted her found in this particular alley, at this particular hour, by someone who would come looking.",
             AutoNext = "smuggler_footprints",
             JournalEntry = "Senna is dead. Moved post-mortem to Chandler's Wharf alley. Deliberate placement. Someone knew I'd be the one to find her.",
@@ -1563,7 +1563,7 @@ public static class StoryContent
         {
             Id = "smuggler_footprints",
             Speaker = "Narrator",
-            Portrait = "narrator",
+            Portrait = "smuggler",
             Text = "Near the body: a scrap of oilcloth with a mark you recognize — a Kobold way-marker, meaning 'here, below.' A tunnel entrance nearby, barely visible under a rusted grate. The mark is fresh. Someone went down after Senna died. Maybe the refugees went down themselves when the handoff went wrong.",
             AutoNext = "smuggler_crisis_choice",
             JournalEntry = "Kobold way-marker near the body. Fresh. Tunnel entrance under a grate. The refugees may have gone to ground on their own — or been pushed.",
@@ -1574,7 +1574,7 @@ public static class StoryContent
         {
             Id = "smuggler_crisis_choice",
             Speaker = "Narrator",
-            Portrait = "narrator",
+            Portrait = "smuggler",
             Text = "Down through the grate: a dozen people in the dark, pressed together, not speaking. Adults, children, two elders who cannot stand fully upright in the low tunnel. They look at you the way people look at anyone who finds them in the dark — with hope and terror in equal measure.",
             Choices = new List<DialogueChoice>
             {
@@ -1622,7 +1622,7 @@ public static class StoryContent
         {
             Id = "faerie_opening",
             Speaker = "Narrator",
-            Portrait = "narrator",
+            Portrait = "smuggler",
             Text = "You came to The Burgue with forty-seven others on a crossing that took eleven days. Two of them did not arrive. The Burgue offered you a room in a tenement on Black Row, a work permit stamped with three conditions, and a constable who explained the rules for fae in the city without meeting your eyes once.",
             AutoNext = "faerie_opening_2",
             SetFlags = new[] { "game_started", "faerie_path", "act1_complete", "visited_Apartment" }
@@ -1632,7 +1632,7 @@ public static class StoryContent
         {
             Id = "faerie_opening_2",
             Speaker = "Narrator",
-            Portrait = "narrator",
+            Portrait = "smuggler",
             Text = "You have survived two years in The Burgue by being careful, useful, and invisible. Tonight, someone killed a Pix in your building and the constabulary closed it as internal. They did not bother to ask you anything. That was their mistake.",
             AutoNext = "faerie_orin_room",
             SetFlags = new[] { "at_black_row", "visited_BlackRow" }
@@ -1642,7 +1642,7 @@ public static class StoryContent
         {
             Id = "faerie_orin_room",
             Speaker = "Narrator",
-            Portrait = "narrator",
+            Portrait = "smuggler",
             Text = "Orin's room is two floors above yours — was two floors above yours. The door is ajar. Inside: ordinary things. A sleeping mat, a tin cup, three careful letters folded under the mat. And on the windowsill: a small brass disc engraved with a sun and eight rays. A Pact symbol. Placed there, not left there. Someone left a message.",
             AutoNext = "faerie_neighbor",
             JournalEntry = "Pact symbol left in Orin's room. Deliberate placement. This isn't a random killing — it's a warning to the fae community. Someone wants us afraid.",
@@ -1676,7 +1676,7 @@ public static class StoryContent
         {
             Id = "soldier_opening",
             Speaker = "Narrator",
-            Portrait = "narrator",
+            Portrait = "soldier",
             Text = "You fought in the Tirnanoc campaign. You saw what the Pact War cost on both sides — the fae who died defending their homeland, the humans who died taking it, the orders that made no tactical sense until you realised they weren't designed to win, just to displace. Three years later, you still wake at four in the morning with your hands already reaching for a weapon.",
             AutoNext = "soldier_opening_2",
             SetFlags = new[] { "game_started", "soldier_path", "act1_complete", "visited_Apartment" }
@@ -1686,7 +1686,7 @@ public static class StoryContent
         {
             Id = "soldier_opening_2",
             Speaker = "Narrator",
-            Portrait = "narrator",
+            Portrait = "soldier",
             Text = "You know what war looks like. You know what it looks like when something is preparing to become one. The pattern in the Row murders is not criminal. It is tactical. Someone is mapping lines of fire.",
             AutoNext = "soldier_tactical_read",
             SetFlags = new[] { "at_carnival_row", "visited_CarnivalRow" }
@@ -1696,7 +1696,7 @@ public static class StoryContent
         {
             Id = "soldier_tactical_read",
             Speaker = "Narrator",
-            Portrait = "narrator",
+            Portrait = "soldier",
             Text = "You've been to the murder sites. Marked them on a mental map the way your sergeant taught you — terrain, sight lines, approach vectors. The three deaths form a triangle around the Row's largest gathering point. Not random. Not territorial. This is pre-operational reconnaissance. Someone is scouting the ground before a larger action.",
             AutoNext = "soldier_torin_meet",
             JournalEntry = "The three murder sites form a tactical triangle around the Row market. Pre-operational scouting. Someone is planning something larger than three killings.",
@@ -1731,7 +1731,7 @@ public static class StoryContent
             RequireFlag = "bottom_gave_intel",
             FallbackId = "mabel_intro",
             Speaker = "Mabel Sulleypond",
-            Portrait = "narrator",
+            Portrait = "mabel",
             Text = "She clocks you before you reach the table. The drink in her hand goes still. \"Inspector,\" she says, very quietly. \"You've been to see Bottom. I can tell because you have the particular look of someone who has just discovered that a piece of paper they thought was lost was merely misfiled by someone who wanted it misfiled.\"",
             AutoNext = "mabel_testimony_2"
         });
@@ -1740,7 +1740,7 @@ public static class StoryContent
         {
             Id = "mabel_testimony_2",
             Speaker = "Mabel Sulleypond",
-            Portrait = "narrator",
+            Portrait = "mabel",
             RequireFlag = "bottom_gave_intel",
             Text = "\"I wrote that statement in good faith. I gave it to the Sergeant on duty.\" Her voice is careful, even. \"I saw a man meeting a Pact agent near the Underneath entrance on Wharf Seven — three days before the first body was found. Republic coat, still face, like he was thinking about something far away. I described him to the Sergeant. Two days later the Sergeant told me I must have been mistaken.\"",
             AutoNext = "mabel_testimony_3"
@@ -1750,7 +1750,7 @@ public static class StoryContent
         {
             Id = "mabel_testimony_3",
             Speaker = "Mabel Sulleypond",
-            Portrait = "narrator",
+            Portrait = "mabel",
             RequireFlag = "bottom_gave_intel",
             Text = "She meets your eyes. \"He is not finished. Whatever he is planning — it ends at the Underneath. I am certain of it. That is where the access is. That is what he wants.\" She slides her glass aside. \"Go. And be careful. People who know what you now know have a way of becoming cases that are subsequently closed.\"",
             JournalEntry = "Mabel witnessed Orach/Crane meeting a Pact agent near the Underneath entrance on Wharf Seven — three days before the first killing. Her statement was suppressed by the Sergeant. Crane's target is the Underneath network.",
@@ -1768,7 +1768,7 @@ public static class StoryContent
             RequireFlag = "dock_ravens_defeated",
             FallbackId = "moonshadow_intro",
             Speaker = "Moonshadow Foxglove",
-            Portrait = "narrator",
+            Portrait = "moonshadow",
             Text = "She is waiting for you. Not in the same corner — she has moved, which means she is expecting you, which means someone told her. \"The docks,\" she says. \"That was you.\" It is not a question.",
             AutoNext = "moonshadow_alliance_confirms"
         });
@@ -1777,7 +1777,7 @@ public static class StoryContent
         {
             Id = "moonshadow_alliance_confirms",
             Speaker = "Moonshadow Foxglove",
-            Portrait = "narrator",
+            Portrait = "moonshadow",
             RequireFlag = "dock_ravens_defeated",
             Text = "\"The Ravens who ran those docks were a liability. Violence for its own sake. Bad for the network, bad for the people we protect.\" A pause. \"You did something we would have done ourselves eventually. That makes you useful, which makes you someone worth trusting.\" She extends a hand. \"Moonshadow Foxglove. And now you have an alliance.\"",
             SetFlags = new[] { "moonshadow_allied", "obj:The Black Ravens are watching — use this carefully" }

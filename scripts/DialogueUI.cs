@@ -17,6 +17,9 @@ public partial class DialogueUI : Node
     private static readonly Dictionary<string, string> PortraitAsset = new()
     {
         ["mira"]        = "player_mira",
+        ["inspector"]   = "player_inspector",
+        ["smuggler"]    = "player_smuggler",
+        ["soldier"]     = "player_soldier",
         ["krill"]       = "npc_krill",
         ["torin"]       = "npc_torin",
         ["verity"]      = "npc_verity",
@@ -26,6 +29,7 @@ public partial class DialogueUI : Node
         ["mabel"]       = "npc_mabel",
         ["philo"]       = "npc_philo",
         ["bottom"]      = "npc_bottom",
+        ["moonshadow"]  = "npc_moonshadow",
     };
 
     private static Texture2D? TryLoadPortrait(string assetName)
@@ -50,12 +54,21 @@ public partial class DialogueUI : Node
 
     private static readonly Dictionary<string, (Color bg, Color fg, string symbol)> Portraits = new()
     {
-        ["narrator"] = (new Color(0.05f, 0.03f, 0.12f), new Color(0.7f, 0.6f, 0.8f), "◆"),
-        ["mira"]     = (new Color(0.55f, 0.32f, 0.06f), new Color(1f, 0.9f, 0.6f), "M"),
-        ["verity"]   = (new Color(0.28f, 0.10f, 0.42f), new Color(0.85f, 0.65f, 1f), "V"),
-        ["torin"]    = (new Color(0.22f, 0.26f, 0.32f), new Color(0.75f, 0.80f, 0.88f), "T"),
-        ["krill"]    = (new Color(0.08f, 0.12f, 0.30f), new Color(0.6f, 0.70f, 1f), "K"),
-        ["crane"]    = (new Color(0.35f, 0.03f, 0.03f), new Color(1f, 0.55f, 0.50f), "C"),
+        ["narrator"]    = (new Color(0.05f, 0.03f, 0.12f), new Color(0.7f, 0.6f, 0.8f), "◆"),
+        ["mira"]        = (new Color(0.55f, 0.32f, 0.06f), new Color(1f, 0.9f, 0.6f), "M"),
+        ["inspector"]   = (new Color(0.10f, 0.14f, 0.28f), new Color(0.65f, 0.75f, 1.0f), "I"),
+        ["smuggler"]    = (new Color(0.22f, 0.10f, 0.32f), new Color(0.85f, 0.65f, 1.0f), "S"),
+        ["soldier"]     = (new Color(0.22f, 0.12f, 0.08f), new Color(0.85f, 0.70f, 0.50f), "W"),
+        ["verity"]      = (new Color(0.28f, 0.10f, 0.42f), new Color(0.85f, 0.65f, 1f), "V"),
+        ["torin"]       = (new Color(0.22f, 0.26f, 0.32f), new Color(0.75f, 0.80f, 0.88f), "T"),
+        ["krill"]       = (new Color(0.08f, 0.12f, 0.30f), new Color(0.6f, 0.70f, 1f), "K"),
+        ["crane"]       = (new Color(0.35f, 0.03f, 0.03f), new Color(1f, 0.55f, 0.50f), "C"),
+        ["aofie"]       = (new Color(0.08f, 0.20f, 0.12f), new Color(0.55f, 0.88f, 0.62f), "A"),
+        ["tourmaline"]  = (new Color(0.30f, 0.08f, 0.40f), new Color(0.90f, 0.70f, 1.0f), "T"),
+        ["mabel"]       = (new Color(0.28f, 0.18f, 0.08f), new Color(0.88f, 0.74f, 0.52f), "M"),
+        ["philo"]       = (new Color(0.10f, 0.16f, 0.28f), new Color(0.60f, 0.72f, 0.92f), "P"),
+        ["bottom"]      = (new Color(0.10f, 0.14f, 0.35f), new Color(0.65f, 0.72f, 0.95f), "B"),
+        ["moonshadow"]  = (new Color(0.08f, 0.04f, 0.18f), new Color(0.60f, 0.45f, 0.90f), "F"),
     };
 
     public override void _Ready()
@@ -191,6 +204,13 @@ public partial class DialogueUI : Node
         _dialogueText.VisibleCharacters = 0;
 
         string portraitKey = portrait.ToLower();
+        // When a "mira" portrait appears for a non-Mima player, show their archetype portrait
+        if (portraitKey == "mira")
+        {
+            var arch = GameState.Instance.Stats.Archetype.ToLower();
+            if (arch != "mima" && PortraitAsset.ContainsKey(arch))
+                portraitKey = arch;
+        }
         if (Portraits.TryGetValue(portraitKey, out var p))
         {
             var style = new StyleBoxFlat();
