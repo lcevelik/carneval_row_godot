@@ -309,3 +309,21 @@ New node chains: `inspector_opening`, `smuggler_opening`, etc.
   - Reads at_* visit flags from GameState + CurrentRoom from SceneDirector.Instance
   - SceneDirector.Instance (public static) + CurrentRoom (public property) added
 - Total dialogue nodes: 227 (Brannagh arc: 12 new nodes)
+
+## Session polish (2026-05-08, session 5)
+
+- [x] Coal Smoke Bomb — tactical combat use ✓ DONE
+  - EnemyCharacter: Stunned state (stops AI, revolving smoke-swirl + "zz" indicator, fades out)
+  - CombatManager.UseSmokeBomb(radius=160, duration): stuns all enemies in range of player
+  - ItemSystem: EffectType "smoke", UseItem handles smoke case, EffectTag shows grey stun label
+  - StoryContent: aofie_smokebomb node added to Aofie's shop (RequireFlag=at_black_row)
+  - SceneDirector: aofie_smokebomb_granted one-shot item delivery (same as pixdust/charm)
+  - Still obtainable via bottom_bribed path (already granted CoalSmokeBomb there)
+- Total dialogue nodes: 228 (aofie_smokebomb node)
+
+## Possible future work
+- Room background variety — currently 9 generated images, could vary per mood/time
+- Day/night cycle affecting NPC availability or room tone
+- Faction ending variations — different epilogue based on dominant faction rep
+- New quest: Philo asks for help following the second murder (uses philo_knows_crane flag)
+- Difficulty setting at character creation (affects enemy damage/HP)
