@@ -2579,6 +2579,128 @@ public static class StoryContent
             SetFlags = new[] { "verity_post_combat_talked", "obj:Continue deeper into The Burgue" }
         });
 
+        // ── Brannagh — Journalist, Finistere Crossing ─────────
+        // Chain: brannagh_check → brannagh_pre_delivery → brannagh_idle
+        //   brannagh_check:        RequireFlag=brannagh_delivery_done → post-run scene
+        //   brannagh_pre_delivery: RequireFlag=tourmaline_testimony_sent → delivery scene
+        //   brannagh_idle:         ambient / no quest active
+
+        Add(d, new DialogueNode
+        {
+            Id = "brannagh_check",
+            RequireFlag = "brannagh_delivery_done",
+            FallbackId = "brannagh_pre_delivery",
+            Speaker = "Brannagh",
+            Portrait = "human",
+            Text = "\"The story ran this morning,\" Brannagh says, folding today's sheet of newsprint and tucking it under her arm. \"Three witnesses named. Two more who wouldn't go on record are considering it now that others have. It's the way these things go — the first voice is the hardest.\"",
+            AutoNext = "brannagh_post_run"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "brannagh_post_run",
+            Speaker = "Brannagh",
+            Portrait = "human",
+            Text = "\"Tourmaline did something brave. So did you, bringing it this far. I don't put journalists in my stories as a rule — but consider your name remembered.\" She returns to the crossing, pen moving.",
+            SetFlags = new[] { "obj:The story runs in the press — Carnival Row will not be easily silenced" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "brannagh_pre_delivery",
+            RequireFlag = "tourmaline_testimony_sent",
+            FallbackId = "brannagh_idle",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "A woman in a grey coat watches the crossing from under the colonnade, making marks in a small notebook. She notices you noticing her.",
+            AutoNext = "brannagh_delivery"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "brannagh_delivery",
+            Speaker = "Brannagh",
+            Portrait = "human",
+            Text = "\"You have the look of someone carrying something that ought to be in print.\" She closes the notebook. Her eyes are careful, editor's eyes — weighing everything. \"I'm Brannagh. I write what the Illustrated Chronicle won't, and a few things they probably should. If you have what I think you have — bring it out slowly. There are constables on the second colonnade.\"",
+            Choices = new List<DialogueChoice>
+            {
+                new DialogueChoice
+                {
+                    Text = "Hand her the rolled testimony pages.",
+                    NextId = "brannagh_receives"
+                },
+                new DialogueChoice
+                {
+                    Text = "Not yet. I'm not sure I trust you.",
+                    NextId = "brannagh_caution"
+                }
+            }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "brannagh_receives",
+            Speaker = "Brannagh",
+            Portrait = "human",
+            Text = "She takes the roll without unrolling it — a professional gesture that says she knows exactly what it is. \"First-hand witness accounts. From survivors, not rumour.\" Her voice drops lower. \"These will run. I'll see to it personally. The kind of story that leaves a mark — the Chronicle will have to follow or look like cowards.\" She tucks the pages inside her coat. \"Tourmaline was right to send you.\"",
+            SetFlags = new[] { "brannagh_delivery_done", "obj:The testimonies are in safe hands — the story will run" },
+            AutoNext = "brannagh_aftermath"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "brannagh_aftermath",
+            Speaker = "Brannagh",
+            Portrait = "human",
+            Text = "She gives you a card — no name printed, just a street address near the Lamplighter Press. \"If you find anything else worth printing, you know where to leave word. The Burgue has enough silence. It doesn't need more.\" She turns back to her notebook and the crossing, once more simply a woman watching carriages.",
+            SetFlags = new[] { "press_contact_made" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "brannagh_caution",
+            Speaker = "Brannagh",
+            Portrait = "human",
+            Text = "\"Smart.\" She doesn't look offended. \"Ask the publican at the Lamplighter Inn — Oswyn, he runs the back room — he'll vouch for me. When you're ready, I'll be here most evenings.\" She tips her head toward the fountain. \"The water here is very good. Very worth standing near.\"",
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "brannagh_idle",
+            Speaker = "Brannagh",
+            Portrait = "human",
+            Text = "A woman in a grey coat watches Finistere Crossing from under the colonnade, making small notes in a battered notebook. She glances up once, deciding you're not her story, and returns to her work.",
+            Choices = new List<DialogueChoice>
+            {
+                new DialogueChoice
+                {
+                    Text = "\"What are you writing?\"",
+                    NextId = "brannagh_idle_chat"
+                },
+                new DialogueChoice
+                {
+                    Text = "Leave her to it.",
+                    NextId = "brannagh_idle_dismiss"
+                }
+            }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "brannagh_idle_chat",
+            Speaker = "Brannagh",
+            Portrait = "human",
+            Text = "\"The crossing,\" she says, without irony. \"Who crosses, who doesn't, who pretends they don't see whom. You'd be surprised how much of The Burgue's politics happens in the space between one side of a street and the other.\" She looks back at her notebook. \"Nothing for you today. Come back if that changes.\"",
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "brannagh_idle_dismiss",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "You leave the journalist to her observations. Whatever she's watching for, it isn't you — yet.",
+        });
+
         return d;
     }
 
