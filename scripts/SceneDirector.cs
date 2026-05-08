@@ -855,8 +855,9 @@ public partial class SceneDirector : Node2D
         tween.TweenProperty(_fadeOverlay, "modulate:a", 1f, 0.35f);
         tween.TweenCallback(Callable.From(() =>
         {
-            // Heal and reload current room
+            // Heal, clear per-life session flags, then reload room
             GameState.Instance.Stats.RestoreAll();
+            GameState.Instance.ClearFlag("safehouse_rested_session");
             LoadRoom(_currentRoom);
         }));
         tween.TweenProperty(_fadeOverlay, "modulate:a", 0f, 0.45f);
@@ -903,6 +904,15 @@ public partial class SceneDirector : Node2D
         {
             GameState.Instance.SetFlag("bottom_item_given");
             GameState.Instance.TryAddItem(CypherItem.CoalSmokeBomb);
+        }
+
+        // Safehouse rest — restore all stats then clear the one-shot trigger flag
+        if (GameState.Instance.HasFlag("safehouse_needs_rest"))
+        {
+            GameState.Instance.ClearFlag("safehouse_needs_rest");
+            GameState.Instance.Stats.RestoreAll();
+            CombatManager.Instance?.ShowItemUsePopup("Rested — stats restored.");
+            AudioManager.Instance?.PlaySfx(AudioManager.SfxType.LevelUp);
         }
 
         SaveGame();               // persist flag changes from dialogue

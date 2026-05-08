@@ -1187,7 +1187,25 @@ public static class StoryContent
             Text = "She is sitting on the edge of the stage, feet dangling, scribbling in a notebook. Pix iridescence catches what little light there is. She looks up without surprise. \"You have that look,\" she says, \"of someone who needs somewhere to be that isn't anywhere official.\"",
             Choices = new List<DialogueChoice>
             {
-                new DialogueChoice { Text = "I need somewhere safe to meet people.",   NextId = "tourmaline_safehouse" },
+                new DialogueChoice
+                {
+                    Text = "I need somewhere safe to meet people.",
+                    NextId = "tourmaline_safehouse",
+                    RequireNotFlag = "tetterby_safehouse_known"
+                },
+                new DialogueChoice
+                {
+                    Text = "I need to rest — is the back room free?",
+                    NextId = "tourmaline_rest_offer",
+                    RequireFlag = "tetterby_safehouse_known",
+                    RequireNotFlag = "safehouse_rested_session"
+                },
+                new DialogueChoice
+                {
+                    Text = "I need to rest.",
+                    NextId = "tourmaline_rest_busy",
+                    RequireFlag = "safehouse_rested_session"
+                },
                 new DialogueChoice { Text = "I heard you know things. About the Row.", NextId = "tourmaline_intel" },
                 new DialogueChoice { Text = "What are you writing?",                   NextId = "tourmaline_poetry" },
             }
@@ -1198,8 +1216,34 @@ public static class StoryContent
             Id = "tourmaline_safehouse",
             Speaker = "Tourmaline Larou",
             Portrait = "tourmaline",
-            Text = "\"The Tetterby has a back room that doesn't appear on the constabulary's map. I maintain that oversight deliberately.\" She pauses. \"I can make it available. For the right cause. Tell me something about your cause that would make it worth the risk.\"",
+            Text = "\"The Tetterby has a back room that doesn't appear on the constabulary's map. I maintain that oversight deliberately.\" She pauses. \"It is available to you. Come back when you need to recover — it is quieter in the evening.\"",
             SetFlags = new[] { "tetterby_safehouse_known" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_rest_offer",
+            Speaker = "Tourmaline Larou",
+            Portrait = "tourmaline",
+            Text = "\"It's free.\" She closes her notebook and stands. \"Come.\" She leads you through a door behind the stage, down a short hallway, into a small room with a cot, a basin, and a candle. The noise of the hotel fades. \"Take what time you need.\"",
+            AutoNext = "tourmaline_rest_taken"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_rest_taken",
+            Speaker = "Narrator",
+            Portrait = "narrator",
+            Text = "The back room is still. You sleep — not well, but enough. When you wake, the candle has burned low and your body remembers what rest feels like. You feel capable again.",
+            SetFlags = new[] { "safehouse_needs_rest", "safehouse_rested_session" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_rest_busy",
+            Speaker = "Tourmaline Larou",
+            Portrait = "tourmaline",
+            Text = "She glances toward the back. \"You've already used it today. Come back tomorrow — or when your situation changes.\" A small pause. \"You look better than you did, at least.\""
         });
 
         Add(d, new DialogueNode
