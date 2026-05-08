@@ -1059,10 +1059,71 @@ public static class StoryContent
             AutoNext = "final_monologue"
         });
 
-        // ─── FINAL MONOLOGUE (all paths) ───
+        // ─── FINAL MONOLOGUE — dispatches by archetype path ───
+        // Chain: smuggler_path → faerie_path → soldier_path → Mira default
         Add(d, new DialogueNode
         {
             Id = "final_monologue",
+            Speaker = "Narrator",
+            Portrait = "smuggler",
+            RequireFlag = "smuggler_path",
+            FallbackId = "final_monologue_check_faerie",
+            Text = "Senna is buried in the ground of a city that did not want her. Sireen's people reached the safehouse. The disc is still in your pocket — a sun in eight rays, someone's old religion turned into someone else's excuse for murder. You put it in the fountain before you leave the Underneath. Let the water have it.",
+            AutoNext = "final_monologue_smuggler_2"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "final_monologue_smuggler_2",
+            Speaker = "Narrator",
+            Portrait = "smuggler",
+            Text = "The route still runs. Different pick-up point, different drop. Sireen sends you a coded letter six weeks later — three sentences, no names. She made it. They all made it. The pay is still terrible. The risks are still exceptional. You do it anyway.",
+            AutoNext = "credits"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "final_monologue_check_faerie",
+            Speaker = "Narrator",
+            Portrait = "smuggler",
+            RequireFlag = "faerie_path",
+            FallbackId = "final_monologue_check_soldier",
+            Text = "Your wings are still clipped at the permit office's insistence — that hasn't changed. What changed is the map. You knew the building. The street. The ward. Now you know the city underneath it: the tunnels your neighbors move through, the doors that open for the people the Burgue pretends aren't there.",
+            AutoNext = "final_monologue_faerie_2"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "final_monologue_faerie_2",
+            Speaker = "Narrator",
+            Portrait = "smuggler",
+            Text = "Orin deserved better. So did the forty-seven who came with you, and the thousands who came before. The city doesn't owe you grief or ceremony. It owes you nothing. But the Underneath — the Underneath is yours now too. You learned your way through the dark. That is not nothing. That is everything.",
+            AutoNext = "credits"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "final_monologue_check_soldier",
+            Speaker = "Narrator",
+            Portrait = "soldier",
+            RequireFlag = "soldier_path",
+            FallbackId = "final_monologue_mira",
+            Text = "Three years since the guns. You thought you were done with tactics. Instead you found a different kind of front — not lines in the dirt but lines in the city, the boundary between who the Burgue decided mattered and who it decided to forget. Crane saw those lines as fortifications to hold. You saw them as trenches to cross.",
+            AutoNext = "final_monologue_soldier_2"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "final_monologue_soldier_2",
+            Speaker = "Narrator",
+            Portrait = "soldier",
+            Text = "Torin asked you once what you intended to do. You said: act. You didn't know what you meant then. You know now. You go home. You sleep without dreaming of Tirnanoc for the first time in three years. In the morning you go back to the Row. There is still work.",
+            AutoNext = "credits"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "final_monologue_mira",
             Speaker = "Mira",
             Portrait = "mira",
             Text = "I used to think maps were the most honest things in the world — they showed you exactly what was there. But my father knew better. A map is a choice. A choice about what to name, what to include, what to mark as passage and what to mark as wall. He mapped a city for people the city had chosen to forget. He gave them a way through.",
