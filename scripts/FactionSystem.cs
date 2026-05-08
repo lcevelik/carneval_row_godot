@@ -62,6 +62,9 @@ public partial class FactionSystem : Node
         ["faerie_pact_seen"]         = new[] { (Faction.Community, +8) },
         ["crane_investigated"]       = new[] { (Faction.Constabulary, +5) },
         ["constable_took_file"]      = new[] { (Faction.Constabulary, -5), (Faction.Community, +10) },
+        ["tourmaline_testimony_sent"]    = new[] { (Faction.Community, +12), (Faction.BlackRavens, +5) },
+        ["tourmaline_testimony_hidden"]  = new[] { (Faction.Community, +8), (Faction.BlackRavens, +8) },
+        ["tourmaline_testimony_burned"]  = new[] { (Faction.Community, +5) },
 
         // Combat — room clearing
         ["market_thugs_defeated"]       = new[] { (Faction.Community,     +8) },

@@ -20,6 +20,8 @@ public partial class DialogueUI : Node
         ["inspector"]   = "player_inspector",
         ["smuggler"]    = "player_smuggler",
         ["soldier"]     = "player_soldier",
+        ["constable"]   = "player_constable",
+        ["mima"]        = "player_mima",
         ["krill"]       = "npc_krill",
         ["torin"]       = "npc_torin",
         ["verity"]      = "npc_verity",
@@ -69,6 +71,8 @@ public partial class DialogueUI : Node
         ["philo"]       = (new Color(0.10f, 0.16f, 0.28f), new Color(0.60f, 0.72f, 0.92f), "P"),
         ["bottom"]      = (new Color(0.10f, 0.14f, 0.35f), new Color(0.65f, 0.72f, 0.95f), "B"),
         ["moonshadow"]  = (new Color(0.08f, 0.04f, 0.18f), new Color(0.60f, 0.45f, 0.90f), "F"),
+        ["constable"]   = (new Color(0.08f, 0.12f, 0.22f), new Color(0.55f, 0.68f, 0.90f), "C"),
+        ["mima"]        = (new Color(0.10f, 0.22f, 0.14f), new Color(0.62f, 0.88f, 0.55f), "H"),
     };
 
     public override void _Ready()
@@ -204,11 +208,11 @@ public partial class DialogueUI : Node
         _dialogueText.VisibleCharacters = 0;
 
         string portraitKey = portrait.ToLower();
-        // When a "mira" portrait appears for a non-Mima player, show their archetype portrait
+        // When a "mira" portrait appears for any non-Mira archetype, show their own portrait
         if (portraitKey == "mira")
         {
             var arch = GameState.Instance.Stats.Archetype.ToLower();
-            if (arch != "mima" && PortraitAsset.ContainsKey(arch))
+            if (PortraitAsset.ContainsKey(arch))
                 portraitKey = arch;
         }
         if (Portraits.TryGetValue(portraitKey, out var p))

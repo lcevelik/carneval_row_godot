@@ -196,6 +196,60 @@ PORTRAITS = [
             "steampunk dark fantasy city dweller, bust portrait, 16-bit RPG player sprite"
         ),
     ),
+    dict(
+        id="player_inspector",
+        w=128, h=128,
+        prompt=(
+            "pixel art character portrait, sharp-eyed human detective, long dark coat, "
+            "analytical piercing gaze, leather satchel strap visible, steampunk victorian "
+            "inspector, bust portrait, 16-bit RPG player sprite, dark tones"
+        ),
+    ),
+    dict(
+        id="player_smuggler",
+        w=128, h=128,
+        prompt=(
+            "pixel art character portrait, wiry agile human smuggler, hooded cloak, "
+            "quick cunning expression, scar on cheek, multiple pockets, steampunk "
+            "dark fantasy thief, bust portrait, 16-bit RPG player sprite"
+        ),
+    ),
+    dict(
+        id="player_soldier",
+        w=128, h=128,
+        prompt=(
+            "pixel art character portrait, battle-scarred veteran soldier, military coat "
+            "with campaign medals, jaw set hard, thousand-yard stare, steampunk war "
+            "veteran, bust portrait, 16-bit RPG player sprite, muted earth tones"
+        ),
+    ),
+    dict(
+        id="player_constable",
+        w=128, h=128,
+        prompt=(
+            "pixel art character portrait, uniformed constable officer, dark blue coat "
+            "with brass badge, determined honest expression, short practical hair, "
+            "steampunk victorian law enforcement, bust portrait, 16-bit RPG player sprite"
+        ),
+    ),
+    dict(
+        id="player_mima",
+        w=128, h=128,
+        prompt=(
+            "pixel art character portrait, wise hedge-witch healer woman, herb-woven hair, "
+            "layered practical robes, gentle knowing expression, mortar stain on apron, "
+            "steampunk dark fantasy herbalist, bust portrait, 16-bit RPG player sprite"
+        ),
+    ),
+    dict(
+        id="npc_moonshadow",
+        w=128, h=128,
+        prompt=(
+            "pixel art character portrait, female pix faerie with dark iridescent wings, "
+            "black and silver hair, intense suspicious expression, Black Ravens gang "
+            "markings, steampunk dark fantasy fae, bust portrait, 16-bit RPG NPC sprite"
+        ),
+    ),
 ]
 
 # ─── ComfyUI workflow builder ─────────────────────────────────────────────────

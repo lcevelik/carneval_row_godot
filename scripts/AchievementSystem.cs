@@ -28,6 +28,8 @@ public partial class AchievementSystem : Node
         new("the_clear",      "District Defender",          "Drive the darkness from one of The Burgue's districts"),
         new("investigator",   "The Investigation",          "Follow the thread from Precinct 6 to its source"),
         new("allied",         "Friends in Dark Places",     "Earn the trust of the Black Ravens"),
+        new("archivist",      "The Record Keeper",          "Ensure Tourmaline's testimonies survive"),
+        new("all_archetypes", "Every Path Walked",          "Discover the unique opening for each of the 5 archetypes"),
     };
 
     // ── Popup state ───────────────────────────────────────────────
@@ -117,6 +119,17 @@ public partial class AchievementSystem : Node
 
         Check("investigator",   gs.HasFlag("mabel_testimony_given"));
         Check("allied",         gs.HasFlag("moonshadow_allied"));
+
+        Check("archivist",      gs.HasFlag("tourmaline_testimony_sent")   ||
+                                gs.HasFlag("tourmaline_testimony_hidden")  ||
+                                gs.HasFlag("tourmaline_testimony_burned"));
+
+        Check("all_archetypes", gs.HasFlag("game_started") &&
+                                (gs.HasFlag("inspector_path") || gs.HasFlag("constable_path")) &&
+                                gs.HasFlag("smuggler_path")   &&
+                                gs.HasFlag("faerie_path")     &&
+                                gs.HasFlag("soldier_path")    &&
+                                gs.HasFlag("mima_path"));
     }
 
     private void Check(string id, bool condition)

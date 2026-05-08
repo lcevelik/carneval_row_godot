@@ -162,7 +162,7 @@ public partial class SceneDirector : Node2D
 
         [RoomScene.RoomId.TetterbyHotel] = new NpcDef[]
         {
-            new("Tourmaline Larou", "tourmaline_intro",
+            new("Tourmaline Larou", "tourmaline_check",
                 CharacterSprite.Race.Pix, CharacterSprite.Dir.Down,
                 new Color(0.78f, 0.62f, 0.85f), new Color(0.45f, 0.22f, 0.65f),
                 new Color(0.55f, 0.12f, 0.30f), new Color(0.35f, 0.08f, 0.18f),

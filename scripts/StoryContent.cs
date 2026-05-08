@@ -1369,6 +1369,132 @@ public static class StoryContent
 
         // ── Tourmaline Larou — Poet & Safe House ─────────────
 
+        // Entry check: chain — quest_done → after_quest, else safehouse_known → quest, else intro
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_check",
+            RequireFlag = "tourmaline_quest_done",
+            FallbackId = "tourmaline_check2",
+            Speaker = "Tourmaline Larou",
+            Portrait = "tourmaline",
+            Text = "She is on stage, playing something quiet and slow. She nods when she sees you but doesn't stop playing. The music says what she can't: I am still here. The hotel is still here. Come back when you need to.",
+            Choices = new List<DialogueChoice>
+            {
+                new DialogueChoice
+                {
+                    Text = "I need to rest.",
+                    NextId = "tourmaline_rest_offer",
+                    RequireFlag = "tetterby_safehouse_known",
+                    RequireNotFlag = "safehouse_rested_session"
+                },
+                new DialogueChoice { Text = "How are you holding up?",              NextId = "tourmaline_holding_up" },
+                new DialogueChoice { Text = "Just listening. The music is good.",   NextId = "tourmaline_music_good" },
+            }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_check2",
+            RequireFlag = "tetterby_safehouse_known",
+            FallbackId = "tourmaline_intro",
+            Speaker = "Tourmaline Larou",
+            Portrait = "tourmaline",
+            Text = "She's behind the stage when you arrive — not performing, not writing. She looks up when she hears you and something in her expression relaxes. \"Good. I was beginning to think I'd have to find you.\" She glances toward the door. \"Someone was asking about me. Someone who didn't come for the music.\"",
+            AutoNext = "tourmaline_quest_start"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_quest_start",
+            Speaker = "Tourmaline Larou",
+            Portrait = "tourmaline",
+            Text = "She holds up her notebook. \"I have been writing poetry about the Row for three years. Everyone knows that. What they don't know is that the last forty pages are witness testimonies — names, dates, what people saw before the bodies were found. Coded, but not invisibly.\" She turns the book in her hands. \"Someone from Crane's people came to the door yesterday and asked if I kept records of guests. They were not asking about guests.\"",
+            AutoNext = "tourmaline_quest_choice",
+            JournalEntry = "Tourmaline's notebook contains coded witness testimonies about the Row murders. Crane's people came looking. She needs the evidence preserved somewhere safe before they come back.",
+            JournalEntryTitle = "The Notebook"
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_quest_choice",
+            Speaker = "Tourmaline Larou",
+            Portrait = "tourmaline",
+            Text = "\"I have two options and I don't like either.\" She sets the notebook on the piano. \"I can send it to a journalist at the Rag — outside The Burgue's jurisdiction, might actually print it, might also get them killed. Or I can put it in the Underneath — let Verity's people hold it, safe but silent.\" A beat. \"I think you know which path leads where. I think you also know which one I'm afraid of.\"",
+            Choices = new List<DialogueChoice>
+            {
+                new DialogueChoice
+                {
+                    Text = "Send it to the journalist. Crane can't suppress what's already printed.",
+                    NextId = "tourmaline_send_rag",
+                    SetFlags = new[] { "tourmaline_testimony_sent", "tourmaline_quest_done" },
+                    JournalEntry = "Agreed to help Tourmaline get the testimonies to The Colonial Rag. If it prints, Crane loses the ability to bury this quietly.",
+                    JournalEntryTitle = "The Publication Path"
+                },
+                new DialogueChoice
+                {
+                    Text = "Put it in the Underneath — let Verity archive it safely.",
+                    NextId = "tourmaline_send_underneath",
+                    SetFlags = new[] { "tourmaline_testimony_hidden", "tourmaline_quest_done" },
+                    JournalEntry = "Agreed to help Tourmaline move the testimonies to the Underneath archive. Safe — but only useful if someone knows to look.",
+                    JournalEntryTitle = "The Archive Path"
+                },
+                new DialogueChoice
+                {
+                    Text = "Destroy it. The lives of the witnesses matter more than the record.",
+                    NextId = "tourmaline_burn_it",
+                    SetFlags = new[] { "tourmaline_testimony_burned", "tourmaline_quest_done" },
+                    JournalEntry = "Told Tourmaline to burn the testimonies. The witnesses are alive. That has to be worth more than evidence.",
+                    JournalEntryTitle = "The Fire"
+                }
+            }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_send_rag",
+            Speaker = "Tourmaline Larou",
+            Portrait = "tourmaline",
+            RequireFlag = "tourmaline_testimony_sent",
+            Text = "She tears out the last forty pages and rolls them tight. \"The Colonial Rag's correspondent is called Brannagh — she drinks at the Lamplighter near Parliament Wharf.\" She presses the roll into your hands. \"Tell her it's from the Pix poet who plays piano for birds. She'll know what to do.\"",
+            SetFlags = new[] { "obj:Deliver Tourmaline's testimonies to Brannagh at the Lamplighter" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_send_underneath",
+            Speaker = "Tourmaline Larou",
+            Portrait = "tourmaline",
+            RequireFlag = "tourmaline_testimony_hidden",
+            Text = "She closes the notebook and wraps it in oilcloth from under the piano. \"Give this to Verity. She'll understand what it is. Tell her it's a second copy of the map — she'll know what that means even if she doesn't know what she's holding.\"",
+            SetFlags = new[] { "obj:Deliver Tourmaline's notebook to Verity in the Underneath" }
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_burn_it",
+            Speaker = "Tourmaline Larou",
+            Portrait = "tourmaline",
+            RequireFlag = "tourmaline_testimony_burned",
+            Text = "She looks at the notebook for a long time. Then she walks to the candle on the piano and holds the spine to the flame. It takes a moment. She watches it burn with the particular expression of someone who has made peace with a sacrifice they didn't want to make. \"The witnesses remember,\" she says quietly. \"Memory doesn't burn.\""
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_holding_up",
+            Speaker = "Tourmaline Larou",
+            Portrait = "tourmaline",
+            Text = "\"The man came back. Once. He stood at the bar for half an hour and left.\" A half-beat. \"I played louder.\" She lets the last chord fade. \"I am holding up because the alternative is lying down, and I have never been very good at that.\""
+        });
+
+        Add(d, new DialogueNode
+        {
+            Id = "tourmaline_music_good",
+            Speaker = "Tourmaline Larou",
+            Portrait = "tourmaline",
+            Text = "She finishes the phrase and looks up. \"It's an Anoun composition — pre-Pact, from before any of this started. I learned it from a woman who remembered it from a woman who remembered it.\" She plays the opening bars again, slower. \"That's what memory does. It keeps going.\""
+        });
+
+        // Main Tourmaline intro (fallback for first-time visitors)
         Add(d, new DialogueNode
         {
             Id = "tourmaline_intro",
